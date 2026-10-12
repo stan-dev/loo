@@ -125,8 +125,8 @@
 #' \eqn{\mathrm{Pareto}(1, 1/k)}. The truncation point is
 #' \eqn{\tau_{\mathrm{eff}} = \min(1 + k (\mathrm{upper} - u) / \sigma,\ S^k)}.
 #' Near \eqn{k = 0} the tail is exponential, truncated at `upper`. For a
-#' clearly negative \eqn{k} the tail is bounded; the untruncated moments
-#' apply.
+#' clearly negative \eqn{k} the tail ends at \eqn{u + \sigma / |k|}; only an
+#' `upper` below that end truncates it.
 #'
 #' @noRd
 #' @param k,sigma GPD shape and scale.
@@ -139,23 +139,29 @@
   if (abs(k) < 1e-3) {
     return(.truncated_exponential_moments(sigma, threshold, upper))
   }
-  if (k < 0) {
-    return(list(
-      mean = threshold + sigma / (1 - k),
-      var = sigma^2 / ((1 - k)^2 * (1 - 2 * k)),
-      tau_eff = Inf,
-      truncation = "none"
-    ))
-  }
   tau_physical <- 1 + k * (upper - threshold) / sigma
-  tau_sample <- S^k
-  tau_eff <- min(tau_physical, tau_sample)
+  if (k < 0) {
+    if (tau_physical <= 0) {
+      return(list(
+        mean = threshold + sigma / (1 - k),
+        var = sigma^2 / ((1 - k)^2 * (1 - 2 * k)),
+        tau_eff = Inf,
+        truncation = "none"
+      ))
+    }
+    tau_eff <- tau_physical
+    truncation <- "physical"
+  } else {
+    tau_sample <- S^k
+    tau_eff <- min(tau_physical, tau_sample)
+    truncation <- if (tau_physical < tau_sample) "physical" else "sample_size"
+  }
   moments <- .truncated_pareto_moments(alpha = 1 / k, log_tau = log(tau_eff))
   list(
     mean = threshold + sigma / k * (moments$mean - 1),
     var = (sigma / k)^2 * moments$var,
     tau_eff = tau_eff,
-    truncation = if (tau_physical < tau_sample) "physical" else "sample_size"
+    truncation = truncation
   )
 }
 
@@ -187,7 +193,7 @@
 #'
 #' @noRd
 #' @param alpha Pareto shape, \eqn{1 / k}.
-#' @param log_tau \eqn{\log \tau}, positive and finite.
+#' @param log_tau \eqn{\log \tau}, finite; negative when \eqn{k < 0}.
 #' @return A list with `mean` and `var` of \eqn{X}.
 #'
 .truncated_pareto_moments <- function(alpha, log_tau) {
