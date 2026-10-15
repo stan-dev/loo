@@ -4,7 +4,7 @@
       print(cv_psis(LLmat, chain_id = rep(1:2, each = 500)))
     Output
       
-      Computed from 1000 posterior draws and 32 folds using psis .
+      Computed from 1000 posterior draws and 32 folds using psis.
       
            Estimate
       elpd   -83.59
@@ -28,7 +28,7 @@
       print(fit)
     Output
       
-      Computed from 100 posterior draws and 20 folds using brute_force .
+      Computed from 100 posterior draws and 20 folds using brute_force.
       
            Estimate
       elpd  -222.66
@@ -51,7 +51,7 @@
       print(fit)
     Output
       
-      Computed from 100 posterior draws and 20 folds using mixis .
+      Computed from 100 posterior draws and 20 folds using mixis.
       
            Estimate
       elpd  -216.21
@@ -74,7 +74,7 @@
       print(fit)
     Output
       
-      Computed from 100 posterior draws and 20 folds using cv_bridge .
+      Computed from 100 posterior draws and 20 folds using cv_bridge.
       
            Estimate
       elpd  -222.52
@@ -96,7 +96,7 @@
       print(fit)
     Output
       
-      Computed from 100 posterior draws and 20 folds using psis .
+      Computed from 100 posterior draws and 20 folds using psis.
       
            Estimate
       elpd  -218.15

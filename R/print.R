@@ -174,7 +174,7 @@ print_dims.cv_elpd <- function(x, ...) {
   dims <- dim(x)
   cat(
     "Computed from", dims[1], "posterior draws and",
-    dims[2], "folds using", x$method, ".\n"
+    dims[2], "folds using", paste0(x$method, ".\n")
   )
 }
 
