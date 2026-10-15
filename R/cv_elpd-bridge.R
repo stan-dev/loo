@@ -1,12 +1,26 @@
 #' Monte Carlo diagnostics of the CV bridge
 #'
 #' @export
-#' @inheritParams brute_force_diags
+#' @inheritParams cv_brute_force
 #' @param log_lik_full An \eqn{S \times N} matrix of the log-likelihood at
 #'   the full-data draws.
 #' @param chain_id_full The chain of each full-data draw.
-#' @return A `cv_diags` object. The total MCSE is the IJ over the shared
+#' @return A `cv_elpd` object, a list with the elements:
+#'   * `estimates`: a matrix with the rows `elpd`, `mcse`, `bias` and `rmse`
+#'     of the total.
+#'   * `pointwise`: a matrix with one row per fold and the columns `elpd`,
+#'     `mcse_elpd` and `bias_elpd`.
+#'   * `diagnostics`: a list with `gap` and `converged`.
+#'   * `mc_error`: a list with the `interval` of the total.
+#'   * `method`: `"cv_bridge"`.
+#'
+#'   The total MCSE is the IJ over the shared
 #'   full-data draws plus the variance of the refit-draw terms.
+#'
+#' @details Decision rule: a fold is reliable when its elpd is finite, its
+#'   MCSE is below 0.3 and its cross-density gap is at most 50 nat. A gap
+#'   above 500 nat gives `NA`. The function warns when a fold fails the
+#'   rule.
 #'
 #' @examples
 #' set.seed(1)
@@ -19,12 +33,15 @@
 #'   mu_i <- rnorm(S, mean(y[-i]), sqrt(1 / (N - 1)))
 #'   dnorm(y[i], mu_i, log = TRUE)
 #' })
-#' cv_bridge_diags(log_lik_fold, log_lik_full)
+#' cv_bridge(log_lik_fold, log_lik_full)
 #'
-cv_bridge_diags <- function(x, log_lik_full, chain_id = NULL,
-                            chain_id_full = chain_id) {
-  .cv_bridge_diags(x, log_lik_full, chain_id = chain_id,
-                   chain_id_full = chain_id_full, gap_na = 500)
+cv_bridge <- function(
+  x, log_lik_full, chain_id = NULL, chain_id_full = chain_id
+) {
+  .cv_bridge(
+    x, log_lik_full, chain_id = chain_id,
+    chain_id_full = chain_id_full, gap_na = 500
+  )
 }
 
 #' CV bridge core with the gap cut-off
@@ -33,11 +50,14 @@ cv_bridge_diags <- function(x, log_lik_full, chain_id = NULL,
 #' @param gap_na A fold with a cross-density gap above `gap_na` nat gets
 #'   `NA`.
 #'
-.cv_bridge_diags <- function(x, log_lik_full, chain_id = NULL,
-                             chain_id_full = chain_id, gap_na = 500) {
+.cv_bridge <- function(
+  x, log_lik_full, chain_id = NULL,
+  chain_id_full = chain_id, gap_na = 500
+) {
   ll <- .assert_log_lik(x)
-  checkmate::assert_matrix(log_lik_full, mode = "numeric", nrows = nrow(ll),
-                           ncols = ncol(ll))
+  checkmate::assert_matrix(
+    log_lik_full, mode = "numeric", nrows = nrow(ll), ncols = ncol(ll)
+  )
   S <- nrow(ll)
   N <- ncol(ll)
   .assert_chain_id(chain_id, S)
@@ -45,8 +65,9 @@ cv_bridge_diags <- function(x, log_lik_full, chain_id = NULL,
   checkmate::assert_number(gap_na, lower = 0)
 
   folds <- lapply(seq_len(N), function(i) {
-    .cv_bridge_i(ll[, i], log_lik_full[, i], chain_id, chain_id_full,
-                 gap_na)
+    .cv_bridge_i(
+      ll[, i], log_lik_full[, i], chain_id, chain_id_full, gap_na
+    )
   })
   influence <- lapply(folds, `[[`, "influence")
   mcse <- vapply(folds, `[[`, numeric(1), "mcse")
@@ -54,16 +75,24 @@ cv_bridge_diags <- function(x, log_lik_full, chain_id = NULL,
   mcse_total <- NA_real_
   if (all(is.finite(mcse))) {
     psi_full <- Reduce(`+`, lapply(influence, `[[`, "full"))
-    var_fold <- vapply(influence, function(x) .ij_variance(x$fold, chain_id), numeric(1))
+    var_fold <- vapply(
+      influence, function(x) .ij_variance(x$fold, chain_id), numeric(1)
+    )
     mcse_total <- sqrt(.ij_variance(psi_full, chain_id_full) + sum(var_fold))
   }
 
-  pointwise <- data.frame(elpd = vapply(folds, `[[`, numeric(1), "elpd"),
-                          mcse_elpd = mcse, bias_elpd = 0,
-                          gap = vapply(folds, `[[`, numeric(1), "gap"),
-                          converged = vapply(folds, `[[`, logical(1), "converged"),
-                          stringsAsFactors = FALSE)
-  .cv_diags(pointwise, mcse_total, list(influence = influence), "cv_bridge", S)
+  pointwise <- cbind(
+    elpd = vapply(folds, `[[`, numeric(1), "elpd"),
+    mcse_elpd = mcse,
+    bias_elpd = 0
+  )
+  diagnostics <- list(
+    gap = vapply(folds, `[[`, numeric(1), "gap"),
+    converged = vapply(folds, `[[`, logical(1), "converged")
+  )
+  out <- .cv_elpd_object(pointwise, mcse_total, diagnostics, "cv_bridge", S)
+  .throw_cv_elpd_warnings(out)
+  out
 }
 
 #' CV bridge estimate, MCSE and influences of one fold
@@ -85,11 +114,15 @@ cv_bridge_diags <- function(x, log_lik_full, chain_id = NULL,
 #' @return A list with `elpd`, `mcse`, `gap`, `converged` and `influence`
 #'   (a list with `full` and `fold`, or `NULL`).
 #'
-.cv_bridge_i <- function(log_rho_fold, log_rho_full, chain_id, chain_id_full,
-                         gap_na, tol = 1e-10, max_iter = 1000) {
+.cv_bridge_i <- function(
+  log_rho_fold, log_rho_full, chain_id, chain_id_full,
+  gap_na, tol = 1e-10, max_iter = 1000
+) {
   gap <- abs(stats::median(log_rho_fold) - stats::median(log_rho_full))
-  failed <- list(elpd = NA_real_, mcse = NA_real_, gap = gap, converged = FALSE,
-                 influence = NULL)
+  failed <- list(
+    elpd = NA_real_, mcse = NA_real_, gap = gap, converged = FALSE,
+    influence = NULL
+  )
   if (!is.finite(gap) || gap > gap_na) {
     return(failed)
   }
@@ -133,8 +166,10 @@ cv_bridge_diags <- function(x, log_lik_full, chain_id = NULL,
     fold = (n - mean(n)) / (d_check * length(n))
   )
 
-  list(elpd = log_r, mcse = sqrt(log1p(rel_var)), gap = gap, converged = converged,
-       influence = influence)
+  list(
+    elpd = log_r, mcse = sqrt(log1p(rel_var)), gap = gap,
+    converged = converged, influence = influence
+  )
 }
 
 #' Log summands of the bridge estimator at `log_r`
@@ -144,10 +179,12 @@ cv_bridge_diags <- function(x, log_lik_full, chain_id = NULL,
 #'   by r) and `log_d_fold` (the scaled D summand at the refit draws).
 #'
 .bridge_terms <- function(log_rho_fold, log_rho_full, log_r, log_s1, log_s2) {
-  log_den_fold <- matrixStats::colLogSumExps(rbind(log_s1 + log_rho_fold,
-                                                    log_s2 + log_r))
-  log_den_full <- matrixStats::colLogSumExps(rbind(log_s1 + log_rho_full,
-                                                    log_s2 + log_r))
+  log_den_fold <- matrixStats::colLogSumExps(
+    rbind(log_s1 + log_rho_fold, log_s2 + log_r)
+  )
+  log_den_full <- matrixStats::colLogSumExps(
+    rbind(log_s1 + log_rho_full, log_s2 + log_r)
+  )
   list(
     log_n = log_rho_fold - log_den_fold,
     log_d = log_r - log_den_full,

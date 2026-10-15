@@ -1,0 +1,49 @@
+test_that("cv_brute_force() MCSE is calibrated against the exact elpd", {
+  skip_on_cran()
+  case <- normal_loo_case()
+  set.seed(2)
+  expect_calibrated(cv_elpd_calibration(case, function() {
+    cv_brute_force(normal_log_lik_fold(case, 1000))
+  }))
+})
+
+test_that("cv_brute_force() adds the independent refits in quadrature", {
+  case <- normal_loo_case()
+  set.seed(3)
+  diags <- cv_brute_force(normal_log_lik_fold(case, 1000))
+  expect_equal(
+    diags$estimates["mcse", "Estimate"],
+    sqrt(sum(diags$pointwise[, "mcse_elpd"]^2))
+  )
+  expect_true(all(diags$pointwise[, "bias_elpd"] < 0))
+})
+
+test_that("cv_brute_force() full-data bound can only lower the MCSE", {
+  case <- normal_loo_case(y_outlier = 8)
+  set.seed(4)
+  S <- 1000
+  log_lik_fold <- normal_log_lik_fold(case, S)
+  log_lik_full <- normal_log_lik(case, normal_draws_full(case, S))
+  unbounded <- cv_brute_force(log_lik_fold)$pointwise[, "mcse_elpd"]
+  bounded <- cv_brute_force(log_lik_fold, log_lik_full)$pointwise[, "mcse_elpd"]
+  expect_true(all(bounded <= unbounded))
+
+  log_lik_full[, case$N] <- max(log_lik_fold[, case$N]) + 0.01
+  tight <- cv_brute_force(log_lik_fold, log_lik_full)$pointwise[, "mcse_elpd"]
+  expect_lt(tight[case$N], bounded[case$N])
+  expect_equal(tight[-case$N], bounded[-case$N])
+})
+
+test_that("the brute-force decision rule gives a warning, print() only text", {
+  case <- normal_loo_case()
+  set.seed(3)
+  diags <- cv_brute_force(normal_log_lik_fold(case, 1000))
+  expect_no_warning(.throw_cv_elpd_warnings(diags))
+  diags$estimates["rmse", "Estimate"] <- 2
+  expect_warning(
+    .throw_cv_elpd_warnings(diags), "The predicted RMSE is 2 nat",
+    fixed = TRUE
+  )
+  expect_no_warning(out <- capture.output(print(diags)))
+  expect_match(out, "See help('cv_brute_force')", fixed = TRUE, all = FALSE)
+})

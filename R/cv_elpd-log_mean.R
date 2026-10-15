@@ -7,36 +7,26 @@
 #' finite-sample bound \eqn{S^{\hat k}}.
 #'
 #' @noRd
-#' @param x Draws of \eqn{z^s}: a vector, or an iterations-by-chains matrix.
+#' @param x A vector of draws of \eqn{z^s}.
 #' @param are_log `TRUE` if `x` holds \eqn{\log z^s}.
 #' @param upper Upper bound of \eqn{z^s}, on the scale of \eqn{z}. `Inf`
 #'   leaves only the finite-sample bound.
-#' @param r_eff Relative efficiency. It sets only the tail length. `NULL`
-#'   computes it from the chains of `x`; 1 for a vector.
 #' @return A list with `mcse`, `bias` (\eqn{-\mathrm{mcse}^2/2}), `pareto_k`,
 #'   `sigma`, `threshold`, `tau_eff` and `truncation` (`"none"`,
 #'   `"sample_size"` or `"physical"`). `sigma` and `threshold` are on the
 #'   scale of \eqn{z / \max_s z^s}. All values are `NA` when \eqn{S < 50},
 #'   when `x` is not finite, or when the tail cannot be fitted.
 #'
-.log_mean_diags <- function(x, are_log = FALSE, upper = Inf, r_eff = NULL) {
+.log_mean_diags <- function(x, are_log = FALSE, upper = Inf) {
   log_z <- if (are_log) x else log(x)
   S <- length(log_z)
   if (S < 50 || !all(is.finite(log_z))) {
     return(.log_mean_diags_na())
   }
-  if (is.null(r_eff)) {
-    r_eff <- if (is.matrix(log_z)) {
-      relative_eff(array(exp(log_z - max(log_z)), c(dim(log_z), 1)))
-    } else {
-      1
-    }
-    if (!is.finite(r_eff)) r_eff <- 1
-  }
 
   log_max <- max(log_z)
   z <- sort(exp(as.vector(log_z) - log_max))
-  fit <- .fit_right_tail(z, n_pareto(r_eff, S))
+  fit <- .fit_right_tail(z, min(floor(0.2 * S), floor(3 * sqrt(S))))
   if (is.null(fit)) {
     return(.log_mean_diags_na())
   }
@@ -44,7 +34,9 @@
   if (upper <= fit$threshold) {
     upper <- Inf
   }
-  tail_moments <- .truncated_gpd_moments(fit$k, fit$sigma, fit$threshold, upper, S)
+  tail_moments <- .truncated_gpd_moments(
+    fit$k, fit$sigma, fit$threshold, upper, S
+  )
 
   share <- fit$tail_len / S
   bulk <- z[seq_len(S - fit$tail_len)]
@@ -72,8 +64,10 @@
 #' The `NA` result of `.log_mean_diags()`
 #' @noRd
 .log_mean_diags_na <- function() {
-  list(mcse = NA_real_, bias = NA_real_, pareto_k = NA_real_, sigma = NA_real_,
-       threshold = NA_real_, tau_eff = NA_real_, truncation = NA_character_)
+  list(
+    mcse = NA_real_, bias = NA_real_, pareto_k = NA_real_, sigma = NA_real_,
+    threshold = NA_real_, tau_eff = NA_real_, truncation = NA_character_
+  )
 }
 
 #' Pareto \eqn{\hat k} of the right tail of `exp(lw)`
@@ -111,12 +105,19 @@
   if (!enough_tail_samples(length(exceedances))) {
     return(NULL)
   }
-  fit <- tryCatch(posterior::gpdfit(exceedances, sort_x = FALSE),
-                  error = function(e) NULL)
-  if (is.null(fit) || !is.finite(fit$k) || !is.finite(fit$sigma) || fit$sigma <= 0) {
+  fit <- tryCatch(
+    posterior::gpdfit(exceedances, sort_x = FALSE),
+    error = function(e) NULL
+  )
+  if (
+    is.null(fit) || !is.finite(fit$k) || !is.finite(fit$sigma) ||
+      fit$sigma <= 0
+  ) {
     return(NULL)
   }
-  list(k = fit$k, sigma = fit$sigma, threshold = threshold, tail_len = tail_len)
+  list(
+    k = fit$k, sigma = fit$sigma, threshold = threshold, tail_len = tail_len
+  )
 }
 
 #' Mean and variance of a GPD tail, truncated at an upper bound
@@ -176,14 +177,18 @@
 .truncated_exponential_moments <- function(sigma, threshold, upper) {
   a <- (upper - threshold) / sigma
   if (!is.finite(a) || a > 700) {
-    return(list(mean = threshold + sigma, var = sigma^2, tau_eff = Inf,
-                truncation = "none"))
+    return(list(
+      mean = threshold + sigma, var = sigma^2, tau_eff = Inf,
+      truncation = "none"
+    ))
   }
   mass <- -expm1(-a)
   m1 <- sigma * (1 - (1 + a) * exp(-a)) / mass
   m2 <- sigma^2 * (2 - (2 + 2 * a + a^2) * exp(-a)) / mass
-  list(mean = threshold + m1, var = max(m2 - m1^2, 0), tau_eff = Inf,
-       truncation = "physical")
+  list(
+    mean = threshold + m1, var = max(m2 - m1^2, 0), tau_eff = Inf,
+    truncation = "physical"
+  )
 }
 
 #' Mean and variance of Pareto(1, alpha), truncated at tau

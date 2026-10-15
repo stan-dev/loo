@@ -15,6 +15,15 @@ params:
 ```{r, child="../children/SETTINGS-knitr.txt"}
 ```
 
+<!--TODO: Which Pareto k threshold and boundary should the decision rules use?
+Current decision: the PSIS and MixIS rules use `ps_khat_threshold(S)` and
+fail at k > threshold, the same as the Pareto k table and the `psis()`
+warning. `mixis_n_eff()` and its text in this vignette use the same
+threshold.-->
+
+<!--TODO: Do we want `pareto_k` removed from `cv_brute_force()`? Then its
+`diagnostics` list would be empty.-->
+
 # Introduction
 
 Every cross-validation (CV) estimate computed from MCMC draws has a Monte
@@ -35,16 +44,16 @@ compute these MC errors for four ways of estimating $\mathrm{elpd}_i$:
 
 | Method | Function | Draws needed |
 |---|---|---|
-| PSIS-LOO | `psis_diags()` | one fit to the full data |
-| Mixture importance sampling (MixIS) | `mixis_alpha()`, `mixis_n_eff()`, `mixis_diags()` | one fit to a mixture of the LOO posteriors |
-| Brute-force LOO | `brute_force_diags()` | one refit for each fold |
-| CV bridge | `cv_bridge_diags()` | one refit for each fold and the full-data fit |
+| PSIS-LOO | `cv_psis()` | one fit to the full data |
+| Mixture importance sampling (MixIS) | `mixis_alpha()`, `mixis_n_eff()`, `cv_mixis()` | one fit to a mixture of the LOO posteriors |
+| Brute-force LOO | `cv_brute_force()` | one refit for each fold |
+| CV bridge | `cv_bridge()` | one refit for each fold and the full-data fit |
 
 All functions take log-likelihood matrices with one row per draw and one
 column per fold. A fold is one observation (LOO) or a group of
 observations (leave-one-group-out), in which case the column is the sum of
 the log-likelihood over the observations in the group. All functions return
-an object of class `"cv_diags"`, described at the end of this vignette.
+an object of class `"cv_elpd"`, described at the end of this vignette.
 
 For background on the methods we refer to the following papers:
 
@@ -162,18 +171,20 @@ standata <- list(
 stanmodel <- stan_model(model_code = stancode)
 ```
 
-All fits in this vignette use 4 chains with 1000 draws each after warmup.
-The helper `fit_log_lik()` fits the model to a modified data list and
+All fits in this vignette use 4 chains with 25 draws each after warmup.
+Real use needs more draws. With few draws, the MC error is large enough to
+fail the decision rules. The helper `fit_log_lik()` fits the model to a modified data list and
 returns the $S \times N$ log-likelihood matrix. `extract_log_lik()` stacks
 the draws chain by chain, so `chain_id` gives the chain of each row.
 
 ```{r fit-helper}
+n_draws <- 25
 fit_log_lik <- function(data) {
-  fit <- sampling(stanmodel, data = data, chains = 4, iter = 2000,
-                  seed = seed, refresh = 0)
+  fit <- sampling(stanmodel, data = data, chains = 4, warmup = 1000,
+                  iter = 1000 + n_draws, seed = seed, refresh = 0)
   extract_log_lik(fit)
 }
-chain_id <- rep(1:4, each = 1000)
+chain_id <- rep(1:4, each = n_draws)
 ```
 
 The full-data fit:
@@ -184,7 +195,7 @@ dim(log_lik)
 ```
 
 
-# PSIS-LOO: `psis_diags()`
+# PSIS-LOO: `cv_psis()`
 
 PSIS-LOO uses the draws $\theta^s \sim p(\theta \mid y)$ of the full-data
 fit for every fold. The estimate is the same as in `loo()`:
@@ -193,46 +204,39 @@ $$
 \widehat{\mathrm{elpd}}_i = \log \sum_s w_i^s\, p(y_i \mid \theta^s),
 $$
 
-with the self-normalized Pareto smoothed importance weights $w_i^s$. `psis_diags()` adds
+with the self-normalized Pareto smoothed importance weights $w_i^s$. `cv_psis()` adds
 the MC error of this estimate:
 
-* the MCSE of each fold accounts for the heavy right tail of the importance
+* the MCSE of each fold uses the same formula as `mcse_elpd_loo` of `loo()`;
+* the bias of each fold is the Jensen bias of the log of the mean ratio. It
+  uses a generalized Pareto fit to the heavy right tail of the importance
   ratios $1 / p(y_i \mid \theta^s)$;
-* the bias of each fold is the Jensen bias of the log of the mean ratio;
 * all folds use the same draws, so their errors are correlated. The MCSE of
   the total takes the correlation into account.
 
 ```{r psis-diags}
-psis_fit <- psis_diags(log_lik, chain_id = chain_id)
+psis_fit <- cv_psis(log_lik, chain_id = chain_id)
 psis_fit
 ```
 
-The `pointwise` data frame has one row per fold. In addition to the
-columns `elpd`, `mcse_elpd` and `bias_elpd`, it has the Pareto $k$
-diagnostic of each fold:
+`cv_psis()` returns an object of class `cv_elpd`. All four methods return
+the same structure. Only the `diagnostics` element changes:
 
-```{r psis-pointwise}
-head(as.data.frame(psis_fit))
-```
-
-The five folds with the highest Pareto $k$ values:
-
-```{r psis-high-k}
-pw <- as.data.frame(psis_fit)
-pw[order(pw$pareto_k, decreasing = TRUE)[1:5], ]
+```{r psis-structure}
+str(psis_fit)
 ```
 
 If a `psis` object for `-log_lik` already exists, pass it as
-`psis_object`. Then `psis_diags()` does not run `psis()` again:
+`psis_object`. Then `cv_psis()` does not run `psis()` again:
 
 ```{r psis-object, warning=FALSE}
 r_eff <- relative_eff(exp(log_lik), chain_id = chain_id)
 psis_obj <- psis(-log_lik, r_eff = r_eff)
-psis_diags(log_lik, chain_id = chain_id, r_eff = r_eff, psis_object = psis_obj)
+cv_psis(log_lik, chain_id = chain_id, r_eff = r_eff, psis_object = psis_obj)
 ```
 
 
-# Mixture importance sampling: `mixis_alpha()`, `mixis_n_eff()`, `mixis_diags()`
+# Mixture importance sampling: `mixis_alpha()`, `mixis_n_eff()`, `cv_mixis()`
 
 MixIS (Silva and Zanella, 2024) draws from one fit to a mixture of all LOO
 posteriors:
@@ -249,7 +253,7 @@ $\alpha_j$ that give each LOO posterior a similar share of the draws.
 
 `mixis_alpha()` computes the balanced weights
 $\alpha_j = \exp(e_j - \max_k e_k)$ from the PSIS estimates $e_j$. It
-takes a `psis_diags()` result or a `loo()` result:
+takes a `cv_psis()` result or a `loo()` result:
 
 ```{r mixis-alpha}
 alpha <- mixis_alpha(psis_fit)
@@ -273,18 +277,20 @@ The output contains
   to the mixture;
 * `n_eff_u`: the predicted effective sample size of these weights for
   `ndraws` mixture draws (by default the number of rows of `log_lik`);
-* `pareto_k`: a Pareto $k$ diagnostic of the prediction. Above 0.7 the
-  prediction is not reliable;
+* `pareto_k`: a Pareto $k$ diagnostic of the prediction. Above
+  `ps_khat_threshold(S)` the prediction is not reliable;
 * `ratio`: `r_eff` of `alpha` divided by `r_eff` of plain MixIS. A ratio
   near 1 means that balancing gives little gain. Balancing is the
   recommended default; the ratio only helps to save computation when the
   draws are expensive.
 
 Here `pareto_k` is `r round(mixis_pred$pareto_k, 2)`, so the predicted
-effective sample size is not reliable. We fit the mixture anyway and
-compare the prediction with the realized effective sample size below.
+effective sample size is `r if (mixis_pred$pareto_k >
+ps_khat_threshold(nrow(log_lik))) "not reliable" else "reliable"`. We fit the mixture and compare the prediction
+with the realized effective sample size below.
 
-## Diagnostics: `mixis_diags()`
+
+## Diagnostics: `cv_mixis()`
 
 We now fit the mixture with the balanced weights:
 
@@ -299,31 +305,26 @@ The mixture can be multimodal, so MCMC can fail on it even when the
 full-data posterior is easy to sample. Check the usual MCMC convergence
 diagnostics of the mixture fit first.
 
-`mixis_diags()` takes the log-likelihood at the mixture draws. Pass the
+`cv_mixis()` takes the log-likelihood at the mixture draws. Pass the
 same `alpha` that was used to fit the mixture:
 
 ```{r mixis-diags}
-mixis_fit <- mixis_diags(log_lik_mixis, alpha = alpha, chain_id = chain_id)
+mixis_fit <- cv_mixis(log_lik_mixis, alpha = alpha, chain_id = chain_id)
 mixis_fit
 ```
 
-The `diagnostics` element has the Pareto $k$ diagnostic (`pareto_k_u`)
-and the effective sample size (`n_eff_u`) of the weights shared by all
-folds. A `pareto_k_u` above 0.7 means that the estimate is not reliable. A
+The `diagnostics` element has the Pareto $k$ diagnostic (`pareto_k_u`) and the
+effective sample size (`n_eff_u`) of the weights shared by all folds.
+A `pareto_k_u` above `ps_khat_threshold(S)` means that the estimate is not
+reliable. A
 very small `n_eff_u`, for example below 10 with four chains, means that
-the chains stay in different modes of the mixture. Compare `n_eff_u` with
-the prediction of `mixis_n_eff()`. The weights of each fold are bounded
-between 0 and 1, so the column `pareto_k_v` is of less concern:
+the chains stay in different modes of the mixture.
 
-```{r mixis-diagnostics}
+```{r mixis-structure}
 mixis_fit$diagnostics
 ```
 
-The realized `n_eff_u` is `r round(mixis_fit$diagnostics$n_eff_u)`; the
-prediction of `mixis_n_eff()` was `r round(mixis_pred$n_eff_u)`.
-
-
-# Brute-force LOO: `brute_force_diags()`
+# Brute-force LOO: `cv_brute_force()`
 
 When importance sampling fails for a fold, we can refit the model without
 that fold. The estimate is then a plain mean over the draws
@@ -341,7 +342,7 @@ Column $j$ of `log_lik_fold` is the log-likelihood of fold `folds[j]` at the
 draws of the refit without that fold:
 
 ```{r refits}
-folds <- order(pw$pareto_k, decreasing = TRUE)[1:5]
+folds <- order(psis_fit$diagnostics$pareto_k, decreasing = TRUE)[1:5]
 log_lik_fold <- sapply(folds, function(i) {
   standata_i <- standata
   standata_i$w[i] <- 0
@@ -349,26 +350,26 @@ log_lik_fold <- sapply(folds, function(i) {
 })
 ```
 
-`brute_force_diags()` takes this matrix. The optional `log_lik_full` gives
+`cv_brute_force()` takes this matrix. The optional `log_lik_full` gives
 the log-likelihood of the same folds at the full-data draws. Its largest
 value bounds the tail of the MCSE estimate:
 
 ```{r brute-force}
-bf_fit <- brute_force_diags(log_lik_fold, log_lik_full = log_lik[, folds],
-                            chain_id = chain_id)
+bf_fit <- cv_brute_force(log_lik_fold, log_lik_full = log_lik[, folds])
 bf_fit
 ```
 
-The refits have independent draws, so the MCSE of the total is the root sum
-of squares of the MCSEs of the folds. Row $j$ of the result is fold
-`folds[j]`:
+The diagnostics of `cv_brute_force()` contain `pareto_k`, the shape of the
+generalized Pareto fit to the upper tail of $p(y_i \mid \theta^s)$. The MCSE
+and the bias use this fit. However, it should **not** be used in a decision
+rule. <!--TODO: Do we want to leave the diagnostics here empty to not confuse users?-->
 
-```{r brute-force-folds}
-cbind(fold = folds, as.data.frame(bf_fit))
+```{r brute-force-structure}
+bf_fit$diagnostics
 ```
 
 
-# CV bridge: `cv_bridge_diags()`
+# CV bridge: `cv_bridge()`
 
 Brute-force LOO uses only the refit draws. The CV bridge uses both the
 refit draws and the draws of the full-data fit. It writes the LOO
@@ -387,23 +388,14 @@ Therefore, refit the model with the likelihood weight of the fold set to 0,
 as `w[i] = 0` does above, and do not remove the fold from the data. In a
 hierarchical model this keeps the parameters of a left-out group.
 
-`cv_bridge_diags()` takes the same two matrices as `brute_force_diags()`,
+`cv_bridge()` takes the same two matrices as `cv_brute_force()`,
 but `log_lik_full` is required:
 
 ```{r bridge}
-bridge_fit <- cv_bridge_diags(log_lik_fold, log_lik_full = log_lik[, folds],
-                              chain_id = chain_id)
+bridge_fit <- cv_bridge(log_lik_fold, log_lik_full = log_lik[, folds],
+                        chain_id = chain_id)
 bridge_fit
-cbind(fold = folds, as.data.frame(bridge_fit))
 ```
-
-The `pointwise` data frame has two more columns:
-
-* `gap`: the distance, in nats, between the median log-likelihood of the
-  fold at the refit draws and at the full-data draws. A large gap means
-  that the two posteriors do not overlap. Above about 50 nats the estimate
-  can be biased. A fold with a gap above 500 gets `NA`;
-* `converged`: whether the iterative bridge estimate converged.
 
 The CV bridge has no detectable finite-sample bias, so `bias_elpd` is 0.
 The `mcse_elpd` of a fold is well calibrated up to about 0.3.
@@ -411,10 +403,21 @@ The `mcse_elpd` of a fold is well calibrated up to about 0.3.
 If the two fits have different chains, give the chains of the full-data
 draws in `chain_id_full`.
 
+The `diagnostics` element has two vectors:
 
-# The `cv_diags` object
+* `gap`: the distance, in nats, between the median log-likelihood of the
+  fold at the refit draws and at the full-data draws. A large gap means
+  that the two posteriors do not overlap. Above about 50 nats the estimate
+  can be biased. A fold with a gap above 500 gets `NA`;
+* `converged`: whether the iterative bridge estimate converged.
 
-All four functions return an object of class `"cv_diags"` with the same
+```{r brdige-structure}
+bridge_fit$diagnostics
+```
+
+# The `cv_elpd` object
+
+All four functions return an object of class `"cv_elpd"` with the same
 structure:
 
 ```{r cv-diags-str}
@@ -423,44 +426,53 @@ str(unclass(bf_fit), max.level = 1)
 
 | Element | Content |
 |---|---|
-| `pointwise` | one row per fold: `elpd`, `mcse_elpd`, `bias_elpd`, and method-specific columns |
-| `mc_error` | `mcse_total`, `bias_total`, `rmse_pred` and `interval` of the total |
+| `estimates` | the total and its MC error: `elpd`, `mcse`, `bias`, `rmse` |
+| `pointwise` | a matrix with one row per fold: `elpd`, `mcse_elpd`, `bias_elpd` |
 | `diagnostics` | a method-specific list |
+| `mc_error` | the `interval` of the total |
 | `method` | `"psis"`, `"mixis"`, `"brute_force"` or `"cv_bridge"` |
-| `dims` | the number of draws and the number of folds |
 
-The `mc_error` element summarizes the MC error of the total
+`dim()` returns the number of draws and the number of folds.
+
+The `estimates` matrix summarizes the total
 $\widehat{\mathrm{elpd}} = \sum_i \widehat{\mathrm{elpd}}_i$:
 
-* `mcse_total`: the MCSE of the total;
-* `bias_total`: the predicted Jensen bias of the total, the sum of
+* `elpd`: the total;
+* `mcse`: the MCSE of the total;
+* `bias`: the predicted Jensen bias of the total, the sum of
   `bias_elpd`. The bias is a diagnostic only; the functions do not correct
   the estimate;
-* `rmse_pred`: the predicted root mean squared error,
-  $\sqrt{\mathrm{bias}^2 + \mathrm{mcse}^2}$;
-* `interval`: an approximate 95% interval for the exact elpd, given as
-  offsets from the estimate.
+* `rmse`: the predicted root mean squared error,
+  $\sqrt{\mathrm{bias}^2 + \mathrm{mcse}^2}$.
+
+The `interval` in `mc_error` is an approximate 95% interval for the exact
+elpd, given as offsets from the estimate.
 
 ```{r mc-error}
+psis_fit$estimates
 psis_fit$mc_error
 ```
 
-`print()` shows the totals and the first `n` folds. `as.data.frame()`
-returns the `pointwise` data frame:
+`print()` shows the `estimates` and the interval. For `cv_psis()`, it also
+shows the Pareto $k$ table. When the decision rule of the method fails, the
+function gives a warning, and `print()` repeats the message:
 
 ```{r print}
-print(mixis_fit, digits = 2, n = 3)
+mixis_fit
 ```
 
-Finally, we compare the totals of PSIS-LOO and MixIS:
+Finally, we can compare the `elpd` for the different methods:
 
 ```{r compare}
-fits <- list(psis = psis_fit, mixis = mixis_fit)
-t(sapply(fits, function(x) {
-  c(elpd = sum(x$pointwise$elpd), unlist(x$mc_error[c("mcse_total", "rmse_pred")]))
-}))
+cmp <- cbind(
+  psis = psis_fit$pointwise[folds, "elpd"],
+  mixis = mixis_fit$pointwise[folds, "elpd"],
+  brute_force = bf_fit$pointwise[, "elpd"],
+  bridge = bridge_fit$pointwise[, "elpd"]
+)
+rownames(cmp) <- folds
+round(cmp, 2)
 ```
-
 
 # References
 

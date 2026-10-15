@@ -97,8 +97,10 @@ test_that(".ij_variance() accounts for autocorrelation within chains", {
   psi <- as.vector(replicate(4, as.vector(arima.sim(list(ar = rho), n_iter))))
   psi <- psi - mean(psi)
   chain_id <- rep(1:4, each = n_iter)
-  expect_equal(.ij_variance(psi, chain_id) / .ij_variance(psi, NULL),
-               (1 + rho) / (1 - rho), tolerance = 0.15)
+  expect_equal(
+    .ij_variance(psi, chain_id) / .ij_variance(psi, NULL),
+    (1 + rho) / (1 - rho), tolerance = 0.15
+  )
 })
 
 test_that(".mc_error_summary() widens the interval on the side of the bias", {
@@ -110,13 +112,93 @@ test_that(".mc_error_summary() widens the interval on the side of the bias", {
 })
 
 test_that(".assert_chain_id() rejects malformed chains", {
-  expect_error(.assert_chain_id(rep(1:2, times = c(400, 600)), 1000),
-               "same number of draws")
-  expect_error(.assert_chain_id(rep(0:1, each = 500), 1000),
-               "values 1 to the number of chains")
+  expect_error(
+    .assert_chain_id(rep(1:2, times = c(400, 600)), 1000),
+    "same number of draws"
+  )
+  expect_error(
+    .assert_chain_id(rep(0:1, each = 500), 1000),
+    "values 1 to the number of chains"
+  )
 })
 
-test_that("print.cv_diags() output is stable", {
+test_that("cv_psis() applies the Pareto k rule to a given psis_object", {
+  case <- normal_loo_case(y_outlier = 20)
+  set.seed(3)
+  ll_full <- normal_log_lik(case, normal_draws_full(case, 100))
+  psis_object <- suppressWarnings(psis(-ll_full))
+  expect_warning(
+    cv_psis(ll_full, psis_object = psis_object),
+    "Pareto k diagnostic values are too high"
+  )
+
   LLmat <- example_loglik_matrix()
-  expect_snapshot(print(psis_diags(LLmat, chain_id = rep(1:2, each = 500))))
+  expect_no_warning(cv_psis(LLmat, psis_object = psis(-LLmat)))
+})
+
+test_that("print.cv_elpd() output is stable", {
+  LLmat <- example_loglik_matrix()
+  expect_snapshot(print(cv_psis(LLmat, chain_id = rep(1:2, each = 500))))
+})
+
+test_that("cv_elpd warnings are stable for the call and print()", {
+  case <- normal_loo_case(y_outlier = 20)
+  set.seed(3)
+  ll_full <- normal_log_lik(case, normal_draws_full(case, 100))
+  ll_fold <- normal_log_lik_fold(case, 100)
+  # Example 1: the toy data fails the rule
+  expect_snapshot({ fit <- cv_brute_force(ll_fold); print(fit) })
+  expect_snapshot({ fit <- cv_mixis(ll_full); print(fit) })
+  expect_snapshot({ fit <- cv_bridge(ll_fold, ll_full); print(fit) })
+  # Example 2: a forced RMSE of 2 nat
+  fit <- suppressWarnings(cv_psis(ll_full))
+  fit$estimates["rmse", "Estimate"] <- 2
+  expect_snapshot({ .throw_cv_elpd_warnings(fit); print(fit) })
+})
+
+test_that("cv_elpd decision rules fire at their thresholds", {
+  case <- normal_loo_case(y_outlier = 20)
+  set.seed(3)
+  ll_full <- normal_log_lik(case, normal_draws_full(case, 100))
+  ll_fold <- normal_log_lik_fold(case, 100)
+  fits <- suppressWarnings(list(
+    psis = cv_psis(ll_full),
+    mixis = cv_mixis(ll_full),
+    brute_force = cv_brute_force(ll_fold),
+    cv_bridge = cv_bridge(ll_fold, ll_full)
+  ))
+  fits <- lapply(fits, passing_fit)
+  rules <- function(fit, ...) {
+    .throw_cv_elpd_warnings(set_rule_inputs(fit, ...))
+  }
+
+  # RMSE < 1 nat: psis, mixis, brute_force
+  expect_silent(rules(fits$psis, rmse = 0.99))
+  expect_silent(rules(fits$mixis, rmse = 0.99))
+  expect_silent(rules(fits$brute_force, rmse = 0.99))
+  expect_snapshot({
+    rules(fits$psis, rmse = 1)
+    rules(fits$psis, rmse = NA)
+    rules(fits$brute_force, rmse = 1)
+    rules(fits$mixis, rmse = 1)
+  })
+
+  # Pareto k of u <= ps_khat_threshold(S): mixis only
+  expect_silent(rules(fits$mixis, k_u = ps_khat_threshold(100)))
+  expect_silent(rules(fits$psis, k_u = 0.9))
+  expect_snapshot({
+    rules(fits$mixis, k_u = 0.51)
+    rules(fits$mixis, k_u = 0.51, rmse = 1)
+  })
+
+  # Finite elpd, MCSE < 0.3, gap <= 50 nat: cv_bridge only, no RMSE rule
+  expect_silent(rules(fits$cv_bridge, mcse = 0.29, gap = 50, rmse = 2))
+  expect_snapshot({
+    rules(fits$cv_bridge, mcse = 0.3)
+    rules(fits$cv_bridge, fold = 1:3, mcse = 0.5)
+    rules(fits$cv_bridge, gap = 50.01)
+    rules(fits$cv_bridge, elpd = -Inf)
+    rules(fits$cv_bridge, elpd = NA, mcse = NA)
+    rules(fits$cv_bridge, elpd = NA, mcse = 0.5, gap = 600)
+  })
 })

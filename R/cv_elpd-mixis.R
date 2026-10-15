@@ -12,16 +12,31 @@
 #' @param alpha The mixture weights that sampled `x`. `NULL`:
 #'   \eqn{\alpha_j = 1}.
 #' @param chain_id The chain of each draw. `NULL`: the draws are independent.
-#' @return A `cv_diags` object. The total MCSE is the joint total of
+#' @return A `cv_elpd` object, a list with the elements:
+#'   * `estimates`: a matrix with the rows `elpd`, `mcse`, `bias` and `rmse`
+#'     of the total.
+#'   * `pointwise`: a matrix with one row per fold and the columns `elpd`,
+#'     `mcse_elpd` and `bias_elpd`.
+#'   * `diagnostics`: a list with `pareto_k_u` and `n_eff_u`.
+#'   * `mc_error`: a list with the `interval` of the total.
+#'   * `method`: `"mixis"`.
+#'
+#'   The total MCSE is the joint total of
 #'   \eqn{u} and all \eqn{v_i}.
+#'
+#' @details Decision rule: the estimate is reliable when the predicted RMSE
+#'   is below 1 nat and the Pareto \eqn{k} of the common weights \eqn{u} is
+#'   at most the sample size dependent threshold [ps_khat_threshold()].
+#'   Check the MCMC convergence of the mixture fit first. The function warns
+#'   when the rule fails.
 #'
 #' @examples
 #' # real use needs draws from the mixture fitted with `alpha`
 #' LLmat <- example_loglik_matrix()
 #' chain_id <- rep(1:2, each = nrow(LLmat) / 2)
-#' mixis_diags(LLmat, chain_id = chain_id)
+#' cv_mixis(LLmat, chain_id = chain_id)
 #'
-mixis_diags <- function(x, alpha = NULL, chain_id = NULL) {
+cv_mixis <- function(x, alpha = NULL, chain_id = NULL) {
   ll <- .assert_log_lik(x)
   S <- nrow(ll)
   N <- ncol(ll)
@@ -39,20 +54,21 @@ mixis_diags <- function(x, alpha = NULL, chain_id = NULL) {
 
   var_u <- .ij_variance(rel_u / S, chain_id)
   var_v <- apply(rel_v, 2, function(x) .ij_variance(x / S, chain_id))
-  mcse <- apply(rel_u - rel_v, 2, function(x) sqrt(.ij_variance(x / S, chain_id)))
+  mcse <- apply(
+    rel_u - rel_v, 2, function(x) sqrt(.ij_variance(x / S, chain_id))
+  )
   mcse_total <- sqrt(.ij_variance((N * rel_u - rowSums(rel_v)) / S, chain_id))
 
-  pointwise <- data.frame(
-    elpd = elpd, mcse_elpd = mcse,
-    bias_elpd = var_v / 2 - var_u / 2,
-    pareto_k_v = apply(log_v, 2, .right_tail_khat),
-    stringsAsFactors = FALSE
+  pointwise <- cbind(
+    elpd = elpd, mcse_elpd = mcse, bias_elpd = var_v / 2 - var_u / 2
   )
   diagnostics <- list(
     pareto_k_u = .right_tail_khat(log_u),
     n_eff_u = psis_n_eff(exp(log_u - matrixStats::logSumExp(log_u)))
   )
-  .cv_diags(pointwise, mcse_total, diagnostics, "mixis", S)
+  out <- .cv_elpd_object(pointwise, mcse_total, diagnostics, "mixis", S)
+  .throw_cv_elpd_warnings(out)
+  out
 }
 
 #' Balanced mixture weights from a PSIS result
@@ -60,25 +76,25 @@ mixis_diags <- function(x, alpha = NULL, chain_id = NULL) {
 #' \eqn{\alpha_j = \exp(e_j - \max_k e_k)} with the PSIS elpd \eqn{e_j}.
 #'
 #' @export
-#' @param x A [psis_diags()] result, or a [loo()] result.
+#' @param x A [cv_psis()] result, or a [loo()] result.
 #' @return A vector of \eqn{N} weights; the largest is 1.
 #'
 #' @examples
 #' LLmat <- example_loglik_matrix()
-#' summary(mixis_alpha(psis_diags(LLmat)))
+#' summary(mixis_alpha(cv_psis(LLmat)))
 #'
 mixis_alpha <- function(x) {
-  elpd <- if (inherits(x, "cv_diags") && identical(x$method, "psis")) {
-    x$pointwise$elpd
+  elpd <- if (inherits(x, "cv_elpd") && identical(x$method, "psis")) {
+    x$pointwise[, "elpd"]
   } else if (inherits(x, "psis_loo")) {
     x$pointwise[, "elpd_loo"]
   } else {
-    stop("'x' must be a psis_diags() or a loo() result.", call. = FALSE)
+    stop("'x' must be a cv_psis() or a loo() result.", call. = FALSE)
   }
   exp(elpd - max(elpd))
 }
 
-#' Pre-flight check: the predicted ESS of the MixIS weights
+#' Predicted ESS of the MixIS weights
 #'
 #' The relative ESS of importance sampling from the posterior to the
 #' mixture is \eqn{1 / (E[m_\alpha]\, E[1 / m_\alpha])}, with both
@@ -89,13 +105,13 @@ mixis_alpha <- function(x) {
 #'   posterior draws.
 #' @param alpha The candidate mixture weights.
 #' @param ndraws The number of mixture draws to sample. `NULL`: \eqn{S}.
-#' @return A list: `r_eff`, `n_eff_u`, `pareto_k` (above 0.7 the prediction is
-#'   not reliable) and `ratio` (`r_eff` of `alpha` over that of
-#'   \eqn{\alpha_j = 1}).
+#' @return A list: `r_eff`, `n_eff_u`, `pareto_k` (above
+#'   [ps_khat_threshold()] of \eqn{S} the prediction is not reliable) and
+#'   `ratio` (`r_eff` of `alpha` over that of \eqn{\alpha_j = 1}).
 #'
 #' @examples
 #' LLmat <- example_loglik_matrix()
-#' mixis_n_eff(LLmat, alpha = mixis_alpha(psis_diags(LLmat)))
+#' mixis_n_eff(LLmat, alpha = mixis_alpha(cv_psis(LLmat)))
 #'
 mixis_n_eff <- function(x, alpha, ndraws = NULL) {
   .assert_log_lik(x)
@@ -120,7 +136,10 @@ mixis_n_eff <- function(x, alpha, ndraws = NULL) {
 .predicted_mixis_n_eff <- function(ll, alpha, ndraws) {
   log_m <- .mixis_log_m(ll, alpha)
   r_eff <- exp(-(logMeanExp(log_m) + logMeanExp(-log_m)))
-  list(r_eff = r_eff, n_eff_u = ndraws * r_eff, pareto_k = .right_tail_khat(log_m))
+  list(
+    r_eff = r_eff, n_eff_u = ndraws * r_eff,
+    pareto_k = .right_tail_khat(log_m)
+  )
 }
 
 #' Check the mixture weights; `NULL` gives \eqn{\alpha_j = 1}
@@ -129,8 +148,9 @@ mixis_n_eff <- function(x, alpha, ndraws = NULL) {
   if (is.null(alpha)) {
     return(rep(1, N))
   }
-  checkmate::assert_numeric(alpha, lower = 0, finite = TRUE, any.missing = FALSE,
-                            len = N)
+  checkmate::assert_numeric(
+    alpha, lower = 0, finite = TRUE, any.missing = FALSE, len = N
+  )
   if (!any(alpha > 0)) {
     stop("At least one value of 'alpha' must be positive.", call. = FALSE)
   }
