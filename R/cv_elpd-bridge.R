@@ -20,7 +20,7 @@
 #' @details Decision rule: a fold is reliable when its elpd is finite, its
 #'   MCSE is below 0.3 and its cross-density gap is at most 50 nat. A gap
 #'   above 500 nat gives `NA`. The function warns when a fold fails the
-#'   rule.
+#'   rule. A fold that does not converge gives `NA`.
 #'
 #' @examples
 #' set.seed(1)
@@ -116,7 +116,7 @@ cv_bridge <- function(
 #'
 .cv_bridge_i <- function(
   log_rho_fold, log_rho_full, chain_id, chain_id_full,
-  gap_na, tol = 1e-10, max_iter = 1000
+  gap_na, tol = 1e-7, max_iter = 1000
 ) {
   gap <- abs(stats::median(log_rho_fold) - stats::median(log_rho_full))
   failed <- list(
@@ -147,7 +147,9 @@ cv_bridge <- function(
       break
     }
   }
-
+  if (!converged) {
+    return(failed)
+  }
   terms <- .bridge_terms(log_rho_fold, log_rho_full, log_r, log_s1, log_s2)
   n <- exp(terms$log_n)                 # N_k, refit draws
   d <- exp(terms$log_d)                 # r * D_j, full-data draws
