@@ -62,6 +62,8 @@ observations.
 \code{max_iters}.
 \item \code{loo_warning_large_kf}: The accuracy of self-normalized importance
 sampling may be bad.
+\item \code{loo_warning_cv_elpd_untrusted}: A \code{\link[=cv_psis]{cv_psis()}}, \code{\link[=cv_mixis]{cv_mixis()}},
+\code{\link[=cv_brute_force]{cv_brute_force()}} or \code{\link[=cv_bridge]{cv_bridge()}} estimate fails its decision rule.
 \item \code{loo_warning_y_mismatch}: The models do not have the same \code{y} variable.
 \item \code{loo_warning_cv_mismatch}: The models use different types of
 cross-validation or different numbers of folds.

@@ -114,7 +114,9 @@ print.cv_elpd <- function(x, digits = 2, ...) {
 #' @noRd
 .throw_cv_elpd_warnings <- function(x) {
   msg <- .cv_elpd_warning_msg(x)
-  if (!is.null(msg)) .warn(msg)
+  if (!is.null(msg)) {
+    .warn_diagnostic(msg, class = "loo_warning_cv_elpd_untrusted")
+  }
   invisible(x)
 }
 

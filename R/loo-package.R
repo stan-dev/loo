@@ -60,6 +60,8 @@
 #' `max_iters`.
 #' * `loo_warning_large_kf`: The accuracy of self-normalized importance
 #' sampling may be bad.
+#' * `loo_warning_cv_elpd_untrusted`: A [cv_psis()], [cv_mixis()],
+#' [cv_brute_force()] or [cv_bridge()] estimate fails its decision rule.
 #' * `loo_warning_y_mismatch`: The models do not have the same `y` variable.
 #' * `loo_warning_cv_mismatch`: The models use different types of
 #' cross-validation or different numbers of folds.
