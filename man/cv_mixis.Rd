@@ -22,7 +22,8 @@ A \code{cv_elpd} object, a list with the elements:
 of the total.
 \item \code{pointwise}: a matrix with one row per fold and the columns \code{elpd},
 \code{mcse_elpd} and \code{bias_elpd}.
-\item \code{diagnostics}: a list with \code{pareto_k_u} and \code{n_eff_u}.
+\item \code{diagnostics}: a list with \code{pareto_k_u} and \code{n_eff_u}, the
+importance sampling ESS of \eqn{u} (see \code{\link[=mixis_n_eff]{mixis_n_eff()}}).
 \item \code{mc_error}: a list with the \code{interval} of the total.
 \item \code{method}: \code{"mixis"}.
 }

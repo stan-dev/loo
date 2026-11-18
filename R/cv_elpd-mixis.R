@@ -17,7 +17,8 @@
 #'     of the total.
 #'   * `pointwise`: a matrix with one row per fold and the columns `elpd`,
 #'     `mcse_elpd` and `bias_elpd`.
-#'   * `diagnostics`: a list with `pareto_k_u` and `n_eff_u`.
+#'   * `diagnostics`: a list with `pareto_k_u` and `n_eff_u`, the
+#'     importance sampling ESS of \eqn{u} (see [mixis_n_eff()]).
 #'   * `mc_error`: a list with the `interval` of the total.
 #'   * `method`: `"mixis"`.
 #'
