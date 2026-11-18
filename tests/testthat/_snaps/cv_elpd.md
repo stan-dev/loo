@@ -11,7 +11,7 @@
       mcse     0.14
       bias     0.01
       rmse     0.14
-      MC interval of elpd: [-0.29, 0.28]
+      95% MC interval of elpd: [-83.88, -83.31]
       ------
       
       All Pareto k estimates are good (k < 0.67).
@@ -35,7 +35,7 @@
       mcse     0.97
       bias    -0.47
       rmse     1.07
-      MC interval of elpd: [-1.89, 2.36]
+      95% MC interval of elpd: [-224.55, -220.3]
       ------
       The predicted RMSE is 1.07 nat (>= 1). See help('cv_brute_force') for details.
 
@@ -58,7 +58,7 @@
       mcse     0.34
       bias     0.14
       rmse     0.36
-      MC interval of elpd: [-0.8, 0.66]
+      95% MC interval of elpd: [-217.01, -215.55]
       ------
       The Pareto k of the common weights u is 0.65 (> 0.5). See help('cv_mixis') for
       details.
@@ -81,7 +81,7 @@
       mcse     0.70
       bias     0.00
       rmse     0.70
-      MC interval of elpd: [-1.37, 1.37]
+      95% MC interval of elpd: [-223.88, -221.14]
       ------
       1 of 20 folds have an MCSE >= 0.3. See help('cv_bridge') for details.
 
@@ -103,7 +103,7 @@
       mcse     0.48
       bias     0.14
       rmse     2.00
-      MC interval of elpd: [-1.08, 0.94]
+      95% MC interval of elpd: [-219.23, -217.21]
       ------
       The predicted RMSE is 2 nat (>= 1). See help('cv_psis') for details.
       

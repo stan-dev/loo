@@ -24,7 +24,7 @@ of the total.
 \code{mcse_elpd} and \code{bias_elpd}.
 \item \code{diagnostics}: a list with \code{pareto_k_u} and \code{n_eff_u}, the
 importance sampling ESS of \eqn{u} (see \code{\link[=mixis_n_eff]{mixis_n_eff()}}).
-\item \code{mc_error}: a list with the \code{interval} of the total.
+\item \code{mc_error}: a list with the 95\% \code{interval} of the exact total elpd.
 \item \code{method}: \code{"mixis"}.
 }
 

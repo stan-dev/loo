@@ -16,7 +16,7 @@
 #'   * `pointwise`: a matrix with one row per fold and the columns `elpd`,
 #'     `mcse_elpd` and `bias_elpd`.
 #'   * `diagnostics`: a list with `pareto_k`, `n_eff` and `r_eff`.
-#'   * `mc_error`: a list with the `interval` of the total.
+#'   * `mc_error`: a list with the 95% `interval` of the exact total elpd.
 #'   * `method`: `"psis"`.
 #'
 #'   The per-fold MCSE and the total MCSE are the infinitesimal jackknife

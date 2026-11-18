@@ -19,7 +19,7 @@
 #'     `mcse_elpd` and `bias_elpd`.
 #'   * `diagnostics`: a list with `pareto_k_u` and `n_eff_u`, the
 #'     importance sampling ESS of \eqn{u} (see [mixis_n_eff()]).
-#'   * `mc_error`: a list with the `interval` of the total.
+#'   * `mc_error`: a list with the 95% `interval` of the exact total elpd.
 #'   * `method`: `"mixis"`.
 #'
 #'   The total MCSE is the joint total of

@@ -9,17 +9,15 @@
 #'
 .cv_elpd_object <- function(pointwise, mcse_total, diagnostics, method, S) {
   rownames(pointwise) <- NULL
+  elpd <- sum(pointwise[, "elpd"])
   mc_error <- .mc_error_summary(mcse_total, sum(pointwise[, "bias_elpd"]))
   estimates <- matrix(
-    c(
-      sum(pointwise[, "elpd"]), mc_error$mcse_total, mc_error$bias_total,
-      mc_error$rmse_pred
-    ),
+    c(elpd, mc_error$mcse_total, mc_error$bias_total, mc_error$rmse_pred),
     dimnames = list(c("elpd", "mcse", "bias", "rmse"), "Estimate")
   )
   .validate_cv_elpd(.new_cv_elpd(
     estimates, pointwise, diagnostics,
-    list(interval = mc_error$interval), method, c(S, nrow(pointwise))
+    list(interval = elpd + mc_error$interval), method, c(S, nrow(pointwise))
   ))
 }
 
@@ -94,7 +92,7 @@ print.cv_elpd <- function(x, digits = 2, ...) {
   print(.fr(as.data.frame(x$estimates), digits), quote = FALSE)
   interval <- round(x$mc_error$interval, digits)
   cat(
-    "MC interval of elpd: [", interval[["lower"]], ", ",
+    "95% MC interval of elpd: [", interval[["lower"]], ", ",
     interval[["upper"]], "]\n", sep = ""
   )
   msg <- .cv_elpd_warning_msg(x)

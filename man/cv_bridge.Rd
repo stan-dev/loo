@@ -24,7 +24,7 @@ of the total.
 \item \code{pointwise}: a matrix with one row per fold and the columns \code{elpd},
 \code{mcse_elpd} and \code{bias_elpd}.
 \item \code{diagnostics}: a list with \code{gap} and \code{converged}.
-\item \code{mc_error}: a list with the \code{interval} of the total.
+\item \code{mc_error}: a list with the 95\% \code{interval} of the exact total elpd.
 \item \code{method}: \code{"cv_bridge"}.
 }
 
