@@ -125,7 +125,7 @@
       rules(fits$psis, rmse = NA)
     Condition
       Warning:
-      The predicted RMSE is NA nat (>= 1). See help('cv_psis') for details.
+      The predicted RMSE cannot be computed. See help('cv_psis') for details.
     Code
       rules(fits$brute_force, rmse = 1)
     Condition

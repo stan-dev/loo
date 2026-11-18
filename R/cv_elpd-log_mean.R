@@ -39,7 +39,7 @@
   )
 
   share <- fit$tail_len / S
-  bulk <- z[seq_len(S - fit$tail_len)]
+  bulk <- z[seq_len(S - fit$tail_len)] * exp(-tail_moments$log_scale)
   mean_bulk <- mean(bulk)
   var_bulk <- mean((bulk - mean_bulk)^2)
   mean_z <- (1 - share) * mean_bulk + share * tail_moments$mean
@@ -134,7 +134,8 @@
 #' @param threshold The threshold \eqn{u}.
 #' @param upper Upper bound of \eqn{z}, above the threshold, or `Inf`.
 #' @param S Number of draws.
-#' @return A list with `mean`, `var`, `tau_eff` and `truncation`.
+#' @return A list with `mean` and `var` in units of `exp(log_scale)`,
+#'   `log_scale`, `tau_eff` and `truncation`.
 #'
 .truncated_gpd_moments <- function(k, sigma, threshold, upper, S) {
   if (abs(k) < 1e-3) {
@@ -144,19 +145,26 @@
     return(list(
       mean = threshold + sigma / (1 - k),
       var = sigma^2 / ((1 - k)^2 * (1 - 2 * k)),
+      log_scale = 0,
       tau_eff = Inf,
       truncation = "none"
     ))
   }
-  tau_physical <- 1 + k * (upper - threshold) / sigma
-  tau_sample <- S^k
-  tau_eff <- min(tau_physical, tau_sample)
-  truncation <- if (tau_physical < tau_sample) "physical" else "sample_size"
-  moments <- .truncated_pareto_moments(alpha = 1 / k, log_tau = log(tau_eff))
+  log_tau_physical <- log1p(k * (upper - threshold) / sigma)
+  log_tau_sample <- k * log(S)
+  log_tau <- min(log_tau_physical, log_tau_sample)
+  truncation <- if (log_tau_physical < log_tau_sample) {
+    "physical"
+  } else {
+    "sample_size"
+  }
+  moments <- .truncated_pareto_moments(alpha = 1 / k, log_tau = log_tau)
+  log_scale <- log(sigma / k) + log_tau
   list(
-    mean = threshold + sigma / k * (moments$mean - 1),
-    var = (sigma / k)^2 * moments$var,
-    tau_eff = tau_eff,
+    mean = threshold * exp(-log_scale) + moments$mean - exp(-log_tau),
+    var = moments$var,
+    log_scale = log_scale,
+    tau_eff = exp(log_tau),
     truncation = truncation
   )
 }
@@ -173,35 +181,43 @@
   a <- (upper - threshold) / sigma
   if (!is.finite(a) || a > 700) {
     return(list(
-      mean = threshold + sigma, var = sigma^2, tau_eff = Inf,
-      truncation = "none"
+      mean = threshold + sigma, var = sigma^2, log_scale = 0,
+      tau_eff = Inf, truncation = "none"
     ))
   }
   mass <- -expm1(-a)
   m1 <- sigma * (1 - (1 + a) * exp(-a)) / mass
   m2 <- sigma^2 * (2 - (2 + 2 * a + a^2) * exp(-a)) / mass
   list(
-    mean = threshold + m1, var = max(m2 - m1^2, 0), tau_eff = Inf,
-    truncation = "physical"
+    mean = threshold + m1, var = max(m2 - m1^2, 0), log_scale = 0,
+    tau_eff = Inf, truncation = "physical"
   )
 }
 
-#' Mean and variance of Pareto(1, alpha), truncated at tau
+#' Mean and variance of X / tau, with X ~ Pareto(1, alpha) truncated at tau
 #'
-#' \eqn{E[X^m \mid X \le \tau] = \alpha\, g(\alpha - m) / (1 - \tau^{-\alpha})}
-#' with \eqn{g(a) = (1 - \tau^{-a}) / a}, and \eqn{g(0) = \log \tau}.
+#' \eqn{E[(X/\tau)^m \mid X \le \tau] = \alpha (\tau^{-m} - \tau^{-\alpha}) /
+#' ((\alpha - m)(1 - \tau^{-\alpha}))}, and
+#' \eqn{\alpha \tau^{-m} \log \tau / (1 - \tau^{-\alpha})} at \eqn{\alpha = m}.
 #'
 #' @noRd
 #' @param alpha Pareto shape, \eqn{1 / k}.
 #' @param log_tau \eqn{\log \tau}, finite and positive.
-#' @return A list with `mean` and `var` of \eqn{X}.
+#' @return A list with `mean` and `var` of \eqn{X / \tau}.
 #'
 .truncated_pareto_moments <- function(alpha, log_tau) {
-  g <- function(a) {
-    if (abs(a * log_tau) < 1e-8) log_tau else -expm1(-a * log_tau) / a
+  scaled_moment <- function(m) {
+    a <- alpha - m
+    if (abs(a * log_tau) < 1e-8) {
+      exp(-m * log_tau) * log_tau
+    } else if (a > 0) {
+      exp(-m * log_tau) * -expm1(-a * log_tau) / a
+    } else {
+      exp(-alpha * log_tau) * expm1(a * log_tau) / a
+    }
   }
   mass <- -expm1(-alpha * log_tau)
-  m1 <- alpha * g(alpha - 1) / mass
-  m2 <- alpha * g(alpha - 2) / mass
+  m1 <- alpha * scaled_moment(1) / mass
+  m2 <- alpha * scaled_moment(2) / mass
   list(mean = m1, var = max(m2 - m1^2, 0))
 }

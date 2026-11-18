@@ -127,7 +127,9 @@ print.cv_elpd <- function(x, digits = 2, ...) {
     if (n > 0) paste0(n, " of ", N, " folds have ", what)
   }
   rmse <- x$estimates["rmse", "Estimate"]
-  rmse_msg <- if (!isTRUE(rmse < 1)) {
+  rmse_msg <- if (is.na(rmse)) {
+    "the predicted RMSE cannot be computed"
+  } else if (rmse >= 1) {
     paste0("the predicted RMSE is ", round(rmse, 2), " nat (>= 1)")
   }
   k_u <- x$diagnostics$pareto_k_u

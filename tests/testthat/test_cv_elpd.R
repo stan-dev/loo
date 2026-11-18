@@ -5,25 +5,28 @@ test_that(".truncated_pareto_moments() matches numerical integration", {
     m1 <- integrate(function(x) x * dens(x), 1, tau)$value
     m2 <- integrate(function(x) x^2 * dens(x), 1, tau)$value
     moments <- .truncated_pareto_moments(alpha, log(tau))
-    expect_equal(moments$mean, m1, tolerance = 1e-6)
-    expect_equal(moments$var, m2 - m1^2, tolerance = 1e-6)
+    expect_equal(moments$mean * tau, m1, tolerance = 1e-6)
+    expect_equal(moments$var * tau^2, m2 - m1^2, tolerance = 1e-6)
   }
 
   moments <- .truncated_pareto_moments(3, log(1e12))
-  expect_equal(moments$mean, 3 / 2)
-  expect_equal(moments$var, 3 / 4)
+  expect_equal(moments$mean * 1e12, 3 / 2)
+  expect_equal(moments$var * 1e24, 3 / 4)
 })
 
 test_that(".truncated_gpd_moments() tends to the exponential tail as k -> 0", {
+  unscale <- function(m) {
+    list(mean = m$mean * exp(m$log_scale), var = m$var * exp(2 * m$log_scale))
+  }
   exponential <- .truncated_exponential_moments(1, 0, Inf)
   for (k in c(-2e-3, 2e-3)) {
-    moments <- .truncated_gpd_moments(k, 1, 0, Inf, 1e6)
+    moments <- unscale(.truncated_gpd_moments(k, 1, 0, Inf, 1e6))
     expect_equal(moments$mean, exponential$mean, tolerance = 0.01)
     expect_equal(moments$var, exponential$var, tolerance = 0.01)
   }
 
   exponential <- .truncated_exponential_moments(1, 0, 3)
-  moments <- .truncated_gpd_moments(2e-3, 1, 0, 3, 1e6)
+  moments <- unscale(.truncated_gpd_moments(2e-3, 1, 0, 3, 1e6))
   expect_equal(moments$mean, exponential$mean, tolerance = 0.01)
   expect_equal(moments$var, exponential$var, tolerance = 0.01)
 })
@@ -34,6 +37,13 @@ test_that(".truncated_gpd_moments() does not truncate a bounded tail", {
   expect_equal(moments$mean, 1 / (1 - k))
   expect_equal(moments$var, 1 / ((1 - k)^2 * (1 - 2 * k)))
   expect_identical(moments$truncation, "none")
+})
+
+test_that(".log_mean_diags() gives a finite MCSE at a very large k", {
+  set.seed(1)
+  diags <- .log_mean_diags(60 * rexp(4000), are_log = TRUE)
+  expect_gt(diags$pareto_k, 43)
+  expect_true(is.finite(diags$mcse))
 })
 
 test_that(".log_mean_diags() gives the delta-method MCSE for a light tail", {
