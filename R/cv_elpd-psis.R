@@ -4,10 +4,12 @@
 #' @param x An \eqn{S \times N} matrix of the log-likelihood at the
 #'   posterior draws. A column is a fold: one observation (LOO) or the sum
 #'   over a group (LOGO).
-#' @param chain_id The chain of each draw. `NULL`: the draws are independent.
-#' @param r_eff Relative efficiency of each fold, as from [relative_eff()].
-#'   `NULL`: computed from `chain_id`, or 1 without `chain_id`.
-#' @param psis_object An existing [psis()] result for `-x`.
+#' @param chain_id The chain of each draw. `NULL`: the draws are one chain.
+#' @param r_eff Relative efficiency of each fold, for the per-fold MCSE and
+#'   bias only. `NULL`: the ESS of the likelihood over \eqn{S}, limited to
+#'   \eqn{[0.001, 1]}.
+#' @param psis_object An existing [psis()] result for `-x`, with
+#'   `r_eff = 1`.
 #' @return A `cv_elpd` object, a list with the elements:
 #'   * `estimates`: a matrix with the rows `elpd`, `mcse`, `bias` and `rmse`
 #'     of the total.
@@ -36,12 +38,9 @@ cv_psis <- function(x, chain_id = NULL, r_eff = NULL, psis_object = NULL) {
   N <- ncol(ll)
   .assert_chain_id(chain_id, S)
   if (is.null(r_eff)) {
-    r_eff <- if (is.null(chain_id)) {
-      1
-    } else {
-      likelihood <- exp(sweep(ll, 2, matrixStats::colMaxs(ll)))
-      relative_eff(likelihood, chain_id = chain_id)
-    }
+    likelihood <- exp(sweep(ll, 2, matrixStats::colMaxs(ll)))
+    r_eff <- apply(likelihood, 2, .n_eff_of_mean, chain_id = chain_id) / S
+    r_eff <- pmin(pmax(r_eff, 1e-3), 1)
   }
   checkmate::assert_numeric(
     r_eff, lower = 0, finite = TRUE, any.missing = FALSE
@@ -51,7 +50,7 @@ cv_psis <- function(x, chain_id = NULL, r_eff = NULL, psis_object = NULL) {
   }
   r_eff <- rep_len(r_eff, N)
   if (is.null(psis_object)) {
-    psis_object <- psis(-ll, r_eff = r_eff)
+    psis_object <- psis(-ll, r_eff = 1)
   } else if (!identical(as.integer(dim(psis_object)), as.integer(dim(ll)))) {
     stop("'psis_object' must have the dimensions of 'x'.", call. = FALSE)
   } else {

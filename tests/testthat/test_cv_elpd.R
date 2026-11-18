@@ -104,7 +104,7 @@ test_that(".ij_variance() accounts for autocorrelation within chains", {
   psi <- psi - mean(psi)
   chain_id <- rep(1:4, each = n_iter)
   expect_equal(
-    .ij_variance(psi, chain_id) / .ij_variance(psi, NULL),
+    .ij_variance(psi, chain_id) / sum(psi^2),
     (1 + rho) / (1 - rho), tolerance = 0.15
   )
 })

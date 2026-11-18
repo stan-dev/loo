@@ -208,27 +208,19 @@ as.data.frame.cv_elpd <- function(x, ...) {
 
 #' ESS of the mean of a draw sequence
 #'
-#' Without `chain_id`, the draws are independent (loo's `r_eff = 1`) and
-#' get the number of draws. A constant finite sequence gets the number of
-#' draws; its variance is 0 for any ESS. A failed sequence gets `NA`, so
-#' that the MCSE is `NA` and not too small.
+#' Without `chain_id`, the draws are one chain. A failed ESS gives the
+#' number of draws.
 #'
 #' @noRd
 .n_eff_of_mean <- function(x, chain_id) {
   if (is.null(chain_id)) {
-    return(length(x))
+    chain_id <- rep(1L, length(x))
   }
   n_eff <- tryCatch(
     relative_eff(x, chain_id) * length(x),
     error = function(e) NA_real_
   )
-  if (is.finite(n_eff) && n_eff > 0) {
-    n_eff
-  } else if (all(is.finite(x)) && diff(range(x)) < .Machine$double.eps) {
-    length(x)
-  } else {
-    NA_real_
-  }
+  if (is.finite(n_eff) && n_eff > 0) n_eff else length(x)
 }
 
 #' Variance of an estimate from the influence of each draw

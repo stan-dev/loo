@@ -11,7 +11,7 @@
 #'   mixture draws.
 #' @param alpha The mixture weights that sampled `x`. `NULL`:
 #'   \eqn{\alpha_j = 1}.
-#' @param chain_id The chain of each draw. `NULL`: the draws are independent.
+#' @param chain_id The chain of each draw. `NULL`: the draws are one chain.
 #' @return A `cv_elpd` object, a list with the elements:
 #'   * `estimates`: a matrix with the rows `elpd`, `mcse`, `bias` and `rmse`
 #'     of the total.

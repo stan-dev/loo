@@ -17,8 +17,11 @@ test_that(".cv_bridge_i() returns the fixed point of the bridge iteration", {
   log_rho_fold <- normal_log_lik_fold(case, S)[, case$N]
   log_rho_full <- normal_log_lik(case, normal_draws_full(case, S))[, case$N]
   fold <- .cv_bridge_i(log_rho_fold, log_rho_full, NULL, NULL, gap_na = 500)
-  log_s1 <- log(1 / 2)
-  terms <- .bridge_terms(log_rho_fold, log_rho_full, fold$elpd, log_s1, log_s1)
+  n_eff_full <- .n_eff_of_mean(log_rho_full, NULL)
+  n_eff_fold <- .n_eff_of_mean(log_rho_fold, NULL)
+  log_s1 <- log(n_eff_full / (n_eff_full + n_eff_fold))
+  log_s2 <- log(n_eff_fold / (n_eff_full + n_eff_fold))
+  terms <- .bridge_terms(log_rho_fold, log_rho_full, fold$elpd, log_s1, log_s2)
   expect_true(fold$converged)
   expect_equal(
     logMeanExp(terms$log_n), logMeanExp(terms$log_d), tolerance = 1e-8

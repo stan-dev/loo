@@ -13,7 +13,7 @@ mixture draws.}
 \item{alpha}{The mixture weights that sampled \code{x}. \code{NULL}:
 \eqn{\alpha_j = 1}.}
 
-\item{chain_id}{The chain of each draw. \code{NULL}: the draws are independent.}
+\item{chain_id}{The chain of each draw. \code{NULL}: the draws are one chain.}
 }
 \value{
 A \code{cv_elpd} object, a list with the elements:

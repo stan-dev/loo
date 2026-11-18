@@ -55,10 +55,10 @@
       
            Estimate
       elpd  -216.21
-      mcse     0.33
+      mcse     0.34
       bias     0.14
       rmse     0.36
-      MC interval of elpd: [-0.78, 0.64]
+      MC interval of elpd: [-0.8, 0.66]
       ------
       The Pareto k of the common weights u is 0.65 (> 0.5). See help('cv_mixis') for
       details.
@@ -77,11 +77,11 @@
       Computed from 100 posterior draws and 20 folds using cv_bridge.
       
            Estimate
-      elpd  -222.52
-      mcse     0.73
+      elpd  -222.51
+      mcse     0.70
       bias     0.00
-      rmse     0.73
-      MC interval of elpd: [-1.43, 1.43]
+      rmse     0.70
+      MC interval of elpd: [-1.37, 1.37]
       ------
       1 of 20 folds have an MCSE >= 0.3. See help('cv_bridge') for details.
 
@@ -100,10 +100,10 @@
       
            Estimate
       elpd  -218.15
-      mcse     0.52
+      mcse     0.48
       bias     0.14
       rmse     2.00
-      MC interval of elpd: [-1.15, 1.01]
+      MC interval of elpd: [-1.08, 0.94]
       ------
       The predicted RMSE is 2 nat (>= 1). See help('cv_psis') for details.
       

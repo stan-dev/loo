@@ -12,7 +12,7 @@ test_that("cv_mixis() MCSE is calibrated for plain and balanced weights", {
   expect_calibrated(cv_elpd_calibration(case, function() {
     draws <- normal_draws_mixis(case, 1000, alpha)
     cv_mixis(normal_log_lik(case, draws), alpha = alpha)
-  }))
+  }, R = 300))
 })
 
 test_that("cv_mixis() matches the estimator of the MixIS vignette", {

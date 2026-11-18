@@ -11,12 +11,14 @@ cv_psis(x, chain_id = NULL, r_eff = NULL, psis_object = NULL)
 posterior draws. A column is a fold: one observation (LOO) or the sum
 over a group (LOGO).}
 
-\item{chain_id}{The chain of each draw. \code{NULL}: the draws are independent.}
+\item{chain_id}{The chain of each draw. \code{NULL}: the draws are one chain.}
 
-\item{r_eff}{Relative efficiency of each fold, as from \code{\link[=relative_eff]{relative_eff()}}.
-\code{NULL}: computed from \code{chain_id}, or 1 without \code{chain_id}.}
+\item{r_eff}{Relative efficiency of each fold, for the per-fold MCSE and
+bias only. \code{NULL}: the ESS of the likelihood over \eqn{S}, limited to
+\eqn{[0.001, 1]}.}
 
-\item{psis_object}{An existing \code{\link[=psis]{psis()}} result for \code{-x}.}
+\item{psis_object}{An existing \code{\link[=psis]{psis()}} result for \code{-x}, with
+\code{r_eff = 1}.}
 }
 \value{
 A \code{cv_elpd} object, a list with the elements:
