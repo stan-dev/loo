@@ -22,6 +22,11 @@ estimate is negative by @florence-bockting in #417
 `E_loo()`, and `loo_moment_match()` (requires posterior >= 1.7.1) by @florence-bockting in #416
 * Use a tolerance relative to the magnitude of `x` in `is_constant()` by
 @avehtari in #407
+* Add `cv_psis()`, `cv_mixis()`, `cv_brute_force()` and `cv_bridge()`, which
+estimate the elpd of LOO-CV with its Monte Carlo SE, bias and predicted RMSE,
+and warn when the estimate fails its decision rule. Add `mixis_alpha()` and
+`mixis_n_eff()` to choose and check the mixture weights of MixIS. By
+@florence-bockting, @avehtari in #XXX
 
 # loo 2.10.1
 
