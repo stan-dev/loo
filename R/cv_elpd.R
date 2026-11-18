@@ -138,12 +138,16 @@ print.cv_elpd <- function(x, digits = 2, ...) {
   problems <- switch(
     x$method,
     psis = rmse_msg,
-    mixis = c(if (isTRUE(k_u > k_thr)) {
-      paste0(
-        "the Pareto k of the common weights u is ", round(k_u, 2),
-        " (> ", round(k_thr, 2), ")"
-      )
-    }, rmse_msg),
+    mixis = c(
+      n_of(!is.finite(pw[, "elpd"]), "a non-finite elpd"),
+      if (isTRUE(k_u > k_thr)) {
+        paste0(
+          "the Pareto k of the common weights u is ", round(k_u, 2),
+          " (> ", round(k_thr, 2), ")"
+        )
+      },
+      rmse_msg
+    ),
     brute_force = rmse_msg,
     cv_bridge = c(
       n_of(!is.finite(pw[, "elpd"]), "a non-finite elpd"),

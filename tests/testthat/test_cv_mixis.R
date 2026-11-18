@@ -75,3 +75,17 @@ test_that("the MixIS decision rule gives a warning, print() only text", {
   expect_no_warning(out <- capture.output(print(diags)))
   expect_match(out, "See help('cv_mixis')", fixed = TRUE, all = FALSE)
 })
+
+test_that("cv_mixis() gives NA when the common term loses its precision", {
+  case <- normal_loo_case()
+  set.seed(3)
+  ll <- normal_log_lik(case, normal_draws_mixis(case, 1000))
+  ll[1, 1] <- -1e11
+  expect_warning(
+    diags <- cv_mixis(ll),
+    paste0(ncol(ll), " of ", ncol(ll), " folds have a non-finite elpd"),
+    fixed = TRUE
+  )
+  expect_true(all(is.na(diags$pointwise)))
+  expect_true(is.na(diags$estimates["mcse", "Estimate"]))
+})

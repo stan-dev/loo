@@ -62,6 +62,10 @@ cv_mixis <- function(x, alpha = NULL, chain_id = NULL) {
   pointwise <- cbind(
     elpd = elpd, mcse_elpd = mcse, bias_elpd = var_v / 2 - var_u / 2
   )
+  if (max(abs(log_u)) > 1e10) {
+    pointwise[] <- NA_real_
+    mcse_total <- NA_real_
+  }
   diagnostics <- list(
     pareto_k_u = .right_tail_khat(log_u),
     n_eff_u = psis_n_eff(exp(log_u - matrixStats::logSumExp(log_u)))
