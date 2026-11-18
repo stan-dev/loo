@@ -28,16 +28,12 @@ test_that(".truncated_gpd_moments() tends to the exponential tail as k -> 0", {
   expect_equal(moments$var, exponential$var, tolerance = 0.01)
 })
 
-test_that(".truncated_gpd_moments() truncates a bounded tail at upper", {
+test_that(".truncated_gpd_moments() does not truncate a bounded tail", {
   k <- -0.2
-  upper <- 3
-  dens <- function(x) (1 + k * x)^(-1 / k - 1)
-  mass <- integrate(dens, 0, upper)$value
-  m1 <- integrate(function(x) x * dens(x), 0, upper)$value / mass
-  m2 <- integrate(function(x) x^2 * dens(x), 0, upper)$value / mass
-  moments <- .truncated_gpd_moments(k, 1, 0, upper, 1000)
-  expect_equal(moments$mean, m1, tolerance = 1e-6)
-  expect_equal(moments$var, m2 - m1^2, tolerance = 1e-6)
+  moments <- .truncated_gpd_moments(k, 1, 0, 3, 1000)
+  expect_equal(moments$mean, 1 / (1 - k))
+  expect_equal(moments$var, 1 / ((1 - k)^2 * (1 - 2 * k)))
+  expect_identical(moments$truncation, "none")
 })
 
 test_that(".log_mean_diags() gives the delta-method MCSE for a light tail", {
