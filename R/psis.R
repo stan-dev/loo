@@ -215,20 +215,25 @@ do_psis_i <- function(log_ratios_i, tail_len_i, ...) {
   khat <- Inf
 
   if (enough_tail_samples(tail_len_i)) {
-    ord <- sort.int(lw_i, index.return = TRUE)
-    tail_ids <- seq(S - tail_len_i + 1, S)
-    lw_tail <- ord$x[tail_ids]
+    # only the tail and the cutoff need sorting: a partial sort finds the
+    # cutoff value, and the values at or above it are usually few
+    cut_pos <- S - tail_len_i
+    cut_val <- sort.int(lw_i, partial = cut_pos)[cut_pos]
+    top <- which(lw_i >= cut_val)
+    top <- top[order(lw_i[top])]
+    tail_ids <- top[seq(length(top) - tail_len_i + 1, length(top))]
+    lw_tail <- lw_i[tail_ids]
     if (abs(max(lw_tail) - min(lw_tail)) < .Machine$double.eps / 100) {
-      warning(
+      .warn_diagnostic(
         "Can't fit generalized Pareto distribution ",
         "because all tail values are the same.",
-        call. = FALSE
+        class = "loo_warning_pareto_tail_constant"
       )
     } else {
-      cutoff <- ord$x[min(tail_ids) - 1] # largest value smaller than tail values
+      cutoff <- cut_val # largest value not in the tail
       smoothed <- psis_smooth_tail(lw_tail, cutoff)
       khat <- smoothed$k
-      lw_i[ord$ix[tail_ids]] <- smoothed$tail
+      lw_i[tail_ids] <- smoothed$tail
     }
   }
 
@@ -315,7 +320,11 @@ enough_tail_samples <- function(tail_len, min_len = 5) {
 #'
 throw_pareto_warnings <- function(k, k_threshold) {
   if (isTRUE(any(k > k_threshold))) {
-    .warn("Some Pareto k diagnostic values are too high. ", .k_help())
+    .warn_diagnostic(
+      "Some Pareto k diagnostic values are too high. ",
+      .k_help(),
+      class = "loo_warning_pareto_k_high"
+    )
   }
 }
 
@@ -329,15 +338,15 @@ throw_tail_length_warnings <- function(tail_lengths) {
   tail_len_bad <- !sapply(tail_lengths, enough_tail_samples)
   if (any(tail_len_bad)) {
     if (length(tail_lengths) == 1) {
-      warning(
+      .warn_diagnostic(
         "Not enough tail samples to fit the generalized Pareto distribution.",
-        call. = FALSE,
-        immediate. = TRUE
+        class = "loo_warning_pareto_tail_not_fitted",
+        immediate = TRUE
       )
     } else {
       bad <- which(tail_len_bad)
       Nbad <- length(bad)
-      warning(
+      .warn_diagnostic(
         "Not enough tail samples to fit the generalized Pareto distribution ",
         "in some or all columns of matrix of log importance ratios. ",
         "Skipping the following columns: ",
@@ -347,8 +356,8 @@ throw_tail_length_warnings <- function(tail_lengths) {
         } else {
           "\n"
         },
-        call. = FALSE,
-        immediate. = TRUE
+        class = "loo_warning_pareto_tail_not_fitted",
+        immediate = TRUE
       )
     }
   }
@@ -397,14 +406,4 @@ called_from_loo <- function() {
   patts <- "loo.array\\(|loo.matrix\\(|loo.function\\("
   check <- sapply(txt, function(x) grepl(patts, x))
   isTRUE(any(check))
-}
-
-#' Warning message about missing `r_eff` argument
-#' @noRd
-throw_psis_r_eff_warning <- function() {
-  warning(
-    "Relative effective sample sizes ('r_eff' argument) not specified. ",
-    "PSIS ESS (n_eff) will not be adjusted based on MCMC ESS (n_eff).",
-    call. = FALSE
-  )
 }
