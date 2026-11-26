@@ -35,7 +35,8 @@
 #'       functions (custom measures), e.g. `list("rps", my_metric = my_fun)`.
 #'   }
 #'   Custom functions are called with any of `y`, `ypred`, `mupred`, `ylp`, and
-#'   `log_weights` that appear in their formals, plus arguments from `control`.
+#'   `log_weights` that appear in their formals. For other arguments, build the
+#'   function in a closure; see [custom_measure()].
 #'   They must return a list with `estimate`, `se`, and `pointwise`. A
 #'   length-2 `estimates` (estimate and SE) can replace `estimate` and `se`.
 #'
@@ -72,9 +73,6 @@
 #' @param save_psis Logical. If `TRUE`, store the `psis` object in the result
 #'   so that additional measures can be added later with [pred_measure()] without
 #'   recomputing PSIS weights.
-#' @param control Named list of per-measure settings. Each name must match an
-#'   element of `measures`; the value is a list of arguments passed to that
-#'   measure's summary function (e.g. `list(new_measure = list(add_arg = 10))`).
 #' @param source Character string indicating the evaluation mode: `"insample"`,
 #'   `"loo"`, `"kfold"`, or `"test"`. Set automatically by the wrapper
 #'   functions; required when calling [do_pred_measure()] directly.
@@ -93,8 +91,7 @@ do_pred_measure <- function(
   kfold = NULL,
   psis_object = NULL,
   save_psis = FALSE,
-  source = NULL,
-  control = list()
+  source = NULL
 ) {
   # input validation ---------------------------------------------------
   if (length(dim(ylp)) == 3) {
@@ -112,7 +109,6 @@ do_pred_measure <- function(
   measures <- .prepare_measures(
     measures, predperf, supported_measures_list, source
   )
-  .validate_control(control, measures)
   needs_elpd <- .any_needs_elpd(measures)
   if (source == "loo") {
     if (is.null(predperf) && !is.null(loo) && is.null(loo$psis_object)) {
@@ -182,19 +178,11 @@ do_pred_measure <- function(
       ylp = ylp,
       measure_entry = entry,
       log_weights = log_weights,
-      control = control,
       lppd_i = lppd_i
     )
     result_name <- attr(sel_measure, "measure")
     if (is.null(result_name)) {
       result_name <- entry$name
-    }
-    # A measure may rename its own result: `rps` with `scaled = TRUE` returns
-    # `srps`. Read the spec under that name, or the requested measure's
-    # orientation leaks into the renamed row and inverts the ranking.
-    info_entry <- entry
-    if (entry$type == "builtin" && !is.null(.measure_spec[[result_name]])) {
-      info_entry$key <- result_name
     }
     # add new measures to existing pred_measure results
     name_updated <- .measure_result_name(source, result_name)
@@ -210,7 +198,7 @@ do_pred_measure <- function(
       name = result_name,
       values = .measure_estimate_se(sel_measure),
       margin = 1,
-      measure_entry = info_entry,
+      measure_entry = entry,
       extra = sel_measure$extra
     )
     pointwise <- .merge_matrix(
@@ -473,9 +461,9 @@ do_pred_measure <- function(
 #'
 #'   `args <- pool[intersect(names(formals(measure_fun)), names(pool))]`
 #'
-#' The pool holds `y`, `ypred`, `mupred`, `ylp` and `log_weights`, plus the
-#' measure's slice of `control`. A measure that sets `needs_elpd` in
-#' `.measure_spec` gets a different pool: `pointwise` holds the ELPD column
+#' The pool holds `y`, `ypred`, `mupred`, `ylp` and `log_weights`. A measure
+#' that sets `needs_elpd` in `.measure_spec` gets a different pool:
+#' `pointwise` holds the ELPD column
 #' taken from `lppd_i`, and `ylp` and `log_weights` are `NULL`.
 #'
 #' @param y Vector of observed values (n).
@@ -486,8 +474,6 @@ do_pred_measure <- function(
 #'   `name`, `type` (`"builtin"` or `"custom"`), and `key`.
 #' @param log_weights Matrix of log-weights (S × n), taken from the
 #'   `psis_object` of `.get_psis_object()`; `NULL` for every source but LOO.
-#' @param control Named list of per-measure settings passed from
-#'   [pred_measure()]; the active slice is `control[[measure_entry$name]]`.
 #' @param lppd_i Numeric vector from `.elpd_pointwise()`; read only when the
 #'   measure sets `needs_elpd`.
 #'
@@ -509,7 +495,6 @@ do_pred_measure <- function(
   ylp,
   measure_entry,
   log_weights,
-  control = list(),
   lppd_i
 ) {
   if (measure_entry$type == "builtin") {
@@ -521,11 +506,6 @@ do_pred_measure <- function(
   } else {
     spec <- NULL
     measure_fun <- measure_entry$key
-  }
-
-  measure_control <- control[[measure_entry$name]]
-  if (is.null(measure_control)) {
-    measure_control <- list()
   }
 
   pool <- if (isTRUE(spec$needs_elpd)) {
@@ -545,7 +525,6 @@ do_pred_measure <- function(
     )
   }
 
-  pool <- c(pool, measure_control)
   args <- pool[intersect(names(formals(measure_fun)), names(pool))]
   res <- do.call(measure_fun, args)
   if (measure_entry$type == "custom") {

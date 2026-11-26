@@ -4,7 +4,7 @@
 \alias{measure_rps}
 \title{Ranked Probability Score (RPS, SRPS, CRPS, SCRPS)}
 \usage{
-measure_rps(y, ypred, log_weights = NULL, pointwise = NULL, scaled = FALSE)
+measure_rps(y, ypred, log_weights = NULL, pointwise = NULL)
 }
 \arguments{
 \item{y}{A numeric vector of \eqn{n} observed outcomes. May be integer-valued
@@ -18,14 +18,11 @@ weights with dimensions \eqn{S \times n}. Weights are column-normalized
 before computing each per-observation contribution.}
 
 \item{pointwise}{Optional numeric vector of precomputed pointwise values, on
-the scale of the measure that is returned: RPS/CRPS when \code{scaled = FALSE}
-and SRPS/SCRPS when \code{scaled = TRUE}. The values are used as they are, with
+the scale of the measure that is returned: RPS/CRPS for \code{measure_rps()}
+and SRPS/SCRPS for \code{measure_srps()}. The values are used as they are, with
 no further transformation; in particular, unscaled values are not converted
 to the scaled variant. If provided, \code{y}, \code{ypred}, and \code{log_weights} are
 ignored.}
-
-\item{scaled}{Logical; if \code{TRUE}, computes the scaled variant (SRPS for
-discrete outcomes, SCRPS for continuous outcomes). Default is \code{FALSE}.}
 }
 \value{
 An object of class \code{"measure"}: a list with:
@@ -43,12 +40,12 @@ observations) are also set. Use \code{\link[=print]{print()}} for a readable sum
 \description{
 Computes proper scoring rules based on the ranked probability score family,
 covering both discrete and continuous outcomes, with optional scaling.
-The specific score computed depends on the type of \code{y} and \code{ypred} and the
-value of \code{scaled}:
+The specific score depends on the type of \code{y} and \code{ypred} and on the
+function:
 }
 \details{
 \tabular{lll}{
-   \code{y}/\code{ypred} type \tab \code{scaled = FALSE} \tab \code{scaled = TRUE} \cr
+   \code{y}/\code{ypred} type \tab \code{measure_rps()} \tab \code{measure_srps()} \cr
    Discrete \tab RPS \tab SRPS \cr
    Continuous \tab CRPS \tab SCRPS \cr
 }
@@ -108,7 +105,7 @@ ypred <- matrix(c(2, 1, 2, 3, 1, 3), nrow = 2)
 measure_rps(y, ypred)
 
 # Discrete outcomes: SRPS (scaled)
-measure_rps(y, ypred, scaled = TRUE)
+measure_srps(y, ypred)
 
 # Continuous outcomes: CRPS
 y_cont <- c(0.5, -1.2, 2.3)

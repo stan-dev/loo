@@ -111,8 +111,7 @@ insample_pred_measure <- function(
   mupred = NULL,
   ylp = NULL,
   measures = NULL,
-  save_psis = FALSE,
-  control = list()
+  save_psis = FALSE
 ) {
   do_pred_measure(
     y = y,
@@ -125,8 +124,7 @@ insample_pred_measure <- function(
     kfold = NULL,
     psis_object = NULL,
     save_psis = save_psis,
-    source = "insample",
-    control = control
+    source = "insample"
   )
 }
 
@@ -220,8 +218,7 @@ loo_pred_measure <- function(
   measures = NULL,
   loo = NULL,
   psis_object = NULL,
-  save_psis = FALSE,
-  control = list()
+  save_psis = FALSE
 ) {
   .validate_psis_object(psis_object)
   do_pred_measure(
@@ -236,8 +233,7 @@ loo_pred_measure <- function(
     kfold = NULL,
     psis_object = psis_object,
     save_psis = save_psis,
-    source = "loo",
-    control = control
+    source = "loo"
   )
 }
 
@@ -302,8 +298,7 @@ kfold_pred_measure <- function(
   mupred = NULL,
   ylp = NULL,
   measures = NULL,
-  kfold = NULL,
-  control = list()
+  kfold = NULL
 ) {
   do_pred_measure(
     y = y,
@@ -317,8 +312,7 @@ kfold_pred_measure <- function(
     kfold = kfold,
     psis_object = NULL,
     save_psis = FALSE,
-    source = "kfold",
-    control = control
+    source = "kfold"
   )
 }
 
@@ -383,8 +377,7 @@ test_pred_measure <- function(
   mupred = NULL,
   ylp = NULL,
   ylp_test = NULL,
-  measures = NULL,
-  control = list()
+  measures = NULL
 ) {
   do_pred_measure(
     y = y,
@@ -398,8 +391,7 @@ test_pred_measure <- function(
     kfold = NULL,
     psis_object = NULL,
     save_psis = FALSE,
-    source = "test",
-    control = control
+    source = "test"
   )
 }
 
@@ -477,8 +469,7 @@ pred_measure <- function(
   measures = NULL,
   predperf,
   psis_object = NULL,
-  save_psis = FALSE,
-  control = list()
+  save_psis = FALSE
 ) {
   if (!inherits(predperf, "pred_measure")) {
     cli::cli_abort(c(
@@ -500,8 +491,7 @@ pred_measure <- function(
     kfold = NULL,
     psis_object = psis_object,
     save_psis = save_psis,
-    source = attr(predperf, "source"),
-    control = control
+    source = attr(predperf, "source")
   )
 }
 
@@ -519,7 +509,8 @@ dim.pred_measure <- function(x) {
 #'
 #' @param fun A function that returns `estimate`, `se`, and `pointwise`. Only
 #'   the arguments `y`, `ypred`, `mupred`, `ylp`, and `log_weights` that are
-#'   in its signature are supplied.
+#'   in its signature are supplied. To use other arguments, build `fun` in a
+#'   closure (see the examples).
 #' @param name A character string. The measure is reported under this name.
 #' @param se_diff_fun How [model_compare()] computes the standard error of a
 #'   difference: a function `(ref, cmp)`, `"sum"`, `"mean"`, or `NULL`. With
@@ -538,6 +529,19 @@ dim.pred_measure <- function(x) {
 #'   },
 #'   name = "my_abs_err", se_diff_fun = "mean", loss = TRUE
 #' )
+#'
+#' # Extra arguments: create the measure in a closure
+#' huber_loss <- function(delta) {
+#'   custom_measure(
+#'     function(y, mupred) {
+#'       r <- abs(y - colMeans(mupred))
+#'       pw <- ifelse(r <= delta, r^2 / 2, delta * (r - delta / 2))
+#'       list(estimate = mean(pw), se = sd(pw) / sqrt(length(pw)), pointwise = pw)
+#'     },
+#'     name = paste0("huber_", delta), se_diff_fun = "mean", loss = TRUE
+#'   )
+#' }
+#' huber_2 <- huber_loss(delta = 2)
 #'
 #' @seealso [pred_measure()], [model_compare()]
 #' @export

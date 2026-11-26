@@ -203,20 +203,6 @@ test_that("duplicate measure on update warns once and keeps the results", {
 # integration tests ------------------------------
 ## loo_pred_measure() / pred_measure() / kfold_pred_measure() ---------
 
-test_that("control scaled = TRUE stores the result as srps, not rps", {
-  out <- insample_pred_measure(
-    y = res$y,
-    ypred = res$ypred,
-    ylp = res$ylp,
-    measures = "rps",
-    control = list(rps = list(scaled = TRUE))
-  )
-
-  expect_true("srps" %in% rownames(out$estimates))
-  expect_false("rps" %in% rownames(out$estimates))
-  expect_true("srps" %in% colnames(out$pointwise))
-})
-
 test_that("pred_measure() updates loo results as expected", {
   predperf_loo <- loo_pred_measure(
     loo = res$loo,
@@ -541,23 +527,6 @@ test_that("loo_pred_measure() has class 'loo' for all input patterns", {
   expect_true(is.psis_loo(predperf_loo))
   expect_false(is.psis_loo(predperf_ylp_psis))
   expect_false(is.psis_loo(predperf_ylp))
-})
-
-test_that("do_pred_measure() warns if control args are invalid", {
-  expect_warning(
-    kfold_pred_measure(
-      y = res$y,
-      ypred = res$ypred,
-      mupred = res$mupred,
-      ylp = res$ylp,
-      measures = c("rps", "srps"),
-      kfold = res$kfold,
-      control = list(
-        rps = list(size = 10)
-      )
-    ),
-    regexp = "Ignoring `size` as it is not a valid argument"
-  )
 })
 
 test_that("kfold_pred_measure() requires kfold argument", {

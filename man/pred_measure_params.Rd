@@ -17,8 +17,7 @@ do_pred_measure(
   kfold = NULL,
   psis_object = NULL,
   save_psis = FALSE,
-  source = NULL,
-  control = list()
+  source = NULL
 )
 }
 \arguments{
@@ -55,7 +54,8 @@ measure.
 functions (custom measures), e.g. \code{list("rps", my_metric = my_fun)}.
 }
 Custom functions are called with any of \code{y}, \code{ypred}, \code{mupred}, \code{ylp}, and
-\code{log_weights} that appear in their formals, plus arguments from \code{control}.
+\code{log_weights} that appear in their formals. For other arguments, build the
+function in a closure; see \code{\link[=custom_measure]{custom_measure()}}.
 They must return a list with \code{estimate}, \code{se}, and \code{pointwise}. A
 length-2 \code{estimates} (estimate and SE) can replace \code{estimate} and \code{se}.
 
@@ -104,10 +104,6 @@ recomputing PSIS weights.}
 \item{source}{Character string indicating the evaluation mode: \code{"insample"},
 \code{"loo"}, \code{"kfold"}, or \code{"test"}. Set automatically by the wrapper
 functions; required when calling \code{\link[=do_pred_measure]{do_pred_measure()}} directly.}
-
-\item{control}{Named list of per-measure settings. Each name must match an
-element of \code{measures}; the value is a list of arguments passed to that
-measure's summary function (e.g. \code{list(new_measure = list(add_arg = 10))}).}
 }
 \description{
 Parameter definitions shared by the user-facing entry points and the

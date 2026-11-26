@@ -38,7 +38,7 @@
         Estimate    SE
     rps    0.877 0.087
 
-# measure_rps() scaled version with categorical data works as expected
+# measure_srps() with categorical data works as expected
 
     
     Computed from 400 draws by 50 observations.

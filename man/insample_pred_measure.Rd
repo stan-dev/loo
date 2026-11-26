@@ -10,8 +10,7 @@ insample_pred_measure(
   mupred = NULL,
   ylp = NULL,
   measures = NULL,
-  save_psis = FALSE,
-  control = list()
+  save_psis = FALSE
 )
 }
 \arguments{
@@ -42,7 +41,8 @@ measure.
 functions (custom measures), e.g. \code{list("rps", my_metric = my_fun)}.
 }
 Custom functions are called with any of \code{y}, \code{ypred}, \code{mupred}, \code{ylp}, and
-\code{log_weights} that appear in their formals, plus arguments from \code{control}.
+\code{log_weights} that appear in their formals. For other arguments, build the
+function in a closure; see \code{\link[=custom_measure]{custom_measure()}}.
 They must return a list with \code{estimate}, \code{se}, and \code{pointwise}. A
 length-2 \code{estimates} (estimate and SE) can replace \code{estimate} and \code{se}.
 
@@ -71,10 +71,6 @@ its \code{measure_se_diff} function; the built-in \code{r2} uses it for the base
 \item{save_psis}{Logical. If \code{TRUE}, store the \code{psis} object in the result
 so that additional measures can be added later with \code{\link[=pred_measure]{pred_measure()}} without
 recomputing PSIS weights.}
-
-\item{control}{Named list of per-measure settings. Each name must match an
-element of \code{measures}; the value is a list of arguments passed to that
-measure's summary function (e.g. \code{list(new_measure = list(add_arg = 10))}).}
 }
 \value{
 An object of class \code{"insample_pred_measure"} and \code{"pred_measure"}: a list

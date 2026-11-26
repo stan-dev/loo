@@ -616,11 +616,11 @@ measure_r2 <- function(
 #'
 #' Computes proper scoring rules based on the ranked probability score family,
 #' covering both discrete and continuous outcomes, with optional scaling.
-#' The specific score computed depends on the type of `y` and `ypred` and the
-#' value of `scaled`:
+#' The specific score depends on the type of `y` and `ypred` and on the
+#' function:
 #'
-#' | `y`/`ypred` type | `scaled = FALSE` | `scaled = TRUE` |
-#' |------------------|-----------------|-----------------|
+#' | `y`/`ypred` type | `measure_rps()` | `measure_srps()` |
+#' |------------------|-----------------|------------------|
 #' | Discrete         | RPS             | SRPS            |
 #' | Continuous       | CRPS            | SCRPS           |
 #'
@@ -675,13 +675,11 @@ measure_r2 <- function(
 #' @param ypred A numeric matrix of posterior predictive draws with dimensions
 #'   \eqn{S \times n} (draws × observations).
 #' @param pointwise Optional numeric vector of precomputed pointwise values, on
-#'   the scale of the measure that is returned: RPS/CRPS when `scaled = FALSE`
-#'   and SRPS/SCRPS when `scaled = TRUE`. The values are used as they are, with
+#'   the scale of the measure that is returned: RPS/CRPS for `measure_rps()`
+#'   and SRPS/SCRPS for `measure_srps()`. The values are used as they are, with
 #'   no further transformation; in particular, unscaled values are not converted
 #'   to the scaled variant. If provided, `y`, `ypred`, and `log_weights` are
 #'   ignored.
-#' @param scaled Logical; if `TRUE`, computes the scaled variant (SRPS for
-#'   discrete outcomes, SCRPS for continuous outcomes). Default is `FALSE`.
 #' @inheritParams measure_params
 #'
 #' @examples
@@ -691,7 +689,7 @@ measure_r2 <- function(
 #' measure_rps(y, ypred)
 #'
 #' # Discrete outcomes: SRPS (scaled)
-#' measure_rps(y, ypred, scaled = TRUE)
+#' measure_srps(y, ypred)
 #'
 #' # Continuous outcomes: CRPS
 #' y_cont <- c(0.5, -1.2, 2.3)
@@ -733,8 +731,16 @@ measure_r2 <- function(
 #'
 #' @inherit measure_params return
 #' @export
-measure_rps <- function(y, ypred, log_weights = NULL, pointwise = NULL,
-  scaled = FALSE) {
+measure_rps <- function(y, ypred, log_weights = NULL, pointwise = NULL) {
+  .rps(
+    y = y, ypred = ypred, log_weights = log_weights, pointwise = pointwise,
+    scaled = FALSE
+  )
+}
+
+#' Compute the RPS, or the SRPS with `scaled = TRUE`
+#' @noRd
+.rps <- function(y, ypred, log_weights, pointwise, scaled) {
   if (is.null(pointwise)) {
     .validate_numeric_vector(y, arg = "y")
     .validate_numeric_matrix(ypred, arg = "ypred", ncol = length(y))
@@ -764,18 +770,13 @@ measure_rps <- function(y, ypred, log_weights = NULL, pointwise = NULL,
       # distribution leaves the score undefined.
       degenerate <- which(EXX == 0)
       if (length(degenerate) > 0L) {
-        hint <- if (is.null(w)) {
-          "Use the unscaled score {.code scaled = FALSE}."
-        } else {
-          "Check the PSIS diagnostics, or use the unscaled score
-           {.code scaled = FALSE}."
-        }
+        hint <- if (is.null(w)) NULL else c("i" = "Check the PSIS diagnostics.")
         cli::cli_abort(c(
           "The scaled rps score is undefined for {cli::qty(length(degenerate))}
            observation{?s} {.val {degenerate}}.",
           "i" = "{.code E|X - X'|} is 0 there: the predictive distribution is a
                  point mass (all draws equal, or all weight on one draw).",
-          "i" = hint
+          hint
         ))
       }
       -EXy / EXX - 0.5 * log(EXX)
@@ -802,7 +803,7 @@ measure_rps <- function(y, ypred, log_weights = NULL, pointwise = NULL,
 
 #' Scaled Ranked Probability Score (SRPS, SCRPS)
 #'
-#' A convenience wrapper around [measure_rps()] with `scaled = TRUE`. Computes the
+#' The scaled variant of [measure_rps()]. Computes the
 #' scaled ranked probability score (SRPS) for discrete outcomes or the scaled
 #' continuously ranked probability score (SCRPS) for continuous outcomes.
 #' Scaling makes the score invariant to the spread of the predictive
@@ -821,7 +822,7 @@ measure_rps <- function(y, ypred, log_weights = NULL, pointwise = NULL,
 #' @inherit measure_params return
 #' @export
 measure_srps <- function(y, ypred, log_weights = NULL, pointwise = NULL) {
-  measure_rps(
+  .rps(
     y = y, ypred = ypred, log_weights = log_weights, pointwise = pointwise,
     scaled = TRUE
   )

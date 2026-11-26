@@ -136,11 +136,10 @@ testthat::test_that("measure_rps() with ordered categorial data works as expecte
   expect_snapshot_output(measure_rps(y = res_binom$y, ypred = res_binom$ypred))
 })
 
-testthat::test_that("measure_rps() scaled version with categorical data works as expected", {
-  res <- measure_rps(
+testthat::test_that("measure_srps() with categorical data works as expected", {
+  res <- measure_srps(
     y = res_binom$y,
-    ypred = res_binom$ypred,
-    scaled = TRUE
+    ypred = res_binom$ypred
   )
 
   expect_equal(names(res), c("estimates", "pointwise"))
@@ -198,8 +197,8 @@ testthat::test_that("measure_rps() with continuous data and log-weights works as
   expect_equal(length(res$pointwise), length(res_sleep$y))
 })
 
-testthat::test_that("measure_rps() with continuous data and scaled version works as expected", {
-  res <- measure_rps(res_sleep$y, res_sleep$ypred, scaled = TRUE)
+testthat::test_that("measure_srps() with continuous data works as expected", {
+  res <- measure_srps(res_sleep$y, res_sleep$ypred)
 
   expect_equal(names(res), c("estimates", "pointwise"))
   expect_equal(length(res$estimates), 2)
@@ -263,25 +262,23 @@ testthat::test_that("measure_rps() errors when `ypred` is missing or misshaped",
   )
 })
 
-testthat::test_that("measure_rps() is invariant to shifting y and ypred", {
+testthat::test_that("measure_rps() and measure_srps() are invariant to shifting y and ypred", {
   shift <- 1e4
-  for (scaled in c(FALSE, TRUE)) {
+  for (score in list(measure_rps, measure_srps)) {
     expect_equal(
-      measure_rps(res_sleep$y + shift, res_sleep$ypred + shift, scaled = scaled)$pointwise,
-      measure_rps(res_sleep$y, res_sleep$ypred, scaled = scaled)$pointwise
+      score(res_sleep$y + shift, res_sleep$ypred + shift)$pointwise,
+      score(res_sleep$y, res_sleep$ypred)$pointwise
     )
     expect_equal(
-      measure_rps(
+      score(
         res_sleep$y + shift,
         res_sleep$ypred + shift,
-        log_weights = res_sleep$log_weights,
-        scaled = scaled
+        log_weights = res_sleep$log_weights
       )$pointwise,
-      measure_rps(
+      score(
         res_sleep$y,
         res_sleep$ypred,
-        log_weights = res_sleep$log_weights,
-        scaled = scaled
+        log_weights = res_sleep$log_weights
       )$pointwise
     )
   }
@@ -313,14 +310,13 @@ testthat::test_that("measure_srps() is finite under concentrated weights", {
   expect_true(all(is.finite(res$estimates)))
 })
 
-testthat::test_that("uniform log-weights reproduce the unweighted measure_rps()", {
+testthat::test_that("uniform log-weights reproduce the unweighted measure_rps() and measure_srps()", {
   uniform_lw <- matrix(0, nrow(res_sleep$ypred), ncol(res_sleep$ypred))
 
-  for (scaled in c(FALSE, TRUE)) {
+  for (score in list(measure_rps, measure_srps)) {
     expect_equal(
-      measure_rps(res_sleep$y, res_sleep$ypred, log_weights = uniform_lw,
-                  scaled = scaled)$pointwise,
-      measure_rps(res_sleep$y, res_sleep$ypred, scaled = scaled)$pointwise
+      score(res_sleep$y, res_sleep$ypred, log_weights = uniform_lw)$pointwise,
+      score(res_sleep$y, res_sleep$ypred)$pointwise
     )
   }
 })
@@ -765,7 +761,7 @@ testthat::test_that(".exx_pwm() stays non-negative under concentrated weights", 
   expect_true(all(EXX > 0))
   expect_true(all(is.finite(EXX)))
 
-  srps <- measure_rps(y = colMeans(x), ypred = x, log_weights = lw, scaled = TRUE)
+  srps <- measure_srps(y = colMeans(x), ypred = x, log_weights = lw)
   expect_true(all(is.finite(srps$pointwise)))
 })
 
@@ -781,7 +777,7 @@ testthat::test_that("the scaled score aborts on a point-mass predictive", {
 
   expect_equal(.exx_pwm(x, exp(.normalize_log_weights(lw))), rep(0, 3))
   expect_error(
-    measure_rps(y = y, ypred = x, log_weights = lw, scaled = TRUE),
+    measure_srps(y = y, ypred = x, log_weights = lw),
     "point mass"
   )
   expect_true(all(is.finite(
