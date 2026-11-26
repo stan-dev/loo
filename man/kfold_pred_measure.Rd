@@ -11,7 +11,6 @@ kfold_pred_measure(
   ylp = NULL,
   measures = NULL,
   kfold = NULL,
-  group_ids = NULL,
   control = list()
 )
 }
@@ -72,9 +71,6 @@ its \code{measure_se_diff} function; the built-in \code{r2} uses it for the base
 \item{kfold}{A \code{kfold} object from \code{\link[brms:kfold]{brms::kfold()}}. Supplies ELPD summaries
 and fold structure for \code{\link[=kfold_pred_measure]{kfold_pred_measure()}}; pass \code{y}, \code{ypred}, and/or
 \code{mupred} when requesting additional measures.}
-
-\item{group_ids}{Optional vector of group identifiers for grouped summaries
-(reserved; not yet implemented).}
 
 \item{control}{Named list of per-measure settings. Each name must match an
 element of \code{measures}; the value is a list of arguments passed to that

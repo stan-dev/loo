@@ -111,7 +111,6 @@ insample_pred_measure <- function(
   mupred = NULL,
   ylp = NULL,
   measures = NULL,
-  group_ids = NULL,
   save_psis = FALSE,
   control = list()
 ) {
@@ -124,7 +123,6 @@ insample_pred_measure <- function(
     predperf = NULL,
     loo = NULL, 
     kfold = NULL,
-    group_ids = group_ids,
     psis_object = NULL,
     save_psis = save_psis,
     source = "insample",
@@ -221,7 +219,6 @@ loo_pred_measure <- function(
   ylp = NULL,
   measures = NULL,
   loo = NULL,
-  group_ids = NULL,
   psis_object = NULL,
   save_psis = FALSE,
   control = list()
@@ -237,7 +234,6 @@ loo_pred_measure <- function(
     predperf = NULL,
     loo = loo, 
     kfold = NULL,
-    group_ids = group_ids,
     psis_object = psis_object,
     save_psis = save_psis,
     source = "loo",
@@ -307,7 +303,6 @@ kfold_pred_measure <- function(
   ylp = NULL,
   measures = NULL,
   kfold = NULL,
-  group_ids = NULL,
   control = list()
 ) {
   do_pred_measure(
@@ -320,7 +315,6 @@ kfold_pred_measure <- function(
     predperf = NULL,
     loo = NULL, 
     kfold = kfold,
-    group_ids = group_ids,
     psis_object = NULL,
     save_psis = FALSE,
     source = "kfold",
@@ -390,7 +384,6 @@ test_pred_measure <- function(
   ylp = NULL,
   ylp_test = NULL,
   measures = NULL,
-  group_ids = NULL,
   control = list()
 ) {
   do_pred_measure(
@@ -403,7 +396,6 @@ test_pred_measure <- function(
     predperf = NULL,
     loo = NULL, 
     kfold = NULL,
-    group_ids = group_ids,
     psis_object = NULL,
     save_psis = FALSE,
     source = "test",
@@ -484,7 +476,6 @@ pred_measure <- function(
   ylp = NULL,
   measures = NULL,
   predperf,
-  group_ids = NULL,
   psis_object = NULL,
   save_psis = FALSE,
   control = list()
@@ -507,7 +498,6 @@ pred_measure <- function(
     predperf = predperf,
     loo = NULL,
     kfold = NULL,
-    group_ids = group_ids,
     psis_object = psis_object,
     save_psis = save_psis,
     source = attr(predperf, "source"),

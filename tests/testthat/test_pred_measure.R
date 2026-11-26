@@ -4,15 +4,6 @@ res_sleep_test <- readRDS("data-for-tests/test_data_sleep_cv.Rds")
 n_test <- length(res_sleep_test$y_test)
 
 # unit tests ----------------------
-test_that("group_ids errors as not yet implemented", {
-  expect_error(
-    insample_pred_measure(
-      ylp = res$ylp, measures = "elpd", group_ids = rep(1:2, 131)
-    ),
-    "not yet implemented"
-  )
-})
-
 ## .compute_measure() --------------------
 
 .builtin_entry <- function(name) {

@@ -11,7 +11,6 @@ loo_pred_measure(
   ylp = NULL,
   measures = NULL,
   loo = NULL,
-  group_ids = NULL,
   psis_object = NULL,
   save_psis = FALSE,
   control = list()
@@ -74,9 +73,6 @@ its \code{measure_se_diff} function; the built-in \code{r2} uses it for the base
 \item{loo}{A \code{\link[=loo]{loo()}} result, computed with
 \code{save_psis = TRUE} so that PSIS weights are available for additional
 measures. See \code{\link[=loo_pred_measure]{loo_pred_measure()}}.}
-
-\item{group_ids}{Optional vector of group identifiers for grouped summaries
-(reserved; not yet implemented).}
 
 \item{psis_object}{A \code{psis} object with LOO importance weights. An
 alternative to passing a full \code{loo} object; must be supplied together with

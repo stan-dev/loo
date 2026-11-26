@@ -10,7 +10,6 @@ insample_pred_measure(
   mupred = NULL,
   ylp = NULL,
   measures = NULL,
-  group_ids = NULL,
   save_psis = FALSE,
   control = list()
 )
@@ -68,9 +67,6 @@ do not carry. Return it as an additional list element \code{extra} from the
 measure function and it is stored alongside the estimates and passed on to
 its \code{measure_se_diff} function; the built-in \code{r2} uses it for the baseline
 \code{(y_i - mean(y))^2}, which cannot be recovered once \code{y} is out of scope.}
-
-\item{group_ids}{Optional vector of group identifiers for grouped summaries
-(reserved; not yet implemented).}
 
 \item{save_psis}{Logical. If \code{TRUE}, store the \code{psis} object in the result
 so that additional measures can be added later with \code{\link[=pred_measure]{pred_measure()}} without

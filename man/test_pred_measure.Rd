@@ -11,7 +11,6 @@ test_pred_measure(
   ylp = NULL,
   ylp_test = NULL,
   measures = NULL,
-  group_ids = NULL,
   control = list()
 )
 }
@@ -74,9 +73,6 @@ do not carry. Return it as an additional list element \code{extra} from the
 measure function and it is stored alongside the estimates and passed on to
 its \code{measure_se_diff} function; the built-in \code{r2} uses it for the baseline
 \code{(y_i - mean(y))^2}, which cannot be recovered once \code{y} is out of scope.}
-
-\item{group_ids}{Optional vector of group identifiers for grouped summaries
-(reserved; not yet implemented).}
 
 \item{control}{Named list of per-measure settings. Each name must match an
 element of \code{measures}; the value is a list of arguments passed to that

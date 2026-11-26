@@ -60,8 +60,6 @@
 #'   measure function and it is stored alongside the estimates and passed on to
 #'   its `measure_se_diff` function; the built-in `r2` uses it for the baseline
 #'   `(y_i - mean(y))^2`, which cannot be recovered once `y` is out of scope.
-#' @param group_ids Optional vector of group identifiers for grouped summaries
-#'   (reserved; not yet implemented).
 #' @param loo A [loo::loo()] result, computed with
 #'   `save_psis = TRUE` so that PSIS weights are available for additional
 #'   measures. See [loo_pred_measure()].
@@ -93,18 +91,12 @@ do_pred_measure <- function(
   predperf = NULL,
   loo = NULL,
   kfold = NULL,
-  group_ids = NULL,
   psis_object = NULL,
   save_psis = FALSE,
   source = NULL,
   control = list()
 ) {
   # input validation ---------------------------------------------------
-  if (!is.null(group_ids)) {
-    cli::cli_abort(
-      "`group_ids` is reserved for future feature but is not yet implemented."
-    )
-  }
   if (length(dim(ylp)) == 3) {
     ylp <- llarray_to_matrix(ylp)
   }

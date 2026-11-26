@@ -11,7 +11,6 @@ pred_measure(
   ylp = NULL,
   measures = NULL,
   predperf,
-  group_ids = NULL,
   psis_object = NULL,
   save_psis = FALSE,
   control = list()
@@ -74,9 +73,6 @@ its \code{measure_se_diff} function; the built-in \code{r2} uses it for the base
 \item{predperf}{An existing predictive measure object (class
 \code{"pred_measure"}) to update. When supplied, stored rows and
 (for LOO) PSIS weights are reused instead of recomputed.}
-
-\item{group_ids}{Optional vector of group identifiers for grouped summaries
-(reserved; not yet implemented).}
 
 \item{psis_object}{A \code{psis} object with LOO importance weights. An
 alternative to passing a full \code{loo} object; must be supplied together with

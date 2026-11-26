@@ -15,7 +15,6 @@ do_pred_measure(
   predperf = NULL,
   loo = NULL,
   kfold = NULL,
-  group_ids = NULL,
   psis_object = NULL,
   save_psis = FALSE,
   source = NULL,
@@ -93,9 +92,6 @@ measures. See \code{\link[=loo_pred_measure]{loo_pred_measure()}}.}
 \item{kfold}{A \code{kfold} object from \code{\link[brms:kfold]{brms::kfold()}}. Supplies ELPD summaries
 and fold structure for \code{\link[=kfold_pred_measure]{kfold_pred_measure()}}; pass \code{y}, \code{ypred}, and/or
 \code{mupred} when requesting additional measures.}
-
-\item{group_ids}{Optional vector of group identifiers for grouped summaries
-(reserved; not yet implemented).}
 
 \item{psis_object}{A \code{psis} object with LOO importance weights. An
 alternative to passing a full \code{loo} object; must be supplied together with
