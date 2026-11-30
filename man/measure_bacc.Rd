@@ -4,13 +4,13 @@
 \alias{measure_bacc}
 \title{Balanced classification accuracy (\code{bacc})}
 \usage{
-measure_bacc(y, mupred, log_weights = NULL)
+measure_bacc(y, epred, log_weights = NULL)
 }
 \arguments{
 \item{y}{An integer vector of observed class labels. Code it 0 or 1 when
-\code{mupred} is a matrix, and 1 to K when \code{mupred} is a 3-D array.}
+\code{epred} is a matrix, and 1 to K when \code{epred} is a 3-D array.}
 
-\item{mupred}{A numeric array of posterior predictive means. For binary
+\item{epred}{A numeric array of posterior predictive means. For binary
 outcomes use a draws x observations matrix. For multiclass outcomes use a
 draws x observations x categories array.}
 
@@ -37,9 +37,9 @@ each observed class equal weight regardless of class frequency.
 }
 \examples{
 y <- c(1L, 1L, 2L, 2L)
-mupred <- array(
+epred <- array(
   c(0.8, 0.2, 0.7, 0.3, 0.3, 0.7, 0.2, 0.8),
   dim = c(1, 4, 2)
 )
-measure_bacc(y, mupred)
+measure_bacc(y, epred)
 }

@@ -76,12 +76,12 @@ test_that("methods for single data point don't error", {
 
 # Deliberately calls the package's own estimator rather than restating the
 # formula, so the two cannot drift apart.
-.exx_pwm <- function(ypred) {
-  loo:::.exx_pwm(ypred)
+.exx_pwm <- function(yrep) {
+  loo:::.exx_pwm(yrep)
 }
 
-.exy_crps <- function(ypred, y) {
-  colMeans(abs(sweep(ypred, 2, y)))
+.exy_crps <- function(yrep, y) {
+  colMeans(abs(sweep(yrep, 2, y)))
 }
 
 .crps_draws <- function(seed = 123456789L, n = 10L, S = 100L) {
@@ -167,8 +167,8 @@ test_that("loo_crps() and loo_pred_measure(..., measures = 'rps') differ like in
   psis_obj <- psis(-ll, r_eff = 1)
   new <- loo_pred_measure(
     y = d$y,
-    ypred = d$x1,
-    ylp = ll,
+    yrep = d$x1,
+    log_lik = ll,
     measures = "rps",
     psis_object = psis_obj
   )
@@ -193,8 +193,8 @@ test_that("loo_scrps() and loo_pred_measure(..., measures = 'srps') differ like 
   psis_obj <- psis(-ll, r_eff = 1)
   new <- loo_pred_measure(
     y = d$y,
-    ypred = d$x1,
-    ylp = ll,
+    yrep = d$x1,
+    log_lik = ll,
     measures = "srps",
     psis_object = psis_obj
   )

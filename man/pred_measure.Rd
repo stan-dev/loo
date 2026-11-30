@@ -8,9 +8,9 @@ pred_measure(
   x,
   measures = NULL,
   y = NULL,
-  ypred = NULL,
-  mupred = NULL,
-  ylp = NULL,
+  yrep = NULL,
+  epred = NULL,
+  log_lik = NULL,
   psis_object = NULL,
   save_psis = FALSE
 )
@@ -28,9 +28,9 @@ measure.
 \item A \strong{list} mixing character scalars (built-in names) and named
 functions (custom measures), e.g. \code{list("rps", my_metric = my_fun)}.
 }
-Custom functions are called with any of \code{y}, \code{ypred}, \code{mupred}, \code{ylp}, and
-\code{log_weights} that appear in their formals. For other arguments, build the
-function in a closure; see \code{\link[=custom_measure]{custom_measure()}}.
+Custom functions are called with any of \code{y}, \code{yrep}, \code{epred}, \code{log_lik},
+and \code{log_weights} that appear in their formals. For other arguments,
+build the function in a closure; see \code{\link[=custom_measure]{custom_measure()}}.
 They must return a list with \code{estimate}, \code{se}, and \code{pointwise}. A
 length-2 \code{estimates} (estimate and SE) can replace \code{estimate} and \code{se}.
 
@@ -59,22 +59,22 @@ its \code{measure_se_diff} function; the built-in \code{r2} uses it for the base
 \item{y}{Vector of observed values (\code{n}). Required for every measure except
 \code{elpd}, \code{mlpd}, and \code{ic}.}
 
-\item{ypred}{Matrix of posterior predictive draws (\code{S} draws × \code{n}
+\item{yrep}{Matrix of posterior predictive draws (\code{S} draws × \code{n}
 observations), typically from \code{\link[brms:posterior_predict]{brms::posterior_predict()}}. Required for
 \code{rps} and \code{srps}.}
 
-\item{mupred}{Matrix of posterior expected values (\code{S} × \code{n}), typically from
+\item{epred}{Matrix of posterior expected values (\code{S} × \code{n}), typically from
 \code{\link[brms:posterior_epred]{brms::posterior_epred()}}. Required for \code{mae}, \code{mse},
 \code{rmse}, \code{r2}, \code{acc}, \code{bacc}, and \code{brier}.}
 
-\item{ylp}{Matrix of pointwise log predictive densities or probabilities
+\item{log_lik}{Matrix of pointwise log predictive densities or probabilities
 (\code{S} × \code{n}), typically from \code{\link[brms:log_lik]{brms::log_lik()}}, or a 3-D array
 (\code{I} × \code{C} × \code{n}: iterations, chains, observations). Required for
 density-based summaries (\code{elpd}, \code{mlpd}, \code{ic}).}
 
 \item{psis_object}{A \code{psis} object with LOO importance weights. An
 alternative to passing a full \code{loo} object; must be supplied together with
-\code{ylp} when computing \code{elpd}.}
+\code{log_lik} when computing \code{elpd}.}
 
 \item{save_psis}{Logical. If \code{TRUE}, store the \code{psis} object in the result
 so that additional measures can be added later with \code{\link[=pred_measure]{pred_measure()}} without
@@ -84,7 +84,7 @@ recomputing PSIS weights.}
 An updated object of the same class as \code{x}, with new rows in
 \code{estimates} and columns in \code{pointwise} for each requested measure. Rows
 already in \code{x} are not recomputed. If \code{mlpd} or \code{ic} needs \code{elpd} and
-\code{x} has no \code{elpd} column, \code{elpd} is recomputed from \code{ylp} for
+\code{x} has no \code{elpd} column, \code{elpd} is recomputed from \code{log_lik} for
 insample and LOO results. For k-fold and test results this is an error.
 }
 \description{
@@ -104,7 +104,7 @@ PSIS weights when available.
 
 \preformatted{
 result <- loo_pred_measure(loo = loo_fit, save_psis = TRUE)
-pred_measure(result, c("rmse", "r2"), y = y, mupred = mupred)
+pred_measure(result, c("rmse", "r2"), y = y, epred = epred)
 }
 
 When extending a LOO result, ensure the initial call used \code{save_psis = TRUE}
@@ -119,15 +119,15 @@ if (requireNamespace("brms", quietly = TRUE)) {
     refresh = 0, chains = 2, iter = 1000
   )
   result <- insample_pred_measure(
-    ylp = brms::log_lik(fit),
+    log_lik = brms::log_lik(fit),
     y = fit$data$Reaction,
-    ypred = brms::posterior_predict(fit)
+    yrep = brms::posterior_predict(fit)
   )
   pred_measure(
     result,
     c("rmse", "r2"),
     y = fit$data$Reaction,
-    mupred = brms::posterior_epred(fit)
+    epred = brms::posterior_epred(fit)
   )
 }
 }

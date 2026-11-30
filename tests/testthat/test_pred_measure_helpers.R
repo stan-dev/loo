@@ -18,7 +18,7 @@ test_that(".normalize_measure() handles NULL and character input", {
 })
 
 test_that(".normalize_measure() handles a custom function", {
-  f <- function(y, mupred) list(estimate = 1, se = 0, pointwise = y)
+  f <- function(y, epred) list(estimate = 1, se = 0, pointwise = y)
   attr(f, "measure_name") <- "custom_mae"
   entries <- .normalize_measure(f)
   expect_length(entries, 1)
@@ -27,7 +27,7 @@ test_that(".normalize_measure() handles a custom function", {
 })
 
 test_that(".normalize_measure() handles a mixed list", {
-  f <- function(y, mupred) list(estimate = 1, se = 0, pointwise = y)
+  f <- function(y, epred) list(estimate = 1, se = 0, pointwise = y)
   attr(f, "measure_name") <- "custom_mae"
   entries <- .normalize_measure(list("r2", custom_mae = f))
   expect_length(entries, 2)
@@ -36,7 +36,7 @@ test_that(".normalize_measure() handles a mixed list", {
 })
 
 test_that(".normalize_measure() reads the `measure_loss` declaration", {
-  f <- function(y, mupred) list(estimate = 1, se = 0, pointwise = y)
+  f <- function(y, epred) list(estimate = 1, se = 0, pointwise = y)
   attr(f, "measure_name") <- "custom_mae"
 
   # a custom measure is a utility unless it says otherwise
@@ -65,19 +65,19 @@ test_that(".normalize_measure() errors on duplicate names", {
 })
 
 test_that(".normalize_measure() errors on an unnamed list function without `measure_name`", {
-  f <- function(y, mupred) list(estimate = 1, se = 0, pointwise = y)
+  f <- function(y, epred) list(estimate = 1, se = 0, pointwise = y)
   expect_error(.normalize_measure(list(f)), regexp = "needs a name")
 })
 
 test_that(".normalize_measure() takes the name of an unnamed list function from `measure_name`", {
-  f <- custom_measure(function(y, mupred) list(estimate = 1, se = 0, pointwise = y),
+  f <- custom_measure(function(y, epred) list(estimate = 1, se = 0, pointwise = y),
                       name = "my_metric")
   entries <- .normalize_measure(list("rmse", f))
   expect_identical(vapply(entries, `[[`, "", "name"), c("rmse", "my_metric"))
 })
 
 test_that("custom_measure() sets the attributes", {
-  f <- custom_measure(function(y, mupred) NULL, name = "m", se_diff_fun = "mean", loss = TRUE)
+  f <- custom_measure(function(y, epred) NULL, name = "m", se_diff_fun = "mean", loss = TRUE)
   expect_identical(attr(f, "measure_name"), "m")
   expect_true(attr(f, "measure_loss"))
   expect_identical(attr(f, "measure_se_diff"), "mean")
@@ -99,7 +99,7 @@ test_that("custom_measure() errors on a reserved name", {
       regexp = "is reserved"
     )
   }
-  f <- function(y, mupred) list(estimate = 1, se = 0, pointwise = y)
+  f <- function(y, epred) list(estimate = 1, se = 0, pointwise = y)
   expect_error(.normalize_measure(list(elpd = f)), regexp = "is reserved")
 })
 
@@ -199,12 +199,12 @@ test_that(".validate_probs() accepts values in [0, 1]", {
 
 test_that(".validate_probs() rejects out-of-range values", {
   expect_error(
-    .validate_probs(c(-0.1, 0.5), "mupred"),
-    regexp = "`mupred` must contain values in \\[0, 1\\]"
+    .validate_probs(c(-0.1, 0.5), "epred"),
+    regexp = "`epred` must contain values in \\[0, 1\\]"
   )
   expect_error(
-    .validate_probs(c(0.5, 1.1), "ypred"),
-    regexp = "`ypred` must contain values in \\[0, 1\\]"
+    .validate_probs(c(0.5, 1.1), "yrep"),
+    regexp = "`yrep` must contain values in \\[0, 1\\]"
   )
 })
 

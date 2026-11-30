@@ -78,14 +78,14 @@ measure_elpd(log_lik_matrix)
 
 | Deprecated | Replacement | Since | Planned removal |
 |------------|-------------|-------|-----------------|
-| `crps(x, x2, y)` | `measure_rps(y, ypred = x)` | 3.0.0 | |
-| `scrps(x, x2, y)` | `measure_srps(y, ypred = x)` | 3.0.0 | |
+| `crps(x, x2, y)` | `measure_rps(y, yrep = x)` | 3.0.0 | |
+| `scrps(x, x2, y)` | `measure_srps(y, yrep = x)` | 3.0.0 | |
 | `loo_crps(...)` | `loo_pred_measure(..., measures = "rps")` | 3.0.0 | |
 | `loo_scrps(...)` | `loo_pred_measure(..., measures = "srps")` | 3.0.0 | |
 
 **API change:** deprecated functions require **two** draw matrices (`x`, `x2`)
 and use a permutation-based estimator. The replacement uses **one** draw
-matrix (`ypred`) and a PWM estimator. Results are not identical.
+matrix (`yrep`) and a PWM estimator. Results are not identical.
 
 **Sign change:** `crps()` and `loo_crps()` return the negated CRPS
 (higher is better). `measure_rps()` and `loo_pred_measure(measures = "rps")`
@@ -94,10 +94,10 @@ return the CRPS (lower is better). `scrps()`, `loo_scrps()`, and
 
 ```r
 # Deprecated
-crps(ypred1, ypred2, y = y)
+crps(yrep1, yrep2, y = y)
 
 # Current
-measure_rps(y = y, ypred = ypred1)
+measure_rps(y = y, yrep = yrep1)
 ```
 
 ## Leave-one-out predictive metrics
@@ -110,18 +110,18 @@ measure_rps(y = y, ypred = ypred1)
 
 | Old (`loo_predictive_metric`) | New (`loo_pred_measure`) |
 |-------------------------------|--------------------------|
-| `x` (predictions) | `mupred` |
-| `log_lik` | via `loo(..., save_psis = TRUE)` or `ylp` + `psis_object` |
+| `x` (predictions) | `epred` |
+| `log_lik` | via `loo(..., save_psis = TRUE)` or `log_lik` + `psis_object` |
 | `metric = "mae"` | `measures = "mae"` |
 | `metric = "balanced_acc"` | `measures = "bacc"` |
 
 ```r
 # Deprecated
-loo_predictive_metric(x = mupred, y = y, log_lik = ll, metric = "mae")
+loo_predictive_metric(x = epred, y = y, log_lik = ll, metric = "mae")
 
 # Current
 loo_fit <- loo(ll, save_psis = TRUE)
-loo_pred_measure(loo = loo_fit, y = y, mupred = mupred, measures = "mae")
+loo_pred_measure(loo = loo_fit, y = y, epred = epred, measures = "mae")
 ```
 
 ---

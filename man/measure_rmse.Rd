@@ -4,12 +4,12 @@
 \alias{measure_rmse}
 \title{Root mean squared error (\code{rmse})}
 \usage{
-measure_rmse(y, mupred, log_weights = NULL)
+measure_rmse(y, epred, log_weights = NULL)
 }
 \arguments{
 \item{y}{A numeric vector of observed outcomes.}
 
-\item{mupred}{A numeric matrix of posterior expected predictions with
+\item{epred}{A numeric matrix of posterior expected predictions with
 dimensions draws x observations. A length-\code{n} vector is also accepted.}
 
 \item{log_weights}{Optional numeric matrix of unnormalized log-importance
@@ -35,6 +35,6 @@ first-order delta-method approximation.
 }
 \examples{
 y <- c(1, 2, 3)
-mupred <- matrix(c(0.9, 2.1, 2.8, 1.2, 1.9, 3.1), nrow = 2)
-measure_rmse(y, mupred)
+epred <- matrix(c(0.9, 2.1, 2.8, 1.2, 1.9, 3.1), nrow = 2)
+measure_rmse(y, epred)
 }

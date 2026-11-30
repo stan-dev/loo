@@ -6,20 +6,20 @@
 #'
 #' @param y Vector of observed values (`n`). Required for every measure except
 #'   `elpd`, `mlpd`, and `ic`.
-#' @param ypred Matrix of posterior predictive draws (`S` draws × `n`
+#' @param yrep Matrix of posterior predictive draws (`S` draws × `n`
 #'   observations), typically from [brms::posterior_predict()]. Required for
 #'   `rps` and `srps`.
-#' @param mupred Matrix of posterior expected values (`S` × `n`), typically from
+#' @param epred Matrix of posterior expected values (`S` × `n`), typically from
 #'   [brms::posterior_epred()]. Required for `mae`, `mse`,
 #'   `rmse`, `r2`, `acc`, `bacc`, and `brier`.
-#' @param ylp Matrix of pointwise log predictive densities or probabilities
+#' @param log_lik Matrix of pointwise log predictive densities or probabilities
 #'   (`S` × `n`), typically from [brms::log_lik()], or a 3-D array
 #'   (`I` × `C` × `n`: iterations, chains, observations). Required for
 #'   density-based summaries (`elpd`, `mlpd`, `ic`).
-#' @param ylp_test Matrix of pointwise log predictive densities for holdout
+#' @param log_lik_test Matrix of pointwise log predictive densities for holdout
 #'   observations (`S` × `n_test`), or a 3-D array (`I` × `C` × `n_test`),
 #'   typically from
-#'   `brms::log_lik(fit, newdata = test_data)`. Used with `ylp` (from the
+#'   `brms::log_lik(fit, newdata = test_data)`. Used with `log_lik` (from the
 #'   training fit) in [test_pred_measure()] to score genuinely new data.
 #' @param predperf An existing predictive measure object (class
 #'   `"pred_measure"`) to update. When supplied, stored rows and
@@ -34,9 +34,9 @@
 #'     \item A **list** mixing character scalars (built-in names) and named
 #'       functions (custom measures), e.g. `list("rps", my_metric = my_fun)`.
 #'   }
-#'   Custom functions are called with any of `y`, `ypred`, `mupred`, `ylp`, and
-#'   `log_weights` that appear in their formals. For other arguments, build the
-#'   function in a closure; see [custom_measure()].
+#'   Custom functions are called with any of `y`, `yrep`, `epred`, `log_lik`,
+#'   and `log_weights` that appear in their formals. For other arguments,
+#'   build the function in a closure; see [custom_measure()].
 #'   They must return a list with `estimate`, `se`, and `pointwise`. A
 #'   length-2 `estimates` (estimate and SE) can replace `estimate` and `se`.
 #'
@@ -65,11 +65,11 @@
 #'   `save_psis = TRUE` so that PSIS weights are available for additional
 #'   measures. See [loo_pred_measure()].
 #' @param kfold A `kfold` object from [brms::kfold()]. Supplies ELPD summaries
-#'   and fold structure for [kfold_pred_measure()]; pass `y`, `ypred`, and/or
-#'   `mupred` when requesting additional measures.
+#'   and fold structure for [kfold_pred_measure()]; pass `y`, `yrep`, and/or
+#'   `epred` when requesting additional measures.
 #' @param psis_object A `psis` object with LOO importance weights. An
 #'   alternative to passing a full `loo` object; must be supplied together with
-#'   `ylp` when computing `elpd`.
+#'   `log_lik` when computing `elpd`.
 #' @param save_psis Logical. If `TRUE`, store the `psis` object in the result
 #'   so that additional measures can be added later with [pred_measure()] without
 #'   recomputing PSIS weights.
@@ -79,30 +79,21 @@
 #'
 #' @keywords internal
 #' @name pred_measure_params
-do_pred_measure <- function(
-  y = NULL,
-  ypred = NULL,
-  mupred = NULL,
-  ylp = NULL,
-  ylp_test = NULL,
-  measures = NULL,
-  predperf = NULL,
-  loo = NULL,
-  kfold = NULL,
-  psis_object = NULL,
-  save_psis = FALSE,
-  source = NULL
-) {
+do_pred_measure <- function(y = NULL, yrep = NULL, epred = NULL, log_lik = NULL,
+                            log_lik_test = NULL, measures = NULL,
+                            predperf = NULL, loo = NULL, kfold = NULL,
+                            psis_object = NULL, save_psis = FALSE,
+                            source = NULL) {
   # input validation ---------------------------------------------------
-  if (length(dim(ylp)) == 3) {
-    ylp <- llarray_to_matrix(ylp)
+  if (length(dim(log_lik)) == 3) {
+    log_lik <- llarray_to_matrix(log_lik)
   }
-  if (length(dim(ylp_test)) == 3) {
-    ylp_test <- llarray_to_matrix(ylp_test)
+  if (length(dim(log_lik_test)) == 3) {
+    log_lik_test <- llarray_to_matrix(log_lik_test)
   }
   dims <- .pred_measure_dims(
-    source = source, y = y, ypred = ypred, mupred = mupred, ylp = ylp,
-    ylp_test = ylp_test, psis_object = psis_object, loo = loo,
+    source = source, y = y, yrep = yrep, epred = epred, log_lik = log_lik,
+    log_lik_test = log_lik_test, psis_object = psis_object, loo = loo,
     kfold = kfold, predperf = predperf
   )
 
@@ -117,9 +108,9 @@ do_pred_measure <- function(
         "i" = "Did you run {.code loo(..., save_psis = TRUE)}?"
       ))
     }
-    checkmate::assert_null(ylp_test)
+    checkmate::assert_null(log_lik_test)
   } else if (source == "insample") {
-    checkmate::assert_null(ylp_test)
+    checkmate::assert_null(log_lik_test)
     checkmate::assert_null(psis_object)
   } else if (source == "test") {
     checkmate::assert_null(psis_object)
@@ -139,7 +130,7 @@ do_pred_measure <- function(
       loo = loo,
       predperf = predperf,
       psis_object = psis_object,
-      ylp = ylp,
+      log_lik = log_lik,
       r_eff = 1
     )
     posthoc <- if (is.null(predperf)) {
@@ -154,7 +145,7 @@ do_pred_measure <- function(
 
   lppd_i <- if (needs_elpd) {
     .elpd_pointwise(
-      source = source, ylp = ylp, ylp_test = ylp_test,
+      source = source, log_lik = log_lik, log_lik_test = log_lik_test,
       log_weights = log_weights, loo = loo, kfold = kfold, predperf = predperf
     )
   } else NULL
@@ -173,9 +164,9 @@ do_pred_measure <- function(
   for (entry in measures) {
     sel_measure <- .compute_measure(
       y = y,
-      ypred = ypred,
-      mupred = mupred,
-      ylp = ylp,
+      yrep = yrep,
+      epred = epred,
+      log_lik = log_lik,
       measure_entry = entry,
       log_weights = log_weights,
       lppd_i = lppd_i
@@ -210,7 +201,7 @@ do_pred_measure <- function(
     )
 
     if (identical(entry$key, "elpd")) {
-      p_eff <- .effective_param(source, ylp, lppd_i, loo, kfold, predperf)
+      p_eff <- .effective_param(source, log_lik, lppd_i, loo, kfold, predperf)
       if (!is.null(p_eff)) {
         estimates <- .merge_matrix(
           source = source, mat = estimates, name = "p",
@@ -272,8 +263,8 @@ do_pred_measure <- function(
 #' Warn if measures other than elpd use a post-hoc corrected loo object
 #'
 #' A post-hoc method corrects `pointwise[, "elpd_loo"]` only. The other
-#' measures use `psis_object$log_weights` with the original draws in `ypred`
-#' and `mupred`, so their values are not corrected.
+#' measures use `psis_object$log_weights` with the original draws in `yrep`
+#' and `epred`, so their values are not corrected.
 #'
 #' @param method Method names from `.detect_posthoc()`, or `NULL`.
 #' @param measures Measure entries from `.prepare_measures()`.
@@ -301,8 +292,8 @@ do_pred_measure <- function(
 #' Resolve or compute the PSIS object for LOO scoring
 #'
 #' @description
-#' Selects a PSIS object from the available inputs, or computes one from `ylp`
-#' when no precomputed weights are supplied (assuming `r_eff = 1`).
+#' Selects a PSIS object from the available inputs, or computes one from
+#' `log_lik` when no precomputed weights are supplied (assuming `r_eff = 1`).
 #'
 #' Resolution order:
 #' \enumerate{
@@ -314,10 +305,10 @@ do_pred_measure <- function(
 #'   \item Reuse `predperf$psis_object` when accumulating measures.
 #'   \item Reuse `predperf$log_weights` when only the weights were stored
 #'     (`save_psis = FALSE`); the result carries no `diagnostics`.
-#'   \item Compute from `ylp` via [loo::psis()] on `-ylp` log ratios.
+#'   \item Compute from `log_lik` via [loo::psis()] on `-log_lik` log ratios.
 #' }
 #'
-#' @param ylp Matrix of pointwise log predictive densities (`S` × `n`).
+#' @param log_lik Matrix of pointwise log predictive densities (`S` × `n`).
 #' @param loo Optional [loo::loo()] result containing a `psis_object`.
 #' @param predperf Optional existing measure object with a stored `psis_object`.
 #' @param psis_object Optional precomputed PSIS object.
@@ -328,13 +319,7 @@ do_pred_measure <- function(
 #'
 #' @note See developer notes on computation of the `psis_object` for details.
 #' @noRd
-.get_psis_object <- function(
-  ylp,
-  loo,
-  predperf,
-  psis_object,
-  r_eff = 1
-) {
+.get_psis_object <- function(log_lik, loo, predperf, psis_object, r_eff = 1) {
   # psis_object + loo are both provided -> return psis_object
   if (!is.null(psis_object) && !is.null(loo)) {
     .check_psis_match(psis_object, loo$psis_object$log_weights, "loo")
@@ -356,18 +341,18 @@ do_pred_measure <- function(
   # predperf carries log_weights only (save_psis = FALSE)
   } else if (!is.null(predperf$log_weights)) {
     return(list(log_weights = predperf$log_weights))
-  # ylp is provided
-  } else if (is.null(loo) && is.null(psis_object) && !is.null(ylp)) {
+  # log_lik is provided
+  } else if (is.null(loo) && is.null(psis_object) && !is.null(log_lik)) {
     cli::cli_inform(
-      "Compute `psis_object` internally from `ylp` assuming `r_eff = 1`."
+      "Compute `psis_object` internally from `log_lik` assuming `r_eff = 1`."
     )
-    log_ratios <- -1 * ylp
+    log_ratios <- -1 * log_lik
     return(psis(log_ratios, r_eff = r_eff))
   # nothing is provided
   } else {
     cli::cli_abort(c(
       "psis_object can not be computed, either of `psis_object`, `loo`, or",
-      "`ylp` needs to be provided."
+      "`log_lik` needs to be provided."
     ))
   }}
 
@@ -414,16 +399,15 @@ do_pred_measure <- function(
 #'   \item Reuse the `elpd<suffix>` column of `predperf`.
 #'   \item `kfold`: take `elpd_kfold` from the `kfold` object.
 #'   \item `loo` with a `loo` object: take `elpd_loo` from it.
-#'   \item Otherwise compute from `ylp` (`insample`, `loo` with `log_weights`)
-#'     or from `ylp_test` (`test`).
+#'   \item Otherwise compute from `log_lik` (`insample`, `loo` with
+#'     `log_weights`) or from `log_lik_test` (`test`).
 #' }
 #'
 #' @return Numeric vector of length `n`.
 #'
 #' @noRd
-.elpd_pointwise <- function(
-  source, ylp, ylp_test, log_weights, loo, kfold, predperf
-) {
+.elpd_pointwise <- function(source, log_lik, log_lik_test, log_weights, loo,
+                            kfold, predperf) {
   col <- .measure_result_name(source, "elpd")
   if (!is.null(predperf) && col %in% colnames(predperf$pointwise)) {
     return(predperf$pointwise[, col])
@@ -440,8 +424,8 @@ do_pred_measure <- function(
   if (source == "loo" && !is.null(loo)) {
     return(loo$pointwise[, col])
   }
-  arg <- if (source == "test") "ylp_test" else "ylp"
-  input <- if (source == "test") ylp_test else ylp
+  arg <- if (source == "test") "log_lik_test" else "log_lik"
+  input <- if (source == "test") log_lik_test else log_lik
   if (is.null(input)) {
     cli::cli_abort(c(
       "{.arg {arg}} is required to compute {.field {col}}.",
@@ -461,16 +445,16 @@ do_pred_measure <- function(
 #'
 #'   `args <- pool[intersect(names(formals(measure_fun)), names(pool))]`
 #'
-#' The pool holds `y`, `ypred`, `mupred`, `ylp` and `log_weights`. A measure
+#' The pool holds `y`, `yrep`, `epred`, `log_lik` and `log_weights`. A measure
 #' that sets `needs_elpd` in `.measure_spec` gets a different pool:
 #' `pointwise` holds the ELPD column
-#' taken from `lppd_i`, and `ylp` and `log_weights` are `NULL`.
+#' taken from `lppd_i`, and `log_lik` and `log_weights` are `NULL`.
 #'
 #' @param y Vector of observed values (n).
-#' @param ypred Matrix of posterior predictive draws (S × n).
-#' @param mupred Matrix of posterior point predictions (S × n).
-#' @param ylp Matrix of pointwise log predictive densities (S × n).
-#' @param measure_entry A normalized measure entry with elements 
+#' @param yrep Matrix of posterior predictive draws (S × n).
+#' @param epred Matrix of posterior point predictions (S × n).
+#' @param log_lik Matrix of pointwise log predictive densities (S × n).
+#' @param measure_entry A normalized measure entry with elements
 #'   `name`, `type` (`"builtin"` or `"custom"`), and `key`.
 #' @param log_weights Matrix of log-weights (S × n), taken from the
 #'   `psis_object` of `.get_psis_object()`; `NULL` for every source but LOO.
@@ -488,15 +472,8 @@ do_pred_measure <- function(
 #'   }
 #'
 #' @noRd
-.compute_measure <- function(
-  y,
-  ypred,
-  mupred,
-  ylp,
-  measure_entry,
-  log_weights,
-  lppd_i
-) {
+.compute_measure <- function(y, yrep, epred, log_lik, measure_entry,
+                             log_weights, lppd_i) {
   if (measure_entry$type == "builtin") {
     spec <- .measure_spec[[measure_entry$key]]
     if (is.null(spec)) {
@@ -516,9 +493,9 @@ do_pred_measure <- function(
   } else {
     list(
       y = y,
-      ypred = ypred,
-      mupred = mupred,
-      ylp = ylp,
+      yrep = yrep,
+      epred = epred,
+      log_lik = log_lik,
       log_weights = log_weights
     )
   }
@@ -526,7 +503,7 @@ do_pred_measure <- function(
   args <- pool[intersect(names(formals(measure_fun)), names(pool))]
   res <- do.call(measure_fun, args)
   if (measure_entry$type == "custom") {
-    n_obs <- .measure_n_obs(y, ypred, mupred, ylp)
+    n_obs <- .measure_n_obs(y, yrep, epred, log_lik)
     res <- .validate_measure_result(res, measure_entry$name, n_obs = n_obs)
   }
   res
@@ -537,13 +514,13 @@ do_pred_measure <- function(
 #' @description
 #' Gives `p_loo` or `p_kfold`, which follow the `elpd` row. It reuses a stored
 #' row from `predperf`, `loo` or `kfold`. Otherwise, for `loo`, it computes
-#' from `ylp` with `.compute_effective_param()`.
+#' from `log_lik` with `.compute_effective_param()`.
 #'
 #' @return A list with `estimate`, `se` and `pointwise`, or `NULL` for
 #'   `insample` and `test`, or when nothing is available.
 #'
 #' @noRd
-.effective_param <- function(source, ylp, lppd_i, loo, kfold, predperf) {
+.effective_param <- function(source, log_lik, lppd_i, loo, kfold, predperf) {
   if (!source %in% c("loo", "kfold")) {
     return(NULL)
   }
@@ -556,8 +533,8 @@ do_pred_measure <- function(
       pointwise = stored$pointwise[, col]
     ))
   }
-  if (source == "loo" && !is.null(ylp)) {
-    return(.compute_effective_param(ylp, lppd_i))
+  if (source == "loo" && !is.null(log_lik)) {
+    return(.compute_effective_param(log_lik, lppd_i))
   }
   NULL
 }
@@ -571,7 +548,7 @@ do_pred_measure <- function(
 #' `p_loo` from the **loo** package: it describes how much harder it is to
 #' predict held-out data than the data used to fit the model.
 #'
-#' @param ylp Matrix of pointwise log predictive densities (`S` × `n`).
+#' @param log_lik Matrix of pointwise log predictive densities (`S` × `n`).
 #' @param elpd_cv_i Numeric vector of length `n` with LOO pointwise ELPD
 #'   contributions.
 #'
@@ -582,13 +559,13 @@ do_pred_measure <- function(
 #'   and \url{https://users.aalto.fi/~ave/CV-FAQ.html#p_loo}.
 #'
 #' @noRd
-.compute_effective_param <- function(ylp, elpd_cv_i) {
-  lpd_i <- matrixStats::colLogSumExps(ylp) - log(nrow(ylp))
+.compute_effective_param <- function(log_lik, elpd_cv_i) {
+  lpd_i <- matrixStats::colLogSumExps(log_lik) - log(nrow(log_lik))
   p_eff_i <- lpd_i - elpd_cv_i
 
   list(
     estimate = sum(p_eff_i),
-    se = sqrt(ncol(ylp) * var(p_eff_i)),
+    se = sqrt(ncol(log_lik) * var(p_eff_i)),
     pointwise = p_eff_i
   )
 }
@@ -610,7 +587,7 @@ do_pred_measure <- function(
 #' @description
 #' Builds the `estimates` and `pointwise` matrices used in
 #' [pred_measure()] results. When `margin = 1`, appends or updates a **row**
-#' (for estimates). When `margin = 2`, appends or updates a **column** 
+#' (for estimates). When `margin = 2`, appends or updates a **column**
 #' (for pointwise).
 #'
 #' If `mat` is `NULL`, returns a new one-row or one-column matrix for `name`.
@@ -636,15 +613,8 @@ do_pred_measure <- function(
 #' @return Updated matrix with `name` as a row or column name.
 #'
 #' @noRd
-.merge_matrix <- function(
-  source,
-  mat,
-  name,
-  values,
-  margin,
-  measure_entry = NULL,
-  extra = NULL
-) {
+.merge_matrix <- function(source, mat, name, values, margin,
+                          measure_entry = NULL, extra = NULL) {
   is_row <- margin == 1
   bind_fn <- if (is_row) rbind else cbind
   name_updated <- .measure_result_name(source, name)
@@ -707,13 +677,8 @@ do_pred_measure <- function(
 #'   attributes are added by \code{.add_attributes()}.
 #'
 #' @noRd
-.build_pred_measure <- function(
-  estimates,
-  pointwise,
-  diagnostics = NULL,
-  psis_object,
-  save_psis
-) {
+.build_pred_measure <- function(estimates, pointwise, diagnostics = NULL,
+                                psis_object, save_psis) {
   measure_info <- attr(estimates, "measure_info")
   if (is.null(measure_info)) {
     measure_info <- list()
@@ -771,15 +736,8 @@ do_pred_measure <- function(
 #' @return The updated `predperf_res` with class and attributes set.
 #'
 #' @noRd
-.add_attributes <- function(
-  save_psis,
-  predperf_res,
-  dims,
-  kfold,
-  loo,
-  predperf,
-  source
-) {
+.add_attributes <- function(save_psis, predperf_res, dims, kfold, loo, predperf,
+                            source) {
   new_info <- attr(predperf_res, "measure_info")
   if (is.null(new_info)) {
     new_info <- list()

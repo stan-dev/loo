@@ -4,12 +4,12 @@
 \alias{measure_mae}
 \title{Mean absolute error (\code{mae})}
 \usage{
-measure_mae(y, mupred, log_weights = NULL)
+measure_mae(y, epred, log_weights = NULL)
 }
 \arguments{
 \item{y}{A numeric vector of observed outcomes.}
 
-\item{mupred}{A numeric matrix of posterior expected predictions with
+\item{epred}{A numeric matrix of posterior expected predictions with
 dimensions draws x observations. A length-\code{n} vector is also accepted.}
 
 \item{log_weights}{Optional numeric matrix of unnormalized log-importance
@@ -31,11 +31,11 @@ observations) are also set. Use \code{\link[=print]{print()}} for a readable sum
 }
 \description{
 Computes MAE between observed outcomes and posterior predictive point
-predictions. Point predictions are obtained by averaging \code{mupred} draws, or
+predictions. Point predictions are obtained by averaging \code{epred} draws, or
 by PSIS-weighted averaging when \code{log_weights} is provided.
 }
 \examples{
 y <- c(1, 2, 3)
-mupred <- matrix(c(0.9, 2.1, 2.8, 1.2, 1.9, 3.1), nrow = 2)
-measure_mae(y, mupred)
+epred <- matrix(c(0.9, 2.1, 2.8, 1.2, 1.9, 3.1), nrow = 2)
+measure_mae(y, epred)
 }

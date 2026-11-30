@@ -4,13 +4,13 @@
 \alias{measure_srps}
 \title{Scaled Ranked Probability Score (SRPS, SCRPS)}
 \usage{
-measure_srps(y, ypred, log_weights = NULL)
+measure_srps(y, yrep, log_weights = NULL)
 }
 \arguments{
 \item{y}{A numeric vector of \eqn{n} observed outcomes. May be integer-valued
 (for RPS/SRPS) or continuous (for CRPS/SCRPS).}
 
-\item{ypred}{A numeric matrix of posterior predictive draws with dimensions
+\item{yrep}{A numeric matrix of posterior predictive draws with dimensions
 \eqn{S \times n} (draws × observations).}
 
 \item{log_weights}{Optional numeric matrix of unnormalized log-importance
@@ -43,7 +43,7 @@ See \code{\link[=measure_rps]{measure_rps()}} for full details on arguments, est
 }
 \examples{
 y <- c(2L, 1L, 3L)
-ypred <- matrix(c(2, 1, 2, 3, 1, 3), nrow = 2)
-measure_srps(y, ypred)
+yrep <- matrix(c(2, 1, 2, 3, 1, 3), nrow = 2)
+measure_srps(y, yrep)
 
 }

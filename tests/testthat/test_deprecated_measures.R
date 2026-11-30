@@ -82,7 +82,7 @@ test_that("loo_predictive_metric() is deprecated", {
 test_that("elpd() matches measure_elpd()", {
   ll <- example_loglik_matrix()
   old <- suppressWarnings(elpd(ll))
-  new <- measure_elpd(ylp = ll)
+  new <- measure_elpd(log_lik = ll)
   expect_equal(unname(new$estimates["elpd", ]), unname(old$estimates["elpd", ]))
   expect_equal(unname(new$pointwise[, "elpd"]), unname(old$pointwise[, "elpd"]))
 })
@@ -127,7 +127,7 @@ test_that("crps() and scrps() match measure_rps() and measure_srps()", {
 test_that("loo_crps() and loo_scrps() match loo_pred_measure()", {
   d <- .equiv_data()
   new <- suppressMessages(loo_pred_measure(
-    y = d$y, ypred = d$x1, ylp = d$ll, measures = c("rps", "srps")
+    y = d$y, yrep = d$x1, log_lik = d$ll, measures = c("rps", "srps")
   ))
   old_crps <- suppressWarnings(loo_crps(d$x1, d$x2, d$y, d$ll))
   old_scrps <- suppressWarnings(loo_scrps(d$x1, d$x2, d$y, d$ll))

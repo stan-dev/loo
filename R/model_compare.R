@@ -212,13 +212,13 @@
 #'   pm1 <- loo_pred_measure(
 #'     loo = loo(fit1, save_psis = TRUE),
 #'     y = fit1$data$Reaction,
-#'     mupred = brms::posterior_epred(fit1),
+#'     epred = brms::posterior_epred(fit1),
 #'     measures = c("rmse", "r2")
 #'   )
 #'   pm2 <- loo_pred_measure(
 #'     loo = loo(fit2, save_psis = TRUE),
 #'     y = fit2$data$Reaction,
-#'     mupred = brms::posterior_epred(fit2),
+#'     epred = brms::posterior_epred(fit2),
 #'     measures = c("rmse", "r2")
 #'   )
 #'   comp <- model_compare(pm1, pm2)
@@ -231,13 +231,13 @@
 #'   kf2 <- brms::kfold(fit2, folds = folds, save_fits = TRUE)
 #'   kpm1 <- kfold_pred_measure(
 #'     y = fit1$data$Reaction,
-#'     mupred = brms::kfold_predict(kf1, method = "fitted")$yrep,
+#'     epred = brms::kfold_predict(kf1, method = "fitted")$yrep,
 #'     kfold = kf1,
 #'     measures = "rmse"
 #'   )
 #'   kpm2 <- kfold_pred_measure(
 #'     y = fit2$data$Reaction,
-#'     mupred = brms::kfold_predict(kf2, method = "fitted")$yrep,
+#'     epred = brms::kfold_predict(kf2, method = "fitted")$yrep,
 #'     kfold = kf2,
 #'     measures = "rmse"
 #'   )
@@ -426,13 +426,10 @@ throw_kfold_folds_mismatch_warning <- function(loos) {
 #'   `"psis_loo_ss"` object subsamples its `pointwise` matrix, so it reports the
 #'   size of the full data instead.
 #' @return Nothing, just possibly throws errors/warnings.
-model_compare_checks <- function(
-  loos,
-  class_check = is.loo,
-  class_msg = "All inputs should have class 'loo'.",
-  kfold_checks = TRUE,
-  n_fun = function(x) nrow(x$pointwise)
-) {
+model_compare_checks <- function(loos, class_check = is.loo,
+                                 class_msg = "All inputs should have class 'loo'.",
+                                 kfold_checks = TRUE,
+                                 n_fun = function(x) nrow(x$pointwise)) {
   ## errors
   if (length(loos) <= 1L) {
     stop("At least two models are required for comparison.", call. = FALSE)

@@ -268,13 +268,13 @@ if (requireNamespace("brms", quietly = TRUE)) {
   pm1 <- loo_pred_measure(
     loo = loo(fit1, save_psis = TRUE),
     y = fit1$data$Reaction,
-    mupred = brms::posterior_epred(fit1),
+    epred = brms::posterior_epred(fit1),
     measures = c("rmse", "r2")
   )
   pm2 <- loo_pred_measure(
     loo = loo(fit2, save_psis = TRUE),
     y = fit2$data$Reaction,
-    mupred = brms::posterior_epred(fit2),
+    epred = brms::posterior_epred(fit2),
     measures = c("rmse", "r2")
   )
   comp <- model_compare(pm1, pm2)
@@ -287,13 +287,13 @@ if (requireNamespace("brms", quietly = TRUE)) {
   kf2 <- brms::kfold(fit2, folds = folds, save_fits = TRUE)
   kpm1 <- kfold_pred_measure(
     y = fit1$data$Reaction,
-    mupred = brms::kfold_predict(kf1, method = "fitted")$yrep,
+    epred = brms::kfold_predict(kf1, method = "fitted")$yrep,
     kfold = kf1,
     measures = "rmse"
   )
   kpm2 <- kfold_pred_measure(
     y = fit2$data$Reaction,
-    mupred = brms::kfold_predict(kf2, method = "fitted")$yrep,
+    epred = brms::kfold_predict(kf2, method = "fitted")$yrep,
     kfold = kf2,
     measures = "rmse"
   )

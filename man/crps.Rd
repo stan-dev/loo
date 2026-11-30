@@ -92,7 +92,7 @@ See \code{vignette("migration-guide", package = "loo")} for a full mapping table
 }
 \details{
 The new functions use a single matrix of posterior predictive draws
-(\code{ypred}) and a PWM estimator. The deprecated functions require two
+(\code{yrep}) and a PWM estimator. The deprecated functions require two
 independent draw matrices (\code{x} and \code{x2}) and use a permutation-based
 estimator. See \code{\link[=measure_rps]{measure_rps()}} for migration details.
 
@@ -116,11 +116,11 @@ as well as Gneiting and Raftery (2007) for details.
 library(rstanarm)
 data("kidiq")
 fit <- stan_glm(kid_score ~ mom_hs + mom_iq, data = kidiq)
-ypred1 <- posterior_predict(fit)
-ypred2 <- posterior_predict(fit)
-crps(ypred1, ypred2, y = fit$y)
+yrep1 <- posterior_predict(fit)
+yrep2 <- posterior_predict(fit)
+crps(yrep1, yrep2, y = fit$y)
 # ->
-measure_rps(y = fit$y, ypred = ypred1)
+measure_rps(y = fit$y, yrep = yrep1)
 }
 
 }

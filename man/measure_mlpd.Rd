@@ -4,10 +4,10 @@
 \alias{measure_mlpd}
 \title{Mean log pointwise predictive density (\code{mlpd})}
 \usage{
-measure_mlpd(ylp = NULL, log_weights = NULL, pointwise = NULL)
+measure_mlpd(log_lik = NULL, log_weights = NULL, pointwise = NULL)
 }
 \arguments{
-\item{ylp}{A numeric matrix or three-dimensional array of log predictive
+\item{log_lik}{A numeric matrix or three-dimensional array of log predictive
 densities or probabilities:
 \itemize{
 \item \strong{Matrix} (\eqn{S \times n}): \eqn{S} posterior draws (chains
@@ -22,7 +22,7 @@ weights with dimensions \eqn{S \times n}. Weights are column-normalized
 before computing each per-observation contribution.}
 
 \item{pointwise}{Optional numeric vector of precomputed \eqn{\mathrm{lppd}_i}
-values. When supplied, \code{ylp} and \code{log_weights} are ignored.}
+values. When supplied, \code{log_lik} and \code{log_weights} are ignored.}
 }
 \value{
 An object of class \code{"measure"}: a list with:
@@ -42,6 +42,6 @@ Computes MLPD as the average of pointwise log predictive density (lppd_i)
 values. Inputs follow the same conventions as \code{\link[=measure_elpd]{measure_elpd()}}.
 }
 \examples{
-ylp <- matrix(log(c(0.2, 0.4, 0.3, 0.8)), nrow = 2)
-measure_mlpd(ylp)
+log_lik <- matrix(log(c(0.2, 0.4, 0.3, 0.8)), nrow = 2)
+measure_mlpd(log_lik)
 }

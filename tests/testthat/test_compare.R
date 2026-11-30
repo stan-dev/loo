@@ -49,15 +49,15 @@ test_that("model_compare dispatches loo_pred_measure inputs", {
   pm1 <- loo_pred_measure(
     loo = res$loo_p_m1,
     y = res$y,
-    mupred = res$mupred_m1,
-    ylp = res$ylp_m1,
+    epred = res$epred_m1,
+    log_lik = res$log_lik_m1,
     measures = c("elpd", "r2", "mse")
   )
   pm2 <- loo_pred_measure(
     loo = res$loo_p_m1,
     y = res$y,
-    mupred = res$mupred_m1,
-    ylp = res$ylp_m1,
+    epred = res$epred_m1,
+    log_lik = res$log_lik_m1,
     measures = c("elpd", "r2", "mse")
   )
 
@@ -90,15 +90,15 @@ test_that("model_compare warns when predictive measures differ across models", {
   pm1 <- loo_pred_measure(
     loo = res$loo_p_m1,
     y = res$y,
-    mupred = res$mupred_m1,
-    ylp = res$ylp_m1,
+    epred = res$epred_m1,
+    log_lik = res$log_lik_m1,
     measures = c("elpd", "r2", "mse")
   )
   pm2 <- loo_pred_measure(
     loo = res$loo_p_m2,
     y = res$y,
-    mupred = res$mupred_m2,
-    ylp = res$ylp_m2,
+    epred = res$epred_m2,
+    log_lik = res$log_lik_m2,
     measures = c("elpd", "r2", "mae")
   )
 
@@ -117,22 +117,22 @@ test_that("model_compare matches estimate columns by measure name", {
   pm1 <- loo_pred_measure(
     loo = res$loo_p_m1,
     y = res$y,
-    mupred = res$mupred_m1,
-    ylp = res$ylp_m1,
+    epred = res$epred_m1,
+    log_lik = res$log_lik_m1,
     measures = c("elpd", "r2", "mse")
   )
   pm2 <- loo_pred_measure(
     loo = res$loo_p_m2,
     y = res$y,
-    mupred = res$mupred_m2,
-    ylp = res$ylp_m2,
+    epred = res$epred_m2,
+    log_lik = res$log_lik_m2,
     measures = c("mse", "elpd", "r2")
   )
   pm3 <- loo_pred_measure(
     loo = res$loo_p_m2,
     y = res$y,
-    mupred = res$mupred_m2,
-    ylp = res$ylp_m2,
+    epred = res$epred_m2,
+    log_lik = res$log_lik_m2,
     measures = c("elpd", "r2")
   )
 
@@ -165,13 +165,13 @@ test_that("model_compare names unnamed models by input position", {
   pm1 <- unnamed(loo_pred_measure(
     loo = unnamed(res$loo_p_m1),
     y = res$y,
-    ylp = res$ylp_m1,
+    log_lik = res$log_lik_m1,
     measures = "elpd"
   ))
   pm2 <- unnamed(loo_pred_measure(
     loo = unnamed(res$loo_p_m2),
     y = res$y,
-    ylp = res$ylp_m2,
+    log_lik = res$log_lik_m2,
     measures = "elpd"
   ))
 
@@ -184,22 +184,22 @@ test_that("model_compare works with three loo_pred_measure models", {
   pm1 <- loo_pred_measure(
     loo = res$loo_p_m1,
     y = res$y,
-    mupred = res$mupred_m1,
-    ylp = res$ylp_m1,
+    epred = res$epred_m1,
+    log_lik = res$log_lik_m1,
     measures = c("elpd", "r2", "mae")
   )
   pm2 <- loo_pred_measure(
     loo = res$loo_p_m2,
     y = res$y,
-    mupred = res$mupred_m2,
-    ylp = res$ylp_m2,
+    epred = res$epred_m2,
+    log_lik = res$log_lik_m2,
     measures = c("elpd", "r2", "mae")
   )
   pm3 <- loo_pred_measure(
     loo = res$loo_p_m3,
     y = res$y,
-    mupred = res$mupred_m3,
-    ylp = res$ylp_m3,
+    epred = res$epred_m3,
+    log_lik = res$log_lik_m3,
     measures = c("elpd", "r2", "mae")
   )
 
@@ -225,15 +225,15 @@ test_that("print marks and explains flipped measure signs", {
   pm1 <- loo_pred_measure(
     loo = res$loo_p_m1,
     y = res$y,
-    mupred = res$mupred_m1,
-    ylp = res$ylp_m1,
+    epred = res$epred_m1,
+    log_lik = res$log_lik_m1,
     measures = c("r2", "mse")
   )
   pm2 <- loo_pred_measure(
     loo = res$loo_p_m2,
     y = res$y,
-    mupred = res$mupred_m2,
-    ylp = res$ylp_m2,
+    epred = res$epred_m2,
+    log_lik = res$log_lik_m2,
     measures = c("r2", "mse")
   )
 
@@ -244,8 +244,8 @@ test_that("print marks and explains flipped measure signs", {
   pm_elpd <- loo_pred_measure(
     loo = res$loo_p_m1,
     y = res$y,
-    mupred = res$mupred_m1,
-    ylp = res$ylp_m1
+    epred = res$epred_m1,
+    log_lik = res$log_lik_m1
   )
   expect_no_message(model_compare(pm_elpd, pm_elpd))
 })
@@ -256,8 +256,8 @@ test_that("each measure uses its own best model as reference", {
     loo_pred_measure(
       loo = res[[paste0("loo_p_m", m)]],
       y = res$y,
-      mupred = res[[paste0("mupred_m", m)]],
-      ylp = res[[paste0("ylp_m", m)]],
+      epred = res[[paste0("epred_m", m)]],
+      log_lik = res[[paste0("log_lik_m", m)]],
       measures = c("elpd", "r2", "mse", "mae")
     )
   }
@@ -286,8 +286,8 @@ test_that("each printed measure table is sorted best model first", {
     loo_pred_measure(
       loo = res[[paste0("loo_p_m", m)]],
       y = res$y,
-      mupred = res[[paste0("mupred_m", m)]],
-      ylp = res[[paste0("ylp_m", m)]],
+      epred = res[[paste0("epred_m", m)]],
+      log_lik = res[[paste0("log_lik_m", m)]],
       measures = c("elpd", "r2", "mse", "mae")
     )
   }
@@ -321,22 +321,22 @@ test_that("print.compare.loo works for loo_pred_measure comparisons", {
   pm1 <- loo_pred_measure(
     loo = res$loo_p_m1,
     y = res$y,
-    mupred = res$mupred_m1,
-    ylp = res$ylp_m1,
+    epred = res$epred_m1,
+    log_lik = res$log_lik_m1,
     measures = c("elpd", "r2", "mae")
   )
   pm2 <- loo_pred_measure(
     loo = res$loo_p_m2,
     y = res$y,
-    mupred = res$mupred_m2,
-    ylp = res$ylp_m2,
+    epred = res$epred_m2,
+    log_lik = res$log_lik_m2,
     measures = c("elpd", "r2", "mae")
   )
   pm3 <- loo_pred_measure(
     loo = res$loo_p_m3,
     y = res$y,
-    mupred = res$mupred_m3,
-    ylp = res$ylp_m3,
+    epred = res$epred_m3,
+    log_lik = res$log_lik_m3,
     measures = c("elpd", "r2", "mae")
   )
 
@@ -363,8 +363,8 @@ test_that("print names only the ranking reference with more than four measures",
     loo_pred_measure(
       loo = res[[paste0("loo_p_m", i)]],
       y = res$y,
-      mupred = res[[paste0("mupred_m", i)]],
-      ylp = res[[paste0("ylp_m", i)]],
+      epred = res[[paste0("epred_m", i)]],
+      log_lik = res[[paste0("log_lik_m", i)]],
       measures = measures
     )
   })
@@ -380,8 +380,8 @@ test_that("without `elpd` the default ranking measure is the first alphabetical 
     loo_pred_measure(
       loo = res[[paste0("loo_p_", sfx)]],
       y = res$y,
-      mupred = res[[paste0("mupred_", sfx)]],
-      ylp = res[[paste0("ylp_", sfx)]],
+      epred = res[[paste0("epred_", sfx)]],
+      log_lik = res[[paste0("log_lik_", sfx)]],
       measures = c("r2", "mse")
     )
   }
@@ -401,8 +401,8 @@ test_that("the ranking measure does not depend on the model order", {
     loo_pred_measure(
       loo = res[[paste0("loo_p_", sfx)]],
       y = res$y,
-      mupred = res[[paste0("mupred_", sfx)]],
-      ylp = res[[paste0("ylp_", sfx)]],
+      epred = res[[paste0("epred_", sfx)]],
+      log_lik = res[[paste0("log_lik_", sfx)]],
       measures = measures
     )
   }
@@ -420,15 +420,15 @@ test_that("model_compare measure helpers work as expected", {
   pm1 <- loo_pred_measure(
     loo = res$loo_p_m1,
     y = res$y,
-    mupred = res$mupred_m1,
-    ylp = res$ylp_m1,
+    epred = res$epred_m1,
+    log_lik = res$log_lik_m1,
     measures = c("elpd", "r2", "mse")
   )
   pm2 <- loo_pred_measure(
     loo = res$loo_p_m2,
     y = res$y,
-    mupred = res$mupred_m2,
-    ylp = res$ylp_m2,
+    epred = res$epred_m2,
+    log_lik = res$log_lik_m2,
     measures = c("elpd", "r2", "mse")
   )
   loos <- list(pm1, pm2)
@@ -504,15 +504,15 @@ test_that("rmse differences use the delta-method standard error", {
   pm1 <- loo_pred_measure(
     loo = res$loo_p_m1,
     y = res$y,
-    mupred = res$mupred_m1,
-    ylp = res$ylp_m1,
+    epred = res$epred_m1,
+    log_lik = res$log_lik_m1,
     measures = "rmse"
   )
   pm2 <- loo_pred_measure(
     loo = res$loo_p_m2,
     y = res$y,
-    mupred = res$mupred_m2,
-    ylp = res$ylp_m2,
+    epred = res$epred_m2,
+    log_lik = res$log_lik_m2,
     measures = "rmse"
   )
   loos <- list(pm1, pm2)
@@ -561,13 +561,13 @@ test_that("rmse differences use the delta-method standard error", {
 
 test_that("r2 differences use the delta-method standard error", {
   res <- readRDS("data-for-tests/test_data_roaches_compare.Rds")
-  make <- function(loo, mupred, ylp) {
+  make <- function(loo, epred, log_lik) {
     loo_pred_measure(
-      loo = loo, y = res$y, mupred = mupred, ylp = ylp, measures = "r2"
+      loo = loo, y = res$y, epred = epred, log_lik = log_lik, measures = "r2"
     )
   }
-  pm1 <- make(res$loo_p_m1, res$mupred_m1, res$ylp_m1)
-  pm2 <- make(res$loo_p_m2, res$mupred_m2, res$ylp_m2)
+  pm1 <- make(res$loo_p_m1, res$epred_m1, res$log_lik_m1)
+  pm2 <- make(res$loo_p_m2, res$epred_m2, res$log_lik_m2)
   loos <- list(pm1, pm2)
 
   expect_equal(loo:::.measure_pointwise_diff_method(loos, "r2_loo"), "measure_specific")
@@ -628,13 +628,13 @@ test_that("r2 differences use the delta-method standard error", {
 
 test_that("r2 reports the difference without an se when the baseline is gone", {
   res <- readRDS("data-for-tests/test_data_roaches_compare.Rds")
-  make <- function(loo, mupred, ylp) {
+  make <- function(loo, epred, log_lik) {
     loo_pred_measure(
-      loo = loo, y = res$y, mupred = mupred, ylp = ylp, measures = "r2"
+      loo = loo, y = res$y, epred = epred, log_lik = log_lik, measures = "r2"
     )
   }
-  pm1 <- make(res$loo_p_m1, res$mupred_m1, res$ylp_m1)
-  pm2 <- make(res$loo_p_m2, res$mupred_m2, res$ylp_m2)
+  pm1 <- make(res$loo_p_m1, res$epred_m1, res$log_lik_m1)
+  pm2 <- make(res$loo_p_m2, res$epred_m2, res$log_lik_m2)
 
   # objects computed before the baseline was stored
   drop_baseline <- function(x) {
@@ -674,23 +674,23 @@ test_that("r2 reports the difference without an se when the baseline is gone", {
   res <- readRDS("data-for-tests/test_data_penguins.Rds")
   y <- as.integer(res$y)
   set.seed(4321)
-  ylp <- matrix(
-    rnorm(nrow(res$mupred) * ncol(res$mupred)),
-    nrow = nrow(res$mupred)
+  log_lik <- matrix(
+    rnorm(nrow(res$epred) * ncol(res$epred)),
+    nrow = nrow(res$epred)
   )
-  biased <- res$mupred
+  biased <- res$epred
   biased[, , 1L] <- biased[, , 1L] + bias
   biased <- sweep(biased, c(1, 2), apply(biased, c(1, 2), sum), "/")
 
-  make <- function(mupred) {
+  make <- function(epred) {
     suppressWarnings(loo_pred_measure(
-      ylp = ylp,
+      log_lik = log_lik,
       y = y,
-      mupred = mupred,
+      epred = epred,
       measures = "bacc"
     ))
   }
-  list(pm1 = make(res$mupred), pm2 = make(biased), y = y)
+  list(pm1 = make(res$epred), pm2 = make(biased), y = y)
 }
 
 test_that("bacc differences use the stratified paired standard error", {
@@ -798,8 +798,8 @@ test_that("bacc reports the difference without an se when the strata are gone", 
 
 test_that("model_compare accepts the same se_diff_fun from other environments", {
   res <- readRDS("data-for-tests/test_data_roaches_compare.Rds")
-  my_mae <- function(y, mupred) {
-    ae_i <- abs(y - colMeans(mupred))
+  my_mae <- function(y, epred) {
+    ae_i <- abs(y - colMeans(epred))
     list(estimate = mean(ae_i), se = sd(ae_i) / sqrt(length(ae_i)),
          pointwise = ae_i)
   }
@@ -807,59 +807,59 @@ test_that("model_compare accepts the same se_diff_fun from other environments", 
     custom_measure(my_mae, name = "my_mae",
                    se_diff_fun = function(ref, cmp) 0, loss = loss)
   }
-  make <- function(loo, mupred, ylp, fun) {
+  make <- function(loo, epred, log_lik, fun) {
     loo_pred_measure(
-      loo = loo, y = res$y, mupred = mupred, ylp = ylp, measures = fun
+      loo = loo, y = res$y, epred = epred, log_lik = log_lik, measures = fun
     )
   }
-  pm1 <- make(res$loo_p_m1, res$mupred_m1, res$ylp_m1, make_measure())
-  pm2 <- make(res$loo_p_m2, res$mupred_m2, res$ylp_m2, make_measure())
+  pm1 <- make(res$loo_p_m1, res$epred_m1, res$log_lik_m1, make_measure())
+  pm2 <- make(res$loo_p_m2, res$epred_m2, res$log_lik_m2, make_measure())
   expect_no_error(suppressMessages(model_compare(pm1, pm2)))
 
   path <- tempfile(fileext = ".rds")
   saveRDS(pm2, path)
   expect_no_error(suppressMessages(model_compare(pm1, readRDS(path))))
 
-  pm_loss <- make(res$loo_p_m2, res$mupred_m2, res$ylp_m2,
+  pm_loss <- make(res$loo_p_m2, res$epred_m2, res$log_lik_m2,
                   make_measure(loss = TRUE))
   expect_error(suppressMessages(model_compare(pm1, pm_loss)), "Models disagree")
 })
 
 test_that("a custom measure whose name starts with elpd is not an elpd measure", {
   res <- readRDS("data-for-tests/test_data_roaches_compare.Rds")
-  my_mae <- function(y, mupred) {
-    ae_i <- abs(y - colMeans(mupred))
+  my_mae <- function(y, epred) {
+    ae_i <- abs(y - colMeans(epred))
     list(estimate = mean(ae_i), se = sd(ae_i) / sqrt(length(ae_i)),
          pointwise = ae_i)
   }
   measure <- custom_measure(my_mae, name = "elpd_custom", se_diff_fun = "mean")
-  make <- function(loo, mupred, ylp) {
+  make <- function(loo, epred, log_lik) {
     loo_pred_measure(
-      loo = loo, y = res$y, mupred = mupred, ylp = ylp,
+      loo = loo, y = res$y, epred = epred, log_lik = log_lik,
       measures = list("elpd", measure)
     )
   }
   comp <- suppressMessages(model_compare(
-    make(res$loo_p_m1, res$mupred_m1, res$ylp_m1),
-    make(res$loo_p_m2, res$mupred_m2, res$ylp_m2)
+    make(res$loo_p_m1, res$epred_m1, res$log_lik_m1),
+    make(res$loo_p_m2, res$epred_m2, res$log_lik_m2)
   ))
   expect_true(all(c("elpd_custom_diff", "elpd_custom_se_diff") %in% colnames(comp)))
 })
 
 test_that("a wrong aggregation declaration warns for large values", {
   res <- readRDS("data-for-tests/test_data_roaches_compare.Rds")
-  big <- function(y, mupred) {
-    sqe_i <- (1e4 * (y - colMeans(mupred)))^2
+  big <- function(y, epred) {
+    sqe_i <- (1e4 * (y - colMeans(epred)))^2
     list(estimate = 1.5 * mean(sqe_i), se = 1, pointwise = sqe_i)
   }
   measure <- custom_measure(big, name = "big", se_diff_fun = "mean")
-  make <- function(loo, mupred, ylp) {
+  make <- function(loo, epred, log_lik) {
     loo_pred_measure(
-      loo = loo, y = res$y, mupred = mupred, ylp = ylp, measures = measure
+      loo = loo, y = res$y, epred = epred, log_lik = log_lik, measures = measure
     )
   }
-  pm1 <- make(res$loo_p_m1, res$mupred_m1, res$ylp_m1)
-  pm2 <- make(res$loo_p_m2, res$mupred_m2, res$ylp_m2)
+  pm1 <- make(res$loo_p_m1, res$epred_m1, res$log_lik_m1)
+  pm2 <- make(res$loo_p_m2, res$epred_m2, res$log_lik_m2)
   expect_warning(
     suppressMessages(model_compare(pm1, pm2)),
     "does not reproduce its estimate"
@@ -868,18 +868,18 @@ test_that("a wrong aggregation declaration warns for large values", {
 
 test_that("a wrong aggregation declaration warns for small values", {
   res <- readRDS("data-for-tests/test_data_roaches_compare.Rds")
-  tiny <- function(y, mupred) {
-    sqe_i <- (1e-8 * (y - colMeans(mupred)))^2
+  tiny <- function(y, epred) {
+    sqe_i <- (1e-8 * (y - colMeans(epred)))^2
     list(estimate = 1.5 * mean(sqe_i), se = 1, pointwise = sqe_i)
   }
   measure <- custom_measure(tiny, name = "tiny", se_diff_fun = "mean")
-  make <- function(loo, mupred, ylp) {
+  make <- function(loo, epred, log_lik) {
     loo_pred_measure(
-      loo = loo, y = res$y, mupred = mupred, ylp = ylp, measures = measure
+      loo = loo, y = res$y, epred = epred, log_lik = log_lik, measures = measure
     )
   }
-  pm1 <- make(res$loo_p_m1, res$mupred_m1, res$ylp_m1)
-  pm2 <- make(res$loo_p_m2, res$mupred_m2, res$ylp_m2)
+  pm1 <- make(res$loo_p_m1, res$epred_m1, res$log_lik_m1)
+  pm2 <- make(res$loo_p_m2, res$epred_m2, res$log_lik_m2)
   expect_warning(
     suppressMessages(model_compare(pm1, pm2)),
     "does not reproduce its estimate"
@@ -888,18 +888,18 @@ test_that("a wrong aggregation declaration warns for small values", {
 
 test_that("a correct aggregation declaration does not warn for small values", {
   res <- readRDS("data-for-tests/test_data_roaches_compare.Rds")
-  tiny <- function(y, mupred) {
-    sqe_i <- (1e-8 * (y - colMeans(mupred)))^2
+  tiny <- function(y, epred) {
+    sqe_i <- (1e-8 * (y - colMeans(epred)))^2
     list(estimate = mean(sqe_i) * (1 + 1e-14), se = 1, pointwise = sqe_i)
   }
   measure <- custom_measure(tiny, name = "tiny", se_diff_fun = "mean")
-  make <- function(loo, mupred, ylp) {
+  make <- function(loo, epred, log_lik) {
     loo_pred_measure(
-      loo = loo, y = res$y, mupred = mupred, ylp = ylp, measures = measure
+      loo = loo, y = res$y, epred = epred, log_lik = log_lik, measures = measure
     )
   }
-  pm1 <- make(res$loo_p_m1, res$mupred_m1, res$ylp_m1)
-  pm2 <- make(res$loo_p_m2, res$mupred_m2, res$ylp_m2)
+  pm1 <- make(res$loo_p_m1, res$epred_m1, res$log_lik_m1)
+  pm2 <- make(res$loo_p_m2, res$epred_m2, res$log_lik_m2)
   expect_no_warning(suppressMessages(model_compare(pm1, pm2)))
 })
 
@@ -907,8 +907,8 @@ test_that("custom measures take their se_diff from their declaration", {
   res <- readRDS("data-for-tests/test_data_roaches_compare.Rds")
 
   # a custom rmse, whose estimate is neither a sum nor a mean of `pointwise`
-  my_rmse <- function(y, mupred) {
-    sqe_i <- (y - colMeans(mupred))^2
+  my_rmse <- function(y, epred) {
+    sqe_i <- (y - colMeans(epred))^2
     list(
       estimate = sqrt(mean(sqe_i)),
       se = sqrt(var(sqe_i) / length(sqe_i)) / (2 * sqrt(mean(sqe_i))),
@@ -917,15 +917,15 @@ test_that("custom measures take their se_diff from their declaration", {
   }
   attr(my_rmse, "measure_name") <- "my_rmse"
 
-  make <- function(loo, mupred, ylp, fun) {
+  make <- function(loo, epred, log_lik, fun) {
     loo_pred_measure(
-      loo = loo, y = res$y, mupred = mupred, ylp = ylp, measures = fun
+      loo = loo, y = res$y, epred = epred, log_lik = log_lik, measures = fun
     )
   }
 
   pms <- list(
-    m1 = make(res$loo_p_m1, res$mupred_m1, res$ylp_m1, my_rmse),
-    m2 = make(res$loo_p_m2, res$mupred_m2, res$ylp_m2, my_rmse)
+    m1 = make(res$loo_p_m1, res$epred_m1, res$log_lik_m1, my_rmse),
+    m2 = make(res$loo_p_m2, res$epred_m2, res$log_lik_m2, my_rmse)
   )
 
   # custom measures declare nothing about their standard error
@@ -953,10 +953,10 @@ test_that("custom measures take their se_diff from their declaration", {
 
   # a declared function gets the delta-method standard error
   pms_fn <- list(
-    m1 = make(res$loo_p_m1, res$mupred_m1, res$ylp_m1,
+    m1 = make(res$loo_p_m1, res$epred_m1, res$log_lik_m1,
               custom_measure(my_rmse, name = "my_rmse",
                              se_diff_fun = loo:::.se_diff_rmse)),
-    m2 = make(res$loo_p_m2, res$mupred_m2, res$ylp_m2,
+    m2 = make(res$loo_p_m2, res$epred_m2, res$log_lik_m2,
               custom_measure(my_rmse, name = "my_rmse",
                              se_diff_fun = loo:::.se_diff_rmse))
   )
@@ -987,8 +987,8 @@ test_that("custom measures take their se_diff from their declaration", {
   # a custom measure can carry its own auxiliary data through to its
   # `se_diff_fun`,
   # and each model receives its own copy
-  my_scaled <- function(y, mupred) {
-    sqe_i <- (y - colMeans(mupred))^2
+  my_scaled <- function(y, epred) {
+    sqe_i <- (y - colMeans(epred))^2
     list(
       estimate = sqrt(mean(sqe_i)),
       se = sqrt(var(sqe_i) / length(sqe_i)) / (2 * sqrt(mean(sqe_i))),
@@ -1005,8 +1005,8 @@ test_that("custom measures take their se_diff from their declaration", {
     loo:::.se_diff_rmse(ref, cmp) / ref$extra$scale
   }
   scaled <- list(
-    make(res$loo_p_m1, res$mupred_m1, res$ylp_m1, my_scaled),
-    make(res$loo_p_m2, res$mupred_m2, res$ylp_m2, my_scaled)
+    make(res$loo_p_m1, res$epred_m1, res$log_lik_m1, my_scaled),
+    make(res$loo_p_m2, res$epred_m2, res$log_lik_m2, my_scaled)
   )
   expect_equal(
     attr(scaled[[1L]], "measure_info")$my_scaled$extra,
@@ -1022,8 +1022,8 @@ test_that("custom measures take their se_diff from their declaration", {
   )
 
   # `extra` that is not a list is rejected at compute time
-  my_bad_extra <- function(y, mupred) {
-    sqe_i <- (y - colMeans(mupred))^2
+  my_bad_extra <- function(y, epred) {
+    sqe_i <- (y - colMeans(epred))^2
     list(
       estimate = mean(sqe_i),
       se = sqrt(var(sqe_i) / length(sqe_i)),
@@ -1033,7 +1033,7 @@ test_that("custom measures take their se_diff from their declaration", {
   }
   attr(my_bad_extra, "measure_name") <- "my_bad_extra"
   expect_error(
-    make(res$loo_p_m1, res$mupred_m1, res$ylp_m1, my_bad_extra),
+    make(res$loo_p_m1, res$epred_m1, res$log_lik_m1, my_bad_extra),
     "must be a list"
   )
 
@@ -1041,8 +1041,8 @@ test_that("custom measures take their se_diff from their declaration", {
   bad_rmse <- custom_measure(my_rmse, name = "my_rmse",
                              se_diff_fun = function(ref, cmp) c(1, 2))
   pms_bad <- list(
-    m1 = make(res$loo_p_m1, res$mupred_m1, res$ylp_m1, bad_rmse),
-    m2 = make(res$loo_p_m2, res$mupred_m2, res$ylp_m2, bad_rmse)
+    m1 = make(res$loo_p_m1, res$epred_m1, res$log_lik_m1, bad_rmse),
+    m2 = make(res$loo_p_m2, res$epred_m2, res$log_lik_m2, bad_rmse)
   )
   expect_error(
     suppressMessages(model_compare(pms_bad)),
@@ -1055,8 +1055,8 @@ test_that("a declared custom loss is compared and ranked as a loss", {
 
   # squared error, whose estimate is the mean of its pointwise values
   make_fun <- function(declare_loss) {
-    f <- function(y, mupred) {
-      sqe <- (y - colMeans(mupred))^2
+    f <- function(y, epred) {
+      sqe <- (y - colMeans(epred))^2
       list(
         estimate = mean(sqe),
         se = sqrt(var(sqe) / length(sqe)),
@@ -1073,8 +1073,8 @@ test_that("a declared custom loss is compared and ranked as a loss", {
     loo_pred_measure(
       loo = res[[paste0("loo_p_m", m)]],
       y = res$y,
-      mupred = res[[paste0("mupred_m", m)]],
-      ylp = res[[paste0("ylp_m", m)]],
+      epred = res[[paste0("epred_m", m)]],
+      log_lik = res[[paste0("log_lik_m", m)]],
       measures = list("elpd", fun)
     )
   }
@@ -1136,13 +1136,13 @@ test_that("`measure_se_diff` accepts the \"sum\" and \"mean\" shorthands", {
   # declares `log_weights` so that it gets the same PSIS-weighted point
   # predictions the built-in uses, and negates so that it is a genuine utility
   # (a custom measure that does not declare `measure_loss` is one).
-  my_mae <- function(y, mupred, log_weights) {
+  my_mae <- function(y, epred, log_weights) {
     w <- exp(loo:::.normalize_and_validate_log_weights(
       log_weights = log_weights,
-      n_draws = nrow(mupred),
-      n_obs = ncol(mupred)
+      n_draws = nrow(epred),
+      n_obs = ncol(epred)
     ))
-    ae_i <- -abs(y - colSums(w * mupred))
+    ae_i <- -abs(y - colSums(w * epred))
     list(
       estimate = mean(ae_i),
       se = sqrt(var(ae_i) / length(ae_i)),
@@ -1152,19 +1152,19 @@ test_that("`measure_se_diff` accepts the \"sum\" and \"mean\" shorthands", {
   attr(my_mae, "measure_name") <- "my_mae"
   attr(my_mae, "measure_se_diff") <- "mean"
 
-  make <- function(loo, mupred, ylp, measure) {
+  make <- function(loo, epred, log_lik, measure) {
     loo_pred_measure(
-      loo = loo, y = res$y, mupred = mupred, ylp = ylp, measures = measure
+      loo = loo, y = res$y, epred = epred, log_lik = log_lik, measures = measure
     )
   }
 
   custom <- list(
-    make(res$loo_p_m1, res$mupred_m1, res$ylp_m1, my_mae),
-    make(res$loo_p_m2, res$mupred_m2, res$ylp_m2, my_mae)
+    make(res$loo_p_m1, res$epred_m1, res$log_lik_m1, my_mae),
+    make(res$loo_p_m2, res$epred_m2, res$log_lik_m2, my_mae)
   )
   builtin <- list(
-    make(res$loo_p_m1, res$mupred_m1, res$ylp_m1, "mae"),
-    make(res$loo_p_m2, res$mupred_m2, res$ylp_m2, "mae")
+    make(res$loo_p_m1, res$epred_m1, res$log_lik_m1, "mae"),
+    make(res$loo_p_m2, res$epred_m2, res$log_lik_m2, "mae")
   )
 
   comp_custom <- suppressMessages(model_compare(custom))
@@ -1175,8 +1175,8 @@ test_that("`measure_se_diff` accepts the \"sum\" and \"mean\" shorthands", {
   expect_equal(comp_custom$my_mae_se_diff, comp_builtin$mae_se_diff)
 
   # "sum" against a custom measure whose estimate is a sum of pointwise values
-  my_sum <- function(y, mupred) {
-    ae_i <- -abs(y - colMeans(mupred))
+  my_sum <- function(y, epred) {
+    ae_i <- -abs(y - colMeans(epred))
     list(estimate = sum(ae_i), se = sqrt(length(ae_i) * var(ae_i)),
          pointwise = ae_i)
   }
@@ -1184,8 +1184,8 @@ test_that("`measure_se_diff` accepts the \"sum\" and \"mean\" shorthands", {
   attr(my_sum, "measure_se_diff") <- "sum"
   # named so that the comparison's row order can be mapped back to the inputs
   summed <- list(
-    a = make(res$loo_p_m1, res$mupred_m1, res$ylp_m1, my_sum),
-    b = make(res$loo_p_m2, res$mupred_m2, res$ylp_m2, my_sum)
+    a = make(res$loo_p_m1, res$epred_m1, res$log_lik_m1, my_sum),
+    b = make(res$loo_p_m2, res$epred_m2, res$log_lik_m2, my_sum)
   )
   comp_sum <- suppressMessages(model_compare(summed))
   expect_false(any(is.na(comp_sum$my_sum_se_diff)))
@@ -1198,8 +1198,8 @@ test_that("`measure_se_diff` accepts the \"sum\" and \"mean\" shorthands", {
   expect_equal(comp_sum$my_sum_diff[[2L]], sum(d))
 
   # a declared aggregation that does not reproduce the estimate warns
-  my_rmse <- function(y, mupred) {
-    sqe_i <- (y - colMeans(mupred))^2
+  my_rmse <- function(y, epred) {
+    sqe_i <- (y - colMeans(epred))^2
     list(
       estimate = sqrt(mean(sqe_i)),
       se = sqrt(var(sqe_i) / length(sqe_i)) / (2 * sqrt(mean(sqe_i))),
@@ -1209,8 +1209,8 @@ test_that("`measure_se_diff` accepts the \"sum\" and \"mean\" shorthands", {
   attr(my_rmse, "measure_name") <- "my_rmse"
   attr(my_rmse, "measure_se_diff") <- "mean"
   mismatched <- list(
-    make(res$loo_p_m1, res$mupred_m1, res$ylp_m1, my_rmse),
-    make(res$loo_p_m2, res$mupred_m2, res$ylp_m2, my_rmse)
+    make(res$loo_p_m1, res$epred_m1, res$log_lik_m1, my_rmse),
+    make(res$loo_p_m2, res$epred_m2, res$log_lik_m2, my_rmse)
   )
   expect_warning(
     suppressMessages(model_compare(mismatched)),
@@ -1228,8 +1228,8 @@ test_that("a custom measure can declare `measure_se_diff` itself", {
   res <- readRDS("data-for-tests/test_data_roaches_compare.Rds")
 
   make_fun <- function(name, se_diff = NULL) {
-    f <- function(y, mupred) {
-      ae_i <- abs(y - colMeans(mupred))
+    f <- function(y, epred) {
+      ae_i <- abs(y - colMeans(epred))
       list(estimate = mean(ae_i), se = sqrt(var(ae_i) / length(ae_i)),
            pointwise = ae_i)
     }
@@ -1237,15 +1237,15 @@ test_that("a custom measure can declare `measure_se_diff` itself", {
     if (!is.null(se_diff)) attr(f, "measure_se_diff") <- se_diff
     f
   }
-  make <- function(loo, mupred, ylp, measure) {
+  make <- function(loo, epred, log_lik, measure) {
     loo_pred_measure(
-      loo = loo, y = res$y, mupred = mupred, ylp = ylp, measures = measure
+      loo = loo, y = res$y, epred = epred, log_lik = log_lik, measures = measure
     )
   }
   pms <- function(measure) {
     list(
-      make(res$loo_p_m1, res$mupred_m1, res$ylp_m1, measure),
-      make(res$loo_p_m2, res$mupred_m2, res$ylp_m2, measure)
+      make(res$loo_p_m1, res$epred_m1, res$log_lik_m1, measure),
+      make(res$loo_p_m2, res$epred_m2, res$log_lik_m2, measure)
     )
   }
 
@@ -1281,8 +1281,8 @@ test_that("a custom measure can declare `measure_se_diff` itself", {
 
   # `custom_measure()` records the same declaration as the attribute
   wrapped <- pms(custom_measure(
-    function(y, mupred) {
-      ae_i <- abs(y - colMeans(mupred))
+    function(y, epred) {
+      ae_i <- abs(y - colMeans(epred))
       list(estimate = mean(ae_i), se = sqrt(var(ae_i) / length(ae_i)),
            pointwise = ae_i)
     },
@@ -1296,7 +1296,7 @@ test_that("a custom measure can declare `measure_se_diff` itself", {
 
   # an invalid declaration points to `custom_measure()`
   expect_error(
-    make(res$loo_p_m1, res$mupred_m1, res$ylp_m1,
+    make(res$loo_p_m1, res$epred_m1, res$log_lik_m1,
          make_fun("m_a", se_diff = "median")),
     "se_diff_fun.*custom_measure"
   )
@@ -1312,22 +1312,22 @@ test_that("a custom measure whose name starts with `p_` is compared", {
   res <- readRDS("data-for-tests/test_data_roaches_compare.Rds")
 
   p_hit <- custom_measure(
-    function(y, mupred) {
-      ae_i <- abs(y - colMeans(mupred))
+    function(y, epred) {
+      ae_i <- abs(y - colMeans(epred))
       list(estimate = mean(ae_i), se = sqrt(var(ae_i) / length(ae_i)),
            pointwise = ae_i)
     },
     name = "p_hit",
     se_diff_fun = "mean"
   )
-  make <- function(loo, mupred, ylp) {
+  make <- function(loo, epred, log_lik) {
     loo_pred_measure(
-      loo = loo, y = res$y, mupred = mupred, ylp = ylp, measures = p_hit
+      loo = loo, y = res$y, epred = epred, log_lik = log_lik, measures = p_hit
     )
   }
   pms <- list(
-    make(res$loo_p_m1, res$mupred_m1, res$ylp_m1),
-    make(res$loo_p_m2, res$mupred_m2, res$ylp_m2)
+    make(res$loo_p_m1, res$epred_m1, res$log_lik_m1),
+    make(res$loo_p_m2, res$epred_m2, res$log_lik_m2)
   )
 
   comp <- suppressMessages(model_compare(pms))
@@ -1339,24 +1339,24 @@ test_that("model_compare errors on inconsistent measure metadata", {
   res <- readRDS("data-for-tests/test_data_roaches_compare.Rds")
   # the same custom measure, but only one model declares it a loss
   make_fun <- function(loss) {
-    fun <- function(y, mupred) {
-      e <- (y - colMeans(mupred))^2
+    fun <- function(y, epred) {
+      e <- (y - colMeans(epred))^2
       list(estimate = mean(e), se = sd(e) / sqrt(length(e)), pointwise = e)
     }
     attr(fun, "measure_loss") <- loss
     fun
   }
-  make <- function(loo, mupred, ylp, fun) {
+  make <- function(loo, epred, log_lik, fun) {
     loo_pred_measure(
       loo = loo,
       y = res$y,
-      mupred = mupred,
-      ylp = ylp,
+      epred = epred,
+      log_lik = log_lik,
       measures = list(my_mse = fun)
     )
   }
-  pm1 <- make(res$loo_p_m1, res$mupred_m1, res$ylp_m1, make_fun(TRUE))
-  pm2 <- make(res$loo_p_m2, res$mupred_m2, res$ylp_m2, make_fun(FALSE))
+  pm1 <- make(res$loo_p_m1, res$epred_m1, res$log_lik_m1, make_fun(TRUE))
+  pm2 <- make(res$loo_p_m2, res$epred_m2, res$log_lik_m2, make_fun(FALSE))
 
   expect_error(
     suppressMessages(model_compare(pm1, pm2)),
@@ -1369,15 +1369,15 @@ test_that("model_compare errors when compare metadata is missing on some models"
   pm1 <- loo_pred_measure(
     loo = res$loo_p_m1,
     y = res$y,
-    mupred = res$mupred_m1,
-    ylp = res$ylp_m1,
+    epred = res$epred_m1,
+    log_lik = res$log_lik_m1,
     measures = "mse"
   )
   pm2 <- loo_pred_measure(
     loo = res$loo_p_m2,
     y = res$y,
-    mupred = res$mupred_m2,
-    ylp = res$ylp_m2,
+    epred = res$epred_m2,
+    log_lik = res$log_lik_m2,
     measures = "mse"
   )
   measure_info <- attr(pm2, "measure_info")
@@ -1396,8 +1396,8 @@ test_that("model_compare errors when compare metadata is missing on some models"
     list(
       loo = res[[paste0("loo_p_m", suffix)]],
       y = res$y,
-      mupred = res[[paste0("mupred_m", suffix)]],
-      ylp = res[[paste0("ylp_m", suffix)]],
+      epred = res[[paste0("epred_m", suffix)]],
+      log_lik = res[[paste0("log_lik_m", suffix)]],
       measures = c("elpd", measure)
     ),
     extra_args
@@ -1408,27 +1408,27 @@ test_that("model_compare errors when compare metadata is missing on some models"
 .make_compare_pm_synthetic <- function(measure) {
   if (measure == "brier") {
     res_binary <- readRDS("data-for-tests/test_data_binary.Rds")
-    ylp <- matrix(
-      rnorm(nrow(res_binary$ypred) * ncol(res_binary$ypred)),
-      nrow = nrow(res_binary$ypred)
+    log_lik <- matrix(
+      rnorm(nrow(res_binary$yrep) * ncol(res_binary$yrep)),
+      nrow = nrow(res_binary$yrep)
     )
     return(loo_pred_measure(
-      ylp = ylp,
+      log_lik = log_lik,
       y = res_binary$y,
-      mupred = res_binary$ypred,
+      epred = res_binary$yrep,
       measures = c("elpd", measure)
     ))
   }
   if (measure %in% c("acc", "bacc")) {
     res_cat <- readRDS("data-for-tests/test_data_penguins.Rds")
-    ylp <- matrix(
-      rnorm(nrow(res_cat$mupred) * ncol(res_cat$mupred)),
-      nrow = nrow(res_cat$mupred)
+    log_lik <- matrix(
+      rnorm(nrow(res_cat$epred) * ncol(res_cat$epred)),
+      nrow = nrow(res_cat$epred)
     )
     return(loo_pred_measure(
-      ylp = ylp,
+      log_lik = log_lik,
       y = as.integer(res_cat$y),
-      mupred = res_cat$mupred,
+      epred = res_cat$epred,
       measures = c("elpd", measure)
     ))
   }
@@ -1452,15 +1452,15 @@ test_that("model_compare works for all built-in measures", {
     pm1 <- loo_pred_measure(
       loo = res$loo_p_m1,
       y = res$y,
-      ypred = res$ypred_m1,
-      ylp = res$ylp_m1,
+      yrep = res$yrep_m1,
+      log_lik = res$log_lik_m1,
       measures = c("elpd", measure)
     )
     pm2 <- loo_pred_measure(
       loo = res$loo_p_m2,
       y = res$y,
-      ypred = res$ypred_m2,
-      ylp = res$ylp_m2,
+      yrep = res$yrep_m2,
+      log_lik = res$log_lik_m2,
       measures = c("elpd", measure)
     )
     comp <- suppressMessages(model_compare(pm1, pm2))
@@ -1482,8 +1482,8 @@ test_that("model_compare works for all built-in measures", {
     loo_pred_measure(
       loo = res$loo_p_m1,
       y = res$y,
-      mupred = res$mupred_m1 + rnorm(length(res$y), 0, noise_scale * i),
-      ylp = res$ylp_m1,
+      epred = res$epred_m1 + rnorm(length(res$y), 0, noise_scale * i),
+      log_lik = res$log_lik_m1,
       measures = c("elpd", "mae")
     )
   })
@@ -1706,19 +1706,19 @@ test_that("compare throws appropriate errors", {
 
 .compare_src_res <- function() readRDS("data-for-tests/test_data_roaches.Rds")
 
-.jitter_mupred <- function(mupred, sd) {
-  mupred + stats::rnorm(length(mupred), 0, sd)
+.jitter_epred <- function(epred, sd) {
+  epred + stats::rnorm(length(epred), 0, sd)
 }
 
 test_that("model_compare compares kfold_pred_measure objects", {
   res <- .compare_src_res()
   set.seed(4321)
   k1 <- kfold_pred_measure(
-    y = res$y, mupred = res$mupred, kfold = res$kfold,
+    y = res$y, epred = res$epred, kfold = res$kfold,
     measures = c("elpd", "rmse", "mse")
   )
   k2 <- kfold_pred_measure(
-    y = res$y, mupred = .jitter_mupred(res$mupred, 3), kfold = res$kfold,
+    y = res$y, epred = .jitter_epred(res$epred, 3), kfold = res$kfold,
     measures = c("elpd", "rmse", "mse")
   )
 
@@ -1744,12 +1744,12 @@ test_that("model_compare compares loo_pred_measure objects made from a psis_obje
   res <- .compare_src_res()
   set.seed(4321)
   p1 <- loo_pred_measure(
-    psis_object = res$loo$psis_object, y = res$y, mupred = res$mupred,
+    psis_object = res$loo$psis_object, y = res$y, epred = res$epred,
     measures = "rmse"
   )
   p2 <- loo_pred_measure(
     psis_object = res$loo$psis_object, y = res$y,
-    mupred = .jitter_mupred(res$mupred, 3), measures = "rmse"
+    epred = .jitter_epred(res$epred, 3), measures = "rmse"
   )
   expect_no_error(
     comp <- suppressMessages(model_compare(list(m1 = p1, m2 = p2)))
@@ -1761,12 +1761,12 @@ test_that("model_compare compares test_pred_measure objects", {
   res_cv <- readRDS("data-for-tests/test_data_sleep_cv.Rds")
   set.seed(4321)
   t1 <- test_pred_measure(
-    y = res_cv$y_test, mupred = res_cv$mupred_test,
-    ylp_test = res_cv$ylp_test, measures = c("elpd", "rmse")
+    y = res_cv$y_test, epred = res_cv$epred_test,
+    log_lik_test = res_cv$log_lik_test, measures = c("elpd", "rmse")
   )
   t2 <- test_pred_measure(
-    y = res_cv$y_test, mupred = .jitter_mupred(res_cv$mupred_test, 5),
-    ylp_test = res_cv$ylp_test, measures = c("elpd", "rmse")
+    y = res_cv$y_test, epred = .jitter_epred(res_cv$epred_test, 5),
+    log_lik_test = res_cv$log_lik_test, measures = c("elpd", "rmse")
   )
 
   comp <- suppressMessages(model_compare(list(m1 = t1, m2 = t2)))
@@ -1780,10 +1780,10 @@ test_that("model_compare warns that insample_pred_measure comparisons are biased
   res <- .compare_src_res()
   set.seed(4321)
   i1 <- insample_pred_measure(
-    y = res$y, mupred = res$mupred, ylp = res$ylp, measures = c("elpd", "rmse")
+    y = res$y, epred = res$epred, log_lik = res$log_lik, measures = c("elpd", "rmse")
   )
   i2 <- insample_pred_measure(
-    y = res$y, mupred = .jitter_mupred(res$mupred, 3), ylp = res$ylp,
+    y = res$y, epred = .jitter_epred(res$epred, 3), log_lik = res$log_lik,
     measures = c("elpd", "rmse")
   )
 
@@ -1799,11 +1799,11 @@ test_that("model_compare warns that insample_pred_measure comparisons are biased
 
 test_that("model_compare errors when evaluation sources are mixed", {
   res <- .compare_src_res()
-  k1 <- kfold_pred_measure(y = res$y, mupred = res$mupred, kfold = res$kfold,
+  k1 <- kfold_pred_measure(y = res$y, epred = res$epred, kfold = res$kfold,
                            measures = "rmse")
-  l1 <- loo_pred_measure(loo = res$loo, y = res$y, mupred = res$mupred,
+  l1 <- loo_pred_measure(loo = res$loo, y = res$y, epred = res$epred,
                          measures = "rmse")
-  i1 <- insample_pred_measure(y = res$y, mupred = res$mupred, ylp = res$ylp,
+  i1 <- insample_pred_measure(y = res$y, epred = res$epred, log_lik = res$log_lik,
                               measures = "rmse")
 
   # all three have the same number of observations, so this is genuinely the
@@ -1824,9 +1824,9 @@ test_that("model_compare errors when evaluation sources are mixed", {
 test_that("model_compare warns when kfold results use different K", {
   res <- .compare_src_res()
   set.seed(4321)
-  k1 <- kfold_pred_measure(y = res$y, mupred = res$mupred, kfold = res$kfold,
+  k1 <- kfold_pred_measure(y = res$y, epred = res$epred, kfold = res$kfold,
                            measures = "rmse")
-  k2 <- kfold_pred_measure(y = res$y, mupred = .jitter_mupred(res$mupred, 3),
+  k2 <- kfold_pred_measure(y = res$y, epred = .jitter_epred(res$epred, 3),
                            kfold = res$kfold, measures = "rmse")
   attr(k2, "K") <- 5L
 
@@ -1842,9 +1842,9 @@ test_that("model_compare warns when kfold results use different folds", {
   kf2 <- res$kfold
   attr(kf2, "folds") <- sample(attr(res$kfold, "folds"))
 
-  k1 <- kfold_pred_measure(y = res$y, mupred = res$mupred, kfold = res$kfold,
+  k1 <- kfold_pred_measure(y = res$y, epred = res$epred, kfold = res$kfold,
                            measures = "rmse")
-  k2 <- kfold_pred_measure(y = res$y, mupred = .jitter_mupred(res$mupred, 3),
+  k2 <- kfold_pred_measure(y = res$y, epred = .jitter_epred(res$epred, 3),
                            kfold = kf2, measures = "rmse")
 
   expect_warning(
@@ -1866,8 +1866,8 @@ test_that("printed comparison output stays within 80 columns", {
     loo_pred_measure(
       loo = res[[paste0("loo_p_m", m)]],
       y = res$y,
-      mupred = res[[paste0("mupred_m", m)]],
-      ylp = res[[paste0("ylp_m", m)]],
+      epred = res[[paste0("epred_m", m)]],
+      log_lik = res[[paste0("log_lik_m", m)]],
       measures = c("r2", "mse", "mae")
     )
   }
@@ -1906,9 +1906,9 @@ test_that("loo_compare still returns what model_compare returns", {
 test_that("loo_compare is frozen to classic elpd comparison", {
   res <- .compare_src_res()
   set.seed(4321)
-  k1 <- kfold_pred_measure(y = res$y, mupred = res$mupred, kfold = res$kfold,
+  k1 <- kfold_pred_measure(y = res$y, epred = res$epred, kfold = res$kfold,
                            measures = "rmse")
-  k2 <- kfold_pred_measure(y = res$y, mupred = .jitter_mupred(res$mupred, 3),
+  k2 <- kfold_pred_measure(y = res$y, epred = .jitter_epred(res$epred, 3),
                            kfold = res$kfold, measures = "rmse")
 
   expect_error(
@@ -1933,9 +1933,9 @@ test_that("loo_compare is still a generic", {
 test_that("print.compare.loo names the source for non-loo comparisons", {
   res <- .compare_src_res()
   set.seed(4321)
-  k1 <- kfold_pred_measure(y = res$y, mupred = res$mupred, kfold = res$kfold,
+  k1 <- kfold_pred_measure(y = res$y, epred = res$epred, kfold = res$kfold,
                            measures = "rmse")
-  k2 <- kfold_pred_measure(y = res$y, mupred = .jitter_mupred(res$mupred, 3),
+  k2 <- kfold_pred_measure(y = res$y, epred = .jitter_epred(res$epred, 3),
                            kfold = res$kfold, measures = "rmse")
   comp <- suppressMessages(model_compare(list(m1 = k1, m2 = k2)))
 
@@ -1946,12 +1946,12 @@ test_that("print.compare.loo names the source for non-loo comparisons", {
   # the held-out size qualifies a test comparison
   res_cv <- readRDS("data-for-tests/test_data_sleep_cv.Rds")
   t1 <- test_pred_measure(
-    y = res_cv$y_test, mupred = res_cv$mupred_test,
-    ylp_test = res_cv$ylp_test, measures = "rmse"
+    y = res_cv$y_test, epred = res_cv$epred_test,
+    log_lik_test = res_cv$log_lik_test, measures = "rmse"
   )
   t2 <- test_pred_measure(
-    y = res_cv$y_test, mupred = .jitter_mupred(res_cv$mupred_test, 5),
-    ylp_test = res_cv$ylp_test, measures = "rmse"
+    y = res_cv$y_test, epred = .jitter_epred(res_cv$epred_test, 5),
+    log_lik_test = res_cv$log_lik_test, measures = "rmse"
   )
   comp_test <- suppressMessages(model_compare(list(m1 = t1, m2 = t2)))
   expect_output(
@@ -1961,10 +1961,10 @@ test_that("print.compare.loo names the source for non-loo comparisons", {
   )
 
   # LOO is the default and stays unlabelled
-  l1 <- loo_pred_measure(loo = res$loo, y = res$y, mupred = res$mupred,
+  l1 <- loo_pred_measure(loo = res$loo, y = res$y, epred = res$epred,
                          measures = "rmse")
   l2 <- loo_pred_measure(loo = res$loo, y = res$y,
-                         mupred = .jitter_mupred(res$mupred, 3),
+                         epred = .jitter_epred(res$epred, 3),
                          measures = "rmse")
   comp_loo <- suppressMessages(model_compare(list(m1 = l1, m2 = l2)))
   expect_no_match(
@@ -1982,11 +1982,11 @@ test_that("rps is sign-converted for comparison but srps is not", {
   # the second model is the misspecified one under both scores
   good <- matrix(rnorm(S * n), nrow = S)
   bad <- matrix(rnorm(S * n, mean = 2, sd = 3), nrow = S)
-  make <- function(ypred) {
+  make <- function(yrep) {
     insample_pred_measure(
       y = y,
-      ypred = ypred,
-      ylp = matrix(dnorm(rep(y, each = S), log = TRUE), nrow = S),
+      yrep = yrep,
+      log_lik = matrix(dnorm(rep(y, each = S), log = TRUE), nrow = S),
       measures = c("rps", "srps")
     )
   }

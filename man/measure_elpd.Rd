@@ -4,10 +4,10 @@
 \alias{measure_elpd}
 \title{Expected log pointwise predictive density (\code{elpd})}
 \usage{
-measure_elpd(ylp = NULL, log_weights = NULL, pointwise = NULL)
+measure_elpd(log_lik = NULL, log_weights = NULL, pointwise = NULL)
 }
 \arguments{
-\item{ylp}{A numeric matrix or three-dimensional array of log predictive
+\item{log_lik}{A numeric matrix or three-dimensional array of log predictive
 densities or probabilities:
 \itemize{
 \item \strong{Matrix} (\eqn{S \times n}): \eqn{S} posterior draws (chains
@@ -22,7 +22,7 @@ weights with dimensions \eqn{S \times n}. Weights are column-normalized
 before computing each per-observation contribution.}
 
 \item{pointwise}{Optional numeric vector of precomputed \eqn{\mathrm{lppd}_i}
-values. When supplied, \code{ylp} and \code{log_weights} are ignored.}
+values. When supplied, \code{log_lik} and \code{log_weights} are ignored.}
 }
 \value{
 An object of class \code{"measure"}: a list with:
@@ -49,12 +49,12 @@ convention used throughout this package.
 The standard error is \eqn{\sqrt{n}\,\mathrm{sd}(\mathrm{lppd}_i)}.
 }
 \examples{
-ylp <- matrix(log(c(0.2, 0.4, 0.3, 0.8)), nrow = 2)
-measure_elpd(ylp)
+log_lik <- matrix(log(c(0.2, 0.4, 0.3, 0.8)), nrow = 2)
+measure_elpd(log_lik)
 
 # With unnormalized importance weights (e.g., PSIS-LOO)
 lw <- matrix(log(c(0.7, 0.3, 0.6, 0.4)), nrow = 2)
-measure_elpd(ylp, log_weights = lw)
+measure_elpd(log_lik, log_weights = lw)
 
 # From a draws x chains x observations array
 LLarr <- example_loglik_array()

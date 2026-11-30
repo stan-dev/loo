@@ -75,7 +75,7 @@ functions with PSIS log-weights.
 See \code{vignette("migration-guide", package = "loo")} for a full mapping table.
 }
 \details{
-The replacement API uses \code{mupred} (posterior expected values) rather than
+The replacement API uses \code{epred} (posterior expected values) rather than
 pre-computed LOO expectations passed as \code{x}. Metric names also differ:
 \code{"balanced_acc"} maps to \code{"bacc"} in \link{supported_measures_list}.
 

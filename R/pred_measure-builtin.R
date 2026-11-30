@@ -13,16 +13,16 @@
 #'     \item{`extra`}{Optional. Auxiliary data for the standard error of a
 #'       difference. Most measures do not set it.}
 #'   }
-#'   Attributes `measure` (i.e., measure name) and `dims` (draws \eqn{\times} 
+#'   Attributes `measure` (i.e., measure name) and `dims` (draws \eqn{\times}
 #'   observations) are also set. Use [print()] for a readable summary.
-#' 
+#'
 #' @keywords internal
 #' @name measure_params
 NULL
 
 #' Shared parameters for density scores
 #'
-#' @param ylp A numeric matrix or three-dimensional array of log predictive
+#' @param log_lik A numeric matrix or three-dimensional array of log predictive
 #'   densities or probabilities:
 #'   \itemize{
 #'     \item **Matrix** (\eqn{S \times n}): \eqn{S} posterior draws (chains
@@ -31,7 +31,7 @@ NULL
 #'       chain, \eqn{C} chains, and \eqn{n} observations. Converted to an
 #'       \eqn{S \times n} matrix internally.
 #'   }
-#' 
+#'
 #' @keywords internal
 #' @name measure_density_params
 NULL
@@ -39,21 +39,21 @@ NULL
 #' Shared parameters for scores
 #'
 #' @param y A vector of observed values.
-#' @param mupred A numeric array of posterior predictive means. For binary
+#' @param epred A numeric array of posterior predictive means. For binary
 #'   outcomes use a draws x observations matrix. For multiclass outcomes use a
 #'   draws x observations x categories array.
-#' 
+#'
 #' @keywords internal
 #' @name measure_score_params
 NULL
 
 #' Pointwise log predictive density from normalized log weights
 #' @noRd
-.pointwise_log_pred_density <- function(ylp, log_weights = NULL) {
+.pointwise_log_pred_density <- function(log_lik, log_weights = NULL) {
   if (is.null(log_weights)) {
-    return(matrixStats::colLogSumExps(ylp) - log(nrow(ylp)))
+    return(colLogMeanExps(log_lik))
   }
-  matrixStats::colLogSumExps(ylp + log_weights)
+  matrixStats::colLogSumExps(log_lik + log_weights)
 }
 
 #' Expected log pointwise predictive density (`elpd`)
@@ -67,7 +67,7 @@ NULL
 #' @inheritParams measure_density_params
 #' @inheritParams measure_params
 #' @param pointwise Optional numeric vector of precomputed \eqn{\mathrm{lppd}_i}
-#'   values. When supplied, `ylp` and `log_weights` are ignored.
+#'   values. When supplied, `log_lik` and `log_weights` are ignored.
 #'
 #' @details
 #' \deqn{\mathrm{elpd} = \sum_{i=1}^{n} \mathrm{lppd}_i.}
@@ -76,34 +76,32 @@ NULL
 #' @seealso [measure_mlpd()], [measure_ic()]
 #'
 #' @examples
-#' ylp <- matrix(log(c(0.2, 0.4, 0.3, 0.8)), nrow = 2)
-#' measure_elpd(ylp)
+#' log_lik <- matrix(log(c(0.2, 0.4, 0.3, 0.8)), nrow = 2)
+#' measure_elpd(log_lik)
 #'
 #' # With unnormalized importance weights (e.g., PSIS-LOO)
 #' lw <- matrix(log(c(0.7, 0.3, 0.6, 0.4)), nrow = 2)
-#' measure_elpd(ylp, log_weights = lw)
+#' measure_elpd(log_lik, log_weights = lw)
 #'
 #' # From a draws x chains x observations array
 #' LLarr <- example_loglik_array()
 #' measure_elpd(LLarr)
 #' @inherit measure_params return
 #' @export
-measure_elpd <- function(
-  ylp = NULL, log_weights = NULL, pointwise = NULL
-) {  
-  inputs <- .lppd_from_inputs(ylp, log_weights, pointwise, "measure_elpd")
+measure_elpd <- function(log_lik = NULL, log_weights = NULL, pointwise = NULL) {
+  inputs <- .lppd_from_inputs(log_lik, log_weights, pointwise, "measure_elpd")
   lppd_i <- inputs$lppd_i
 
   if (length(lppd_i) == 1L) {
     cli::cli_warn("Only one pointwise value supplied; standard error is set to 0.")
   }
-  
+
   res <- list(
     estimate = sum(lppd_i),
     se = if (length(lppd_i) == 1L) 0 else sqrt(length(lppd_i) * var(lppd_i)),
     pointwise = lppd_i
   )
-  
+
   .create_measure_structure(
     res, "elpd", n_draws = inputs$n_draws, n_obs = inputs$n_obs
   )
@@ -111,30 +109,28 @@ measure_elpd <- function(
 
 #' Mean log pointwise predictive density (`mlpd`)
 #'
-#' Computes MLPD as the average of pointwise log predictive density (lppd_i) 
+#' Computes MLPD as the average of pointwise log predictive density (lppd_i)
 #' values. Inputs follow the same conventions as [measure_elpd()].
 #'
 #' @inheritParams measure_density_params
 #' @inheritParams measure_params
 #' @param pointwise Optional numeric vector of precomputed \eqn{\mathrm{lppd}_i}
-#'   values. When supplied, `ylp` and `log_weights` are ignored.
+#'   values. When supplied, `log_lik` and `log_weights` are ignored.
 #'
 #' @examples
-#' ylp <- matrix(log(c(0.2, 0.4, 0.3, 0.8)), nrow = 2)
-#' measure_mlpd(ylp)
+#' log_lik <- matrix(log(c(0.2, 0.4, 0.3, 0.8)), nrow = 2)
+#' measure_mlpd(log_lik)
 #' @inherit measure_params return
 #' @export
-measure_mlpd <- function(
-  ylp = NULL, log_weights = NULL, pointwise = NULL
-) {
-  inputs <- .lppd_from_inputs(ylp, log_weights, pointwise, "measure_mlpd")
+measure_mlpd <- function(log_lik = NULL, log_weights = NULL, pointwise = NULL) {
+  inputs <- .lppd_from_inputs(log_lik, log_weights, pointwise, "measure_mlpd")
   lppd_i <- inputs$lppd_i
   n_obs <- inputs$n_obs
 
   if (n_obs == 1L) {
     cli::cli_warn("Only one pointwise value supplied; standard error is set to 0.")
   }
-  
+
   res <- list(
     estimate = sum(lppd_i) / n_obs,
     se = if (n_obs == 1L) 0 else sqrt(n_obs * var(lppd_i)) / n_obs,
@@ -147,32 +143,30 @@ measure_mlpd <- function(
 
 #' Information Criteria (`ic`)
 #'
-#' Computes the information criteria as -2 x log predictive density (lppd_i) 
+#' Computes the information criteria as -2 x log predictive density (lppd_i)
 #' values. Inputs follow the same conventions as [measure_elpd()] and
 #' [measure_mlpd()].
 #'
 #' @inheritParams measure_density_params
 #' @inheritParams measure_params
 #' @param pointwise Optional numeric vector of precomputed pointwise
-#'   contributions \eqn{\mathrm{ic}_i = -2 \cdot \mathrm{lppd}_i}. If provided, 
-#'   `ylp` and `log_weights` are ignored.
+#'   contributions \eqn{\mathrm{ic}_i = -2 \cdot \mathrm{lppd}_i}. If provided,
+#'   `log_lik` and `log_weights` are ignored.
 #'
 #' @examples
-#' ylp <- matrix(log(c(0.2, 0.4, 0.3, 0.8)), nrow = 2)
-#' measure_ic(ylp)
+#' log_lik <- matrix(log(c(0.2, 0.4, 0.3, 0.8)), nrow = 2)
+#' measure_ic(log_lik)
 #' @inherit measure_params return
 #' @export
-measure_ic <- function(
-  ylp = NULL, log_weights = NULL, pointwise = NULL
-) {
-  inputs <- .lppd_from_inputs(ylp, log_weights, pointwise, "measure_ic")
+measure_ic <- function(log_lik = NULL, log_weights = NULL, pointwise = NULL) {
+  inputs <- .lppd_from_inputs(log_lik, log_weights, pointwise, "measure_ic")
   ic_i <- if (is.null(pointwise)) -2 * inputs$lppd_i else inputs$lppd_i
   n_obs <- inputs$n_obs
 
   if (n_obs == 1L) {
     cli::cli_warn("Only one pointwise value supplied; standard error is set to 0.")
   }
-  
+
   res <- list(
     estimate = sum(ic_i),
     se = if (n_obs == 1L) 0 else 2 * sqrt(n_obs * var(ic_i / (-2))),
@@ -191,26 +185,24 @@ measure_ic <- function(
 #' probability is thresholded at 0.5. For multiclass outcomes, the predicted
 #' class is the most likely category of the averaged probabilities, via
 #' `which.max()`.
-#' 
+#'
 #' @inheritParams measure_score_params
 #' @inheritParams measure_params
 #' @param y An integer vector of observed class labels. Code it 0 or 1 when
-#'   `mupred` is a matrix, and 1 to K when `mupred` is a 3-D array.
+#'   `epred` is a matrix, and 1 to K when `epred` is a 3-D array.
 #'
 #' @examples
 #' y <- c(1L, 0L, 1L)
-#' mupred <- matrix(c(0.8, 0.3, 0.7, 0.6, 0.4, 0.9), nrow = 2)
-#' measure_acc(y, mupred)
+#' epred <- matrix(c(0.8, 0.3, 0.7, 0.6, 0.4, 0.9), nrow = 2)
+#' measure_acc(y, epred)
 #' @inherit measure_params return
 #' @export
-measure_acc <- function(
-  y, mupred, log_weights = NULL
-) {
-  n_draws <- nrow(mupred)
-  n_obs <- dim(mupred)[2]
+measure_acc <- function(y, epred, log_weights = NULL) {
+  n_draws <- nrow(epred)
+  n_obs <- dim(epred)[2]
   .validate_numeric_vector(y, arg = "y")
-  acc_i <- .acc_pointwise(y, mupred, log_weights)
-  
+  acc_i <- .acc_pointwise(y, epred, log_weights)
+
   res <- list(
     estimate = mean(acc_i),
     se = sqrt(mean(acc_i) * (1 - mean(acc_i)) / n_obs),
@@ -230,16 +222,14 @@ measure_acc <- function(
 #'
 #' @examples
 #' y <- c(1L, 1L, 2L, 2L)
-#' mupred <- array(
+#' epred <- array(
 #'   c(0.8, 0.2, 0.7, 0.3, 0.3, 0.7, 0.2, 0.8),
 #'   dim = c(1, 4, 2)
 #' )
-#' measure_bacc(y, mupred)
+#' measure_bacc(y, epred)
 #' @inherit measure_params return
 #' @export
-measure_bacc <- function(
-  y, mupred, log_weights = NULL
-) {
+measure_bacc <- function(y, epred, log_weights = NULL) {
   .validate_numeric_vector(y, arg = "y")
 
   classes <- sort(unique(y))
@@ -251,9 +241,9 @@ measure_bacc <- function(
     cli::cli_abort("{.fn bacc} requires at least two outcome classes.")
   }
 
-  n_draws <- nrow(mupred)
-  n_obs <- ncol(mupred)
-  acc_i <- .acc_pointwise(y, mupred, log_weights)
+  n_draws <- nrow(epred)
+  n_obs <- ncol(epred)
+  acc_i <- .acc_pointwise(y, epred, log_weights)
 
   acc_c <- vapply(classes, function(c) mean(acc_i[y == c]), numeric(1))
   bacc_i <- acc_i / (K * n_c[class_id])
@@ -279,22 +269,20 @@ measure_bacc <- function(
 #' observed label and predicted event probability.
 #'
 #' @param y A numeric vector of binary outcomes coded as 0 or 1.
-#' @param mupred A numeric matrix of posterior expected event probabilities
+#' @param epred A numeric matrix of posterior expected event probabilities
 #'   \eqn{P(y = 1)}, typically from [brms::posterior_epred()], with dimensions
 #'   draws x observations.
 #' @inheritParams measure_params
 #'
 #' @examples
 #' y <- c(1, 0, 1)
-#' mupred <- matrix(c(0.8, 0.2, 0.7, 0.9, 0.4, 0.6), nrow = 2)
-#' measure_brier(y, mupred)
+#' epred <- matrix(c(0.8, 0.2, 0.7, 0.9, 0.4, 0.6), nrow = 2)
+#' measure_brier(y, epred)
 #' @inherit measure_params return
 #' @export
-measure_brier <- function(
-  y, mupred, log_weights = NULL
-) {
-  n_draws <- nrow(mupred)
-  n_obs <- ncol(mupred)
+measure_brier <- function(y, epred, log_weights = NULL) {
+  n_draws <- nrow(epred)
+  n_obs <- ncol(epred)
   .validate_numeric_vector(y, arg = "y")
   if (any(y != 0 & y != 1)) {
     cli::cli_abort(c(
@@ -303,11 +291,11 @@ measure_brier <- function(
       "x" = "All elements of {.arg y} must be 0 or 1."
     ))
   }
-  .validate_numeric_matrix(mupred, arg = "mupred", ncol = length(y))
-  .validate_probs(mupred, arg = "mupred")
-  prob_i <- .weighted_col_means(mupred, log_weights)
+  .validate_numeric_matrix(epred, arg = "epred", ncol = length(y))
+  .validate_probs(epred, arg = "epred")
+  prob_i <- .weighted_col_means(epred, log_weights)
   bs_i <- (prob_i - y)^2
-  
+
   res <- list(
     estimate = mean(bs_i),
     se = sqrt(var(bs_i) / length(bs_i)),
@@ -321,28 +309,26 @@ measure_brier <- function(
 #' Mean absolute error (`mae`)
 #'
 #' Computes MAE between observed outcomes and posterior predictive point
-#' predictions. Point predictions are obtained by averaging `mupred` draws, or
+#' predictions. Point predictions are obtained by averaging `epred` draws, or
 #' by PSIS-weighted averaging when `log_weights` is provided.
 #'
 #' @param y A numeric vector of observed outcomes.
-#' @param mupred A numeric matrix of posterior expected predictions with
+#' @param epred A numeric matrix of posterior expected predictions with
 #'   dimensions draws x observations. A length-`n` vector is also accepted.
 #' @inheritParams measure_params
 #'
 #' @examples
 #' y <- c(1, 2, 3)
-#' mupred <- matrix(c(0.9, 2.1, 2.8, 1.2, 1.9, 3.1), nrow = 2)
-#' measure_mae(y, mupred)
+#' epred <- matrix(c(0.9, 2.1, 2.8, 1.2, 1.9, 3.1), nrow = 2)
+#' measure_mae(y, epred)
 #' @inherit measure_params return
 #' @export
-measure_mae <- function(
-  y, mupred, log_weights = NULL
-) {
+measure_mae <- function(y, epred, log_weights = NULL) {
   inputs <- .point_error_from_inputs(
-    y, mupred, log_weights, "mae", abs
+    y, epred, log_weights, "mae", abs
   )
   mae_i <- inputs$err_i
-  
+
   res <- list(
     estimate = mean(mae_i),
     se = sqrt(var(mae_i) / length(mae_i)),
@@ -356,22 +342,20 @@ measure_mae <- function(
 #' Mean squared error (`mse`)
 #'
 #' Computes MSE between observed outcomes and posterior predictive point
-#' predictions. Point predictions are obtained by averaging `mupred` draws, or
+#' predictions. Point predictions are obtained by averaging `epred` draws, or
 #' by PSIS-weighted averaging when `log_weights` is provided.
 #'
 #' @inheritParams measure_mae
 #'
 #' @examples
 #' y <- c(1, 2, 3)
-#' mupred <- matrix(c(0.9, 2.1, 2.8, 1.2, 1.9, 3.1), nrow = 2)
-#' measure_mse(y, mupred)
+#' epred <- matrix(c(0.9, 2.1, 2.8, 1.2, 1.9, 3.1), nrow = 2)
+#' measure_mse(y, epred)
 #' @inherit measure_params return
 #' @export
-measure_mse <- function(
-  y, mupred, log_weights = NULL
-) {  
+measure_mse <- function(y, epred, log_weights = NULL) {
   inputs <- .point_error_from_inputs(
-    y, mupred, log_weights, "mse", function(e) e^2
+    y, epred, log_weights, "mse", function(e) e^2
   )
   sqe_i <- inputs$err_i
 
@@ -394,17 +378,15 @@ measure_mse <- function(
 #'
 #' @examples
 #' y <- c(1, 2, 3)
-#' mupred <- matrix(c(0.9, 2.1, 2.8, 1.2, 1.9, 3.1), nrow = 2)
-#' measure_rmse(y, mupred)
+#' epred <- matrix(c(0.9, 2.1, 2.8, 1.2, 1.9, 3.1), nrow = 2)
+#' measure_rmse(y, epred)
 #' @inherit measure_params return
 #' @export
-measure_rmse <- function(
-  y, mupred, log_weights = NULL
-) {
-  mse_res <- measure_mse(y = y, mupred = mupred, log_weights = log_weights)
-  n_draws <- nrow(mupred)
+measure_rmse <- function(y, epred, log_weights = NULL) {
+  mse_res <- measure_mse(y = y, epred = epred, log_weights = log_weights)
+  n_draws <- nrow(epred)
   n_obs <- length(mse_res$pointwise)
-  
+
   sqe_i <- mse_res$pointwise
   rmse_est <- sqrt(mse_res$estimates[1])
   if (rmse_est == 0) {
@@ -460,26 +442,24 @@ measure_rmse <- function(
 #'
 #' @examples
 #' y <- c(1, 2, 3)
-#' mupred <- matrix(c(0.9, 2.1, 2.8, 1.2, 1.9, 3.1), nrow = 2)
-#' measure_r2(y, mupred)
+#' epred <- matrix(c(0.9, 2.1, 2.8, 1.2, 1.9, 3.1), nrow = 2)
+#' measure_r2(y, epred)
 #' @inherit measure_params return
 #' @export
-measure_r2 <- function(
-  y, mupred, log_weights = NULL
-) {
+measure_r2 <- function(y, epred, log_weights = NULL) {
   .validate_numeric_vector(y, arg = "y")
   if (var(y) == 0) {
     cli::cli_abort(
       "{.fn r2} is undefined when {.arg y} has zero variance."
     )
   }
-  
-  mse_res <- measure_mse(y = y, mupred = mupred, log_weights = log_weights)
+
+  mse_res <- measure_mse(y = y, epred = epred, log_weights = log_weights)
   mse_hat <- mse_res$estimates[1]
   sqe_i <- mse_res$pointwise
   n_obs <- length(sqe_i)
-  n_draws <- nrow(mupred)
-  
+  n_draws <- nrow(epred)
+
   mse_y_i <- (y - mean(y))^2
   mse_y_hat <- mean(mse_y_i)
 
@@ -504,10 +484,10 @@ measure_r2 <- function(
 #'
 #' Computes proper scoring rules based on the ranked probability score family,
 #' covering both discrete and continuous outcomes, with optional scaling.
-#' The specific score depends on the type of `y` and `ypred` and on the
+#' The specific score depends on the type of `y` and `yrep` and on the
 #' function:
 #'
-#' | `y`/`ypred` type | `measure_rps()` | `measure_srps()` |
+#' | `y`/`yrep` type | `measure_rps()` | `measure_srps()` |
 #' |------------------|-----------------|------------------|
 #' | Discrete         | RPS             | SRPS            |
 #' | Continuous       | CRPS            | SCRPS           |
@@ -547,7 +527,7 @@ measure_r2 <- function(
 #' reduces to the usual unbiased PWM estimator with the \eqn{1 / (S (S - 1))}
 #' normalization. Because the estimate is a convex combination of
 #' \eqn{|x_i - x_j|}, it is always non-negative and invariant to shifts of
-#' `ypred`.
+#' `yrep`.
 #'
 #' **Sign convention:**
 #'
@@ -560,27 +540,27 @@ measure_r2 <- function(
 #'
 #' @param y A numeric vector of \eqn{n} observed outcomes. May be integer-valued
 #'   (for RPS/SRPS) or continuous (for CRPS/SCRPS).
-#' @param ypred A numeric matrix of posterior predictive draws with dimensions
+#' @param yrep A numeric matrix of posterior predictive draws with dimensions
 #'   \eqn{S \times n} (draws × observations).
 #' @inheritParams measure_params
 #'
 #' @examples
 #' # Discrete outcomes: RPS
 #' y <- c(2L, 1L, 3L)
-#' ypred <- matrix(c(2, 1, 2, 3, 1, 3), nrow = 2)
-#' measure_rps(y, ypred)
+#' yrep <- matrix(c(2, 1, 2, 3, 1, 3), nrow = 2)
+#' measure_rps(y, yrep)
 #'
 #' # Discrete outcomes: SRPS (scaled)
-#' measure_srps(y, ypred)
+#' measure_srps(y, yrep)
 #'
 #' # Continuous outcomes: CRPS
 #' y_cont <- c(0.5, -1.2, 2.3)
-#' ypred_cont <- matrix(rnorm(200), nrow = 100, ncol = 3)
-#' measure_rps(y_cont, ypred_cont)
+#' yrep_cont <- matrix(rnorm(200), nrow = 100, ncol = 3)
+#' measure_rps(y_cont, yrep_cont)
 #'
 #' # With importance weights: LOO-CRPS
 #' log_weights <- matrix(rnorm(200), nrow = 100, ncol = 3)
-#' measure_rps(y_cont, ypred_cont, log_weights = log_weights)
+#' measure_rps(y_cont, yrep_cont, log_weights = log_weights)
 #'
 #' @references
 #' Bolin, D. and Wallin, J. (2023). Local scale invariance and robustness of
@@ -613,20 +593,20 @@ measure_r2 <- function(
 #'
 #' @inherit measure_params return
 #' @export
-measure_rps <- function(y, ypred, log_weights = NULL) {
+measure_rps <- function(y, yrep, log_weights = NULL) {
   .rps(
-    y = y, ypred = ypred, log_weights = log_weights,
+    y = y, yrep = yrep, log_weights = log_weights,
     scaled = FALSE
   )
 }
 
 #' Compute the RPS, or the SRPS with `scaled = TRUE`
 #' @noRd
-.rps <- function(y, ypred, log_weights, scaled) {
+.rps <- function(y, yrep, log_weights, scaled) {
   .validate_numeric_vector(y, arg = "y")
-  .validate_numeric_matrix(ypred, arg = "ypred", ncol = length(y))
-  n_draws <- nrow(ypred)
-  n_obs <- ncol(ypred)
+  .validate_numeric_matrix(yrep, arg = "yrep", ncol = length(y))
+  n_draws <- nrow(yrep)
+  n_obs <- ncol(yrep)
 
   w <- if (is.null(log_weights)) {
     NULL
@@ -638,11 +618,11 @@ measure_rps <- function(y, ypred, log_weights = NULL) {
     ))
   }
 
-  EXX <- .exx_pwm(ypred, w)
+  EXX <- .exx_pwm(yrep, w)
   EXy <- if (is.null(w)) {
-    colMeans(abs(sweep(ypred, 2, y)))
+    colMeans(abs(sweep(yrep, 2, y)))
   } else {
-    colSums(w * abs(sweep(ypred, 2, y)))
+    colSums(w * abs(sweep(yrep, 2, y)))
   }
 
   rps_i <- if (scaled) {
@@ -665,7 +645,7 @@ measure_rps <- function(y, ypred, log_weights = NULL) {
     # Gneiting & Raftery (2007)
     EXy - 0.5 * EXX
   }
-  
+
   res <- list(
     estimate = mean(rps_i),
     se = sqrt(var(rps_i) / n_obs),
@@ -692,14 +672,14 @@ measure_rps <- function(y, ypred, log_weights = NULL) {
 #'
 #' @examples
 #' y <- c(2L, 1L, 3L)
-#' ypred <- matrix(c(2, 1, 2, 3, 1, 3), nrow = 2)
-#' measure_srps(y, ypred)
+#' yrep <- matrix(c(2, 1, 2, 3, 1, 3), nrow = 2)
+#' measure_srps(y, yrep)
 #'
 #' @inherit measure_params return
 #' @export
-measure_srps <- function(y, ypred, log_weights = NULL) {
+measure_srps <- function(y, yrep, log_weights = NULL) {
   .rps(
-    y = y, ypred = ypred, log_weights = log_weights,
+    y = y, yrep = yrep, log_weights = log_weights,
     scaled = TRUE
   )
 }

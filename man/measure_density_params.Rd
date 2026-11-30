@@ -4,7 +4,7 @@
 \alias{measure_density_params}
 \title{Shared parameters for density scores}
 \arguments{
-\item{ylp}{A numeric matrix or three-dimensional array of log predictive
+\item{log_lik}{A numeric matrix or three-dimensional array of log predictive
 densities or probabilities:
 \itemize{
 \item \strong{Matrix} (\eqn{S \times n}): \eqn{S} posterior draws (chains

@@ -7,7 +7,7 @@
 #' See `vignette("migration-guide", package = "loo")` for a full mapping table.
 #'
 #' @details
-#' The replacement API uses `mupred` (posterior expected values) rather than
+#' The replacement API uses `epred` (posterior expected values) rather than
 #' pre-computed LOO expectations passed as `x`. Metric names also differ:
 #' `"balanced_acc"` maps to `"bacc"` in [supported_measures_list].
 #'

@@ -6,10 +6,10 @@
 \usage{
 test_pred_measure(
   y = NULL,
-  ypred = NULL,
-  mupred = NULL,
-  ylp = NULL,
-  ylp_test = NULL,
+  yrep = NULL,
+  epred = NULL,
+  log_lik = NULL,
+  log_lik_test = NULL,
   measures = NULL
 )
 }
@@ -17,23 +17,23 @@ test_pred_measure(
 \item{y}{Vector of observed values (\code{n}). Required for every measure except
 \code{elpd}, \code{mlpd}, and \code{ic}.}
 
-\item{ypred}{Matrix of posterior predictive draws (\code{S} draws × \code{n}
+\item{yrep}{Matrix of posterior predictive draws (\code{S} draws × \code{n}
 observations), typically from \code{\link[brms:posterior_predict]{brms::posterior_predict()}}. Required for
 \code{rps} and \code{srps}.}
 
-\item{mupred}{Matrix of posterior expected values (\code{S} × \code{n}), typically from
+\item{epred}{Matrix of posterior expected values (\code{S} × \code{n}), typically from
 \code{\link[brms:posterior_epred]{brms::posterior_epred()}}. Required for \code{mae}, \code{mse},
 \code{rmse}, \code{r2}, \code{acc}, \code{bacc}, and \code{brier}.}
 
-\item{ylp}{Matrix of pointwise log predictive densities or probabilities
+\item{log_lik}{Matrix of pointwise log predictive densities or probabilities
 (\code{S} × \code{n}), typically from \code{\link[brms:log_lik]{brms::log_lik()}}, or a 3-D array
 (\code{I} × \code{C} × \code{n}: iterations, chains, observations). Required for
 density-based summaries (\code{elpd}, \code{mlpd}, \code{ic}).}
 
-\item{ylp_test}{Matrix of pointwise log predictive densities for holdout
+\item{log_lik_test}{Matrix of pointwise log predictive densities for holdout
 observations (\code{S} × \code{n_test}), or a 3-D array (\code{I} × \code{C} × \code{n_test}),
 typically from
-\code{brms::log_lik(fit, newdata = test_data)}. Used with \code{ylp} (from the
+\code{brms::log_lik(fit, newdata = test_data)}. Used with \code{log_lik} (from the
 training fit) in \code{\link[=test_pred_measure]{test_pred_measure()}} to score genuinely new data.}
 
 \item{measures}{Measures to compute. \code{NULL} (default) gives \code{elpd} (with
@@ -46,9 +46,9 @@ measure.
 \item A \strong{list} mixing character scalars (built-in names) and named
 functions (custom measures), e.g. \code{list("rps", my_metric = my_fun)}.
 }
-Custom functions are called with any of \code{y}, \code{ypred}, \code{mupred}, \code{ylp}, and
-\code{log_weights} that appear in their formals. For other arguments, build the
-function in a closure; see \code{\link[=custom_measure]{custom_measure()}}.
+Custom functions are called with any of \code{y}, \code{yrep}, \code{epred}, \code{log_lik},
+and \code{log_weights} that appear in their formals. For other arguments,
+build the function in a closure; see \code{\link[=custom_measure]{custom_measure()}}.
 They must return a list with \code{estimate}, \code{se}, and \code{pointwise}. A
 length-2 \code{estimates} (estimate and SE) can replace \code{estimate} and \code{se}.
 
@@ -78,7 +78,7 @@ its \code{measure_se_diff} function; the built-in \code{r2} uses it for the base
 An object of class \code{"test_pred_measure"} and \code{"pred_measure"} with
 \code{estimates} and \code{pointwise}. Measure names carry a \verb{_test} suffix (e.g.
 \code{elpd_test}, \code{rps_test}). Attribute \code{dims} reflects the test-set size
-(from \code{ylp_test}), not the training data.
+(from \code{log_lik_test}), not the training data.
 }
 \description{
 Score predictive performance on \strong{genuinely new (holdout) data} that was
@@ -86,15 +86,15 @@ not used to fit the model. This mirrors the cross-validation goal of
 assessing how well a model predicts unseen observations, but with an
 explicit train/test split rather than LOO or k-fold reweighting.
 
-Supply \code{ylp_test} from log predictive densities evaluated on the holdout set
-(e.g. \code{brms::log_lik(fit, newdata = test_data)}). This is required for
+Supply \code{log_lik_test} from log predictive densities evaluated on the holdout
+set (e.g. \code{brms::log_lik(fit, newdata = test_data)}). This is required for
 \code{elpd_test}, \code{mlpd_test} and \code{ic_test}. Optional distributional and
 point-prediction measures use observed and predicted values on the test set
-only. Pass training \code{ylp} only when an additional measure needs log
+only. Pass training \code{log_lik} only when an additional measure needs log
 predictive densities from the training fit.
 }
 \details{
-\code{elpd_test} is computed from \code{ylp_test} on the holdout
+\code{elpd_test} is computed from \code{log_lik_test} on the holdout
 observations only.
 }
 \section{\code{measure_info} attribute}{
@@ -126,10 +126,10 @@ if (requireNamespace("brms", quietly = TRUE)) {
   )
   test_pred_measure(
     y = test$Reaction,
-    ypred = brms::posterior_predict(fit, newdata = test),
-    mupred = brms::posterior_epred(fit, newdata = test),
-    ylp = brms::log_lik(fit),
-    ylp_test = brms::log_lik(fit, newdata = test),
+    yrep = brms::posterior_predict(fit, newdata = test),
+    epred = brms::posterior_epred(fit, newdata = test),
+    log_lik = brms::log_lik(fit),
+    log_lik_test = brms::log_lik(fit, newdata = test),
     measures = c("rmse", "r2")
   )
 }
