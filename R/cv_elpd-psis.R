@@ -23,10 +23,13 @@
 #'   The per-fold bias uses the truncated-GPD MCSE of the raw ratios,
 #'   divided by `r_eff`.
 #'
-#' @details Decision rule: the estimate is reliable when the predicted RMSE
-#'   is below 1 nat and no Pareto \eqn{k} is above the sample size
-#'   dependent threshold [ps_khat_threshold()]. The function warns about
-#'   Pareto \eqn{k}, also when `psis_object` is given, and about the RMSE.
+#' @details Trust rule: the estimate is reliable when the predicted RMSE is
+#'   below 1 nat and every fold passes the reliability check. The function
+#'   warns when the rule fails.
+#'
+#'   Reliability check: no Pareto \eqn{k} is above the sample size
+#'   dependent threshold [ps_khat_threshold()]. The function gives the
+#'   Pareto \eqn{k} warning of [psis()], also when `psis_object` is given.
 #'
 #' @examples
 #' LLmat <- example_loglik_matrix()

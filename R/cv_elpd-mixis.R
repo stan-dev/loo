@@ -25,11 +25,14 @@
 #'   The total MCSE is the joint total of
 #'   \eqn{u} and all \eqn{v_i}.
 #'
-#' @details Decision rule: the estimate is reliable when the predicted RMSE
-#'   is below 1 nat and the Pareto \eqn{k} of the common weights \eqn{u} is
-#'   at most the sample size dependent threshold [ps_khat_threshold()].
-#'   Check the MCMC convergence of the mixture fit first. The function warns
-#'   when the rule fails.
+#' @details Trust rule: the estimate is reliable when the predicted RMSE is
+#'   below 1 nat. The function warns when the rule fails.
+#'
+#'   Reliability check: the function also warns when the Pareto \eqn{k} of
+#'   the common weights \eqn{u} is above the sample size dependent threshold
+#'   [ps_khat_threshold()]. This warning is not part of the trust rule.
+#'
+#'   Check the MCMC convergence of the mixture fit first.
 #'
 #' @examples
 #' # real use needs draws from the mixture fitted with `alpha`

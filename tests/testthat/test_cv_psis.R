@@ -41,14 +41,14 @@ test_that("cv_psis() accepts an existing psis object", {
   )
 })
 
-test_that("the PSIS decision rule gives a warning, print() only text", {
+test_that("the PSIS trust rule gives a warning, print() only text", {
   diags <- cv_psis(LLmat)
   expect_no_warning(.throw_cv_elpd_warnings(diags))
   diags$estimates["rmse", "Estimate"] <- 2
   expect_warning(
-    .throw_cv_elpd_warnings(diags), "The predicted RMSE is 2 nat",
+    .throw_cv_elpd_warnings(diags), "the predicted RMSE is 2 nat",
     fixed = TRUE
   )
   expect_no_warning(out <- capture.output(print(diags)))
-  expect_match(out, "See help('cv_psis')", fixed = TRUE, all = FALSE)
+  expect_match(out, "help('cv_psis')", fixed = TRUE, all = FALSE)
 })

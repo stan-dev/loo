@@ -39,11 +39,14 @@ posterior and \eqn{v_{i,s} = u_s / p(y_i \mid \theta^s)} for fold \eqn{i}.
 The estimate is \eqn{\widehat{\mathrm{elpd}}_i = \log \bar u - \log \bar v_i}.
 }
 \details{
-Decision rule: the estimate is reliable when the predicted RMSE
-is below 1 nat and the Pareto \eqn{k} of the common weights \eqn{u} is
-at most the sample size dependent threshold \code{\link[posterior:ps_khat_threshold]{ps_khat_threshold()}}.
-Check the MCMC convergence of the mixture fit first. The function warns
-when the rule fails.
+Trust rule: the estimate is reliable when the predicted RMSE is
+below 1 nat. The function warns when the rule fails.
+
+Reliability check: the function also warns when the Pareto \eqn{k} of
+the common weights \eqn{u} is above the sample size dependent threshold
+\code{\link[posterior:ps_khat_threshold]{ps_khat_threshold()}}. This warning is not part of the trust rule.
+
+Check the MCMC convergence of the mixture fit first.
 }
 \examples{
 # real use needs draws from the mixture fitted with `alpha`

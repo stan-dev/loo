@@ -23,7 +23,8 @@
       fit <- cv_brute_force(ll_fold)
     Condition
       Warning:
-      The predicted RMSE is 2.41 nat (>= 1). See help('cv_brute_force') for details.
+      The elpd estimate cannot be trusted: the predicted RMSE is 2.41 nat (>= 1). See
+      help('cv_brute_force') for details.
     Code
       print(fit)
     Output
@@ -37,7 +38,8 @@
       rmse     2.41
       95% MC interval of elpd: [-226.17, -217.53]
       ------
-      The predicted RMSE is 2.41 nat (>= 1). See help('cv_brute_force') for details.
+      The elpd estimate cannot be trusted: the predicted RMSE is 2.41 nat (>= 1). See
+      help('cv_brute_force') for details.
 
 ---
 
@@ -45,8 +47,8 @@
       fit <- cv_mixis(ll_full)
     Condition
       Warning:
-      The Pareto k of the common weights u is 0.65 (> 0.5). See help('cv_mixis') for
-      details.
+      The Pareto k of the common weights u is 0.65 (> 0.5): the common weights have a
+      heavy tail. See help('cv_mixis') for details.
     Code
       print(fit)
     Output
@@ -60,8 +62,8 @@
       rmse     0.36
       95% MC interval of elpd: [-217.01, -215.55]
       ------
-      The Pareto k of the common weights u is 0.65 (> 0.5). See help('cv_mixis') for
-      details.
+      The Pareto k of the common weights u is 0.65 (> 0.5): the common weights have a
+      heavy tail. See help('cv_mixis') for details.
 
 ---
 
@@ -69,7 +71,8 @@
       fit <- cv_bridge(ll_fold, ll_full)
     Condition
       Warning:
-      1 of 20 folds have an MCSE >= 0.3. See help('cv_bridge') for details.
+      The elpd estimate cannot be trusted: 1 of 20 folds have an MCSE >= 0.3. See
+      help('cv_bridge') for details.
     Code
       print(fit)
     Output
@@ -83,7 +86,8 @@
       rmse     0.70
       95% MC interval of elpd: [-223.88, -221.14]
       ------
-      1 of 20 folds have an MCSE >= 0.3. See help('cv_bridge') for details.
+      The elpd estimate cannot be trusted: 1 of 20 folds have an MCSE >= 0.3. See
+      help('cv_bridge') for details.
 
 ---
 
@@ -91,7 +95,8 @@
       .throw_cv_elpd_warnings(fit)
     Condition
       Warning:
-      The predicted RMSE is 2 nat (>= 1). See help('cv_psis') for details.
+      The elpd estimate cannot be trusted: 1 of 20 folds have a Pareto k > 0.5; the
+      predicted RMSE is 2 nat (>= 1). See help('cv_psis') for details.
     Code
       print(fit)
     Output
@@ -105,7 +110,8 @@
       rmse     2.00
       95% MC interval of elpd: [-219.45, -217.21]
       ------
-      The predicted RMSE is 2 nat (>= 1). See help('cv_psis') for details.
+      The elpd estimate cannot be trusted: 1 of 20 folds have a Pareto k > 0.5; the
+      predicted RMSE is 2 nat (>= 1). See help('cv_psis') for details.
       
       Pareto k diagnostic values:
                                Count Pct.    Min. ESS
@@ -114,28 +120,47 @@
          (1, Inf)   (very bad)  1     5.00%  <NA>    
       See help('pareto-k-diagnostic') for details.
 
-# cv_elpd decision rules fire at their thresholds
+# cv_elpd trust rules fire at their thresholds
 
     Code
       rules(fits$psis, rmse = 1)
     Condition
       Warning:
-      The predicted RMSE is 1 nat (>= 1). See help('cv_psis') for details.
+      The elpd estimate cannot be trusted: the predicted RMSE is 1 nat (>= 1). See
+      help('cv_psis') for details.
     Code
       rules(fits$psis, rmse = NA)
     Condition
       Warning:
-      The predicted RMSE cannot be computed. See help('cv_psis') for details.
+      The elpd estimate cannot be trusted: the predicted RMSE cannot be computed. See
+      help('cv_psis') for details.
     Code
       rules(fits$brute_force, rmse = 1)
     Condition
       Warning:
-      The predicted RMSE is 1 nat (>= 1). See help('cv_brute_force') for details.
+      The elpd estimate cannot be trusted: the predicted RMSE is 1 nat (>= 1). See
+      help('cv_brute_force') for details.
     Code
       rules(fits$mixis, rmse = 1)
     Condition
       Warning:
-      The predicted RMSE is 1 nat (>= 1). See help('cv_mixis') for details.
+      The elpd estimate cannot be trusted: the predicted RMSE is 1 nat (>= 1). See
+      help('cv_mixis') for details.
+
+---
+
+    Code
+      rules(fits$psis, fold = 1:2, k = 0.51)
+    Condition
+      Warning:
+      The elpd estimate cannot be trusted: 2 of 20 folds have a Pareto k > 0.5. See
+      help('cv_psis') for details.
+    Code
+      rules(fits$psis, k = 0.51, rmse = 1)
+    Condition
+      Warning:
+      The elpd estimate cannot be trusted: 1 of 20 folds have a Pareto k > 0.5; the
+      predicted RMSE is 1 nat (>= 1). See help('cv_psis') for details.
 
 ---
 
@@ -143,14 +168,17 @@
       rules(fits$mixis, k_u = 0.51)
     Condition
       Warning:
-      The Pareto k of the common weights u is 0.51 (> 0.5). See help('cv_mixis') for
-      details.
+      The Pareto k of the common weights u is 0.51 (> 0.5): the common weights have a
+      heavy tail. See help('cv_mixis') for details.
     Code
       rules(fits$mixis, k_u = 0.51, rmse = 1)
     Condition
       Warning:
-      The Pareto k of the common weights u is 0.51 (> 0.5); the predicted RMSE is 1
-      nat (>= 1). See help('cv_mixis') for details.
+      The Pareto k of the common weights u is 0.51 (> 0.5): the common weights have a
+      heavy tail. See help('cv_mixis') for details.
+      Warning:
+      The elpd estimate cannot be trusted: the predicted RMSE is 1 nat (>= 1). See
+      help('cv_mixis') for details.
 
 ---
 
@@ -158,32 +186,37 @@
       rules(fits$cv_bridge, mcse = 0.3)
     Condition
       Warning:
-      1 of 20 folds have an MCSE >= 0.3. See help('cv_bridge') for details.
+      The elpd estimate cannot be trusted: 1 of 20 folds have an MCSE >= 0.3. See
+      help('cv_bridge') for details.
     Code
       rules(fits$cv_bridge, fold = 1:3, mcse = 0.5)
     Condition
       Warning:
-      3 of 20 folds have an MCSE >= 0.3. See help('cv_bridge') for details.
+      The elpd estimate cannot be trusted: 3 of 20 folds have an MCSE >= 0.3. See
+      help('cv_bridge') for details.
     Code
       rules(fits$cv_bridge, gap = 50.01)
     Condition
       Warning:
-      1 of 20 folds have a cross-density gap > 50 nat. See help('cv_bridge') for
-      details.
+      The elpd estimate cannot be trusted: 1 of 20 folds have a cross-density gap >
+      50 nat. See help('cv_bridge') for details.
     Code
       rules(fits$cv_bridge, elpd = -Inf)
     Condition
       Warning:
-      1 of 20 folds have a non-finite elpd. See help('cv_bridge') for details.
+      The elpd estimate cannot be trusted: 1 of 20 folds have a non-finite elpd. See
+      help('cv_bridge') for details.
     Code
       rules(fits$cv_bridge, elpd = NA, mcse = NA)
     Condition
       Warning:
-      1 of 20 folds have a non-finite elpd. See help('cv_bridge') for details.
+      The elpd estimate cannot be trusted: 1 of 20 folds have a non-finite elpd. See
+      help('cv_bridge') for details.
     Code
       rules(fits$cv_bridge, elpd = NA, mcse = 0.5, gap = 600)
     Condition
       Warning:
-      1 of 20 folds have a non-finite elpd; 1 of 20 folds have an MCSE >= 0.3; 1 of
-      20 folds have a cross-density gap > 50 nat. See help('cv_bridge') for details.
+      The elpd estimate cannot be trusted: 1 of 20 folds have a non-finite elpd; 1 of
+      20 folds have an MCSE >= 0.3; 1 of 20 folds have a cross-density gap > 50 nat.
+      See help('cv_bridge') for details.
 

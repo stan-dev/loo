@@ -162,7 +162,7 @@ test_that("cv_elpd warnings are stable for the call and print()", {
   expect_snapshot({ .throw_cv_elpd_warnings(fit); print(fit) })
 })
 
-test_that("cv_elpd decision rules fire at their thresholds", {
+test_that("cv_elpd trust rules fire at their thresholds", {
   case <- normal_loo_case(y_outlier = 20)
   set.seed(3)
   ll_full <- normal_log_lik(case, normal_draws_full(case, 100))
@@ -189,9 +189,20 @@ test_that("cv_elpd decision rules fire at their thresholds", {
     rules(fits$mixis, rmse = 1)
   })
 
-  # Pareto k of u <= ps_khat_threshold(S): mixis only
+  # Pareto k <= ps_khat_threshold(S) on every fold: psis only
+  expect_silent(rules(fits$psis, k = ps_khat_threshold(100)))
+  expect_silent(rules(fits$mixis, k = 0.9))
+  expect_snapshot({
+    rules(fits$psis, fold = 1:2, k = 0.51)
+    rules(fits$psis, k = 0.51, rmse = 1)
+  })
+
+  # Pareto k of u <= ps_khat_threshold(S): mixis only, a reliability check
   expect_silent(rules(fits$mixis, k_u = ps_khat_threshold(100)))
   expect_silent(rules(fits$psis, k_u = 0.9))
+  expect_warning(
+    rules(fits$mixis, k_u = 0.51), class = "loo_warning_pareto_k_high"
+  )
   expect_snapshot({
     rules(fits$mixis, k_u = 0.51)
     rules(fits$mixis, k_u = 0.51, rmse = 1)

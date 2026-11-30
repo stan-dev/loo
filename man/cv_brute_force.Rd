@@ -38,7 +38,7 @@ the refits have independent draws.
 Monte Carlo diagnostics of brute-force LOO
 }
 \details{
-Decision rule: the estimate is reliable when the predicted RMSE
+Trust rule: the estimate is reliable when the predicted RMSE
 is below 1 nat. The function warns when the rule fails.
 }
 \examples{

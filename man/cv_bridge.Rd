@@ -38,7 +38,7 @@ full-data draws plus the variance of the refit-draw terms.
 Monte Carlo diagnostics of the CV bridge
 }
 \details{
-Decision rule: a fold is reliable when its elpd is finite, its
+Trust rule: a fold is reliable when its elpd is finite, its
 MCSE is below 0.3 and its cross-density gap is at most 50 nat. A gap
 above 500 nat gives \code{NA}. The function warns when a fold fails the
 rule. A fold that does not converge gives \code{NA}.

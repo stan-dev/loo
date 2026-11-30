@@ -39,10 +39,13 @@ divided by \code{r_eff}.
 Monte Carlo diagnostics of PSIS-LOO
 }
 \details{
-Decision rule: the estimate is reliable when the predicted RMSE
-is below 1 nat and no Pareto \eqn{k} is above the sample size
-dependent threshold \code{\link[posterior:ps_khat_threshold]{ps_khat_threshold()}}. The function warns about
-Pareto \eqn{k}, also when \code{psis_object} is given, and about the RMSE.
+Trust rule: the estimate is reliable when the predicted RMSE is
+below 1 nat and every fold passes the reliability check. The function
+warns when the rule fails.
+
+Reliability check: no Pareto \eqn{k} is above the sample size
+dependent threshold \code{\link[posterior:ps_khat_threshold]{ps_khat_threshold()}}. The function gives the
+Pareto \eqn{k} warning of \code{\link[=psis]{psis()}}, also when \code{psis_object} is given.
 }
 \examples{
 LLmat <- example_loglik_matrix()

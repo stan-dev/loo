@@ -51,7 +51,8 @@ and \code{invokeRestart("muffleWarning")}.
 
 Diagnostic warnings:
 \itemize{
-\item \code{loo_warning_pareto_k_high}: Some Pareto k values are too high.
+\item \code{loo_warning_pareto_k_high}: Some Pareto k values are too high. This
+includes the Pareto k of the common weights of \code{\link[=cv_mixis]{cv_mixis()}}.
 \item \code{loo_warning_pareto_tail_not_fitted}: There are not enough tail samples to
 fit the generalized Pareto distribution.
 \item \code{loo_warning_pareto_tail_constant}: All tail values are the same.
@@ -63,7 +64,7 @@ observations.
 \item \code{loo_warning_large_kf}: The accuracy of self-normalized importance
 sampling may be bad.
 \item \code{loo_warning_cv_elpd_untrusted}: A \code{\link[=cv_psis]{cv_psis()}}, \code{\link[=cv_mixis]{cv_mixis()}},
-\code{\link[=cv_brute_force]{cv_brute_force()}} or \code{\link[=cv_bridge]{cv_bridge()}} estimate fails its decision rule.
+\code{\link[=cv_brute_force]{cv_brute_force()}} or \code{\link[=cv_bridge]{cv_bridge()}} estimate fails its trust rule.
 \item \code{loo_warning_y_mismatch}: The models do not have the same \code{y} variable.
 \item \code{loo_warning_cv_mismatch}: The models use different types of
 cross-validation or different numbers of folds.

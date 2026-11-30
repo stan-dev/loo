@@ -49,7 +49,7 @@ test_that(".cv_bridge() gives NA for a fold with a wide gap", {
   expect_true(is.na(diags$estimates["mcse", "Estimate"]))
 })
 
-test_that("the CV bridge decision rule gives a warning, print() only text", {
+test_that("the CV bridge trust rule gives a warning, print() only text", {
   case <- normal_loo_case()
   set.seed(3)
   diags <- cv_bridge(
@@ -63,5 +63,5 @@ test_that("the CV bridge decision rule gives a warning, print() only text", {
     fixed = TRUE
   )
   expect_no_warning(out <- capture.output(print(diags)))
-  expect_match(out, "See help('cv_bridge')", fixed = TRUE, all = FALSE)
+  expect_match(out, "help('cv_bridge')", fixed = TRUE, all = FALSE)
 })

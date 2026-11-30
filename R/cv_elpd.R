@@ -95,32 +95,45 @@ print.cv_elpd <- function(x, digits = 2, ...) {
     "95% MC interval of elpd: [", interval[["lower"]], ", ",
     interval[["upper"]], "]\n", sep = ""
   )
-  msg <- .cv_elpd_warning_msg(x)
+  msg <- c(
+    .cv_elpd_warning_msg(x, "check"), .cv_elpd_warning_msg(x, "trust")
+  )
   is_psis <- identical(x$method, "psis")
-  if (!is.null(msg) || is_psis) cat("------\n")
-  if (!is.null(msg)) cat(msg, "\n", sep = "")
+  if (length(msg) > 0 || is_psis) cat("------\n")
+  if (length(msg) > 0) cat(msg, sep = "\n")
   if (is_psis) {
     k_table <- pareto_k_table(x)
-    if (!is.null(msg) && sum(k_table[2:3, "Count"]) > 0) cat("\n")
+    if (length(msg) > 0 && sum(k_table[2:3, "Count"]) > 0) cat("\n")
     print(k_table, digits = digits)
     cat(.k_help())
   }
   invisible(x)
 }
 
-#' Warn when the decision rule of the method fails
+#' Warn when a reliability check or the trust rule of the method fails
 #' @noRd
 .throw_cv_elpd_warnings <- function(x) {
-  msg <- .cv_elpd_warning_msg(x)
-  if (!is.null(msg)) {
-    .warn_diagnostic(msg, class = "loo_warning_cv_elpd_untrusted")
+  check <- .cv_elpd_warning_msg(x, "check")
+  if (!is.null(check)) {
+    .warn_diagnostic(check, class = "loo_warning_pareto_k_high")
+  }
+  trust <- .cv_elpd_warning_msg(x, "trust")
+  if (!is.null(trust)) {
+    .warn_diagnostic(trust, class = "loo_warning_cv_elpd_untrusted")
   }
   invisible(x)
 }
 
-#' The message for the failed decision rules, or `NULL`
+#' The message for the failed reliability checks or trust rule, or `NULL`
+#'
+#' The PSIS reliability check is the warning of [psis()].
+#'
 #' @noRd
-.cv_elpd_warning_msg <- function(x) {
+#' @param rule `"check"` for the reliability checks that only warn,
+#'   `"trust"` for the trust rule.
+#'
+.cv_elpd_warning_msg <- function(x, rule = c("trust", "check")) {
+  rule <- match.arg(rule)
   N <- dim(x)[2]
   n_of <- function(fails, what) {
     n <- sum(fails, na.rm = TRUE)
@@ -135,17 +148,23 @@ print.cv_elpd <- function(x, digits = 2, ...) {
   k_u <- x$diagnostics$pareto_k_u
   k_thr <- ps_khat_threshold(dim(x)[1])
   pw <- x$pointwise
-  problems <- switch(
+  checks <- if (identical(x$method, "mixis") && isTRUE(k_u > k_thr)) {
+    paste0(
+      "the Pareto k of the common weights u is ", round(k_u, 2),
+      " (> ", round(k_thr, 2), ")"
+    )
+  }
+  trust <- switch(
     x$method,
-    psis = rmse_msg,
+    psis = c(
+      n_of(
+        x$diagnostics$pareto_k > k_thr,
+        paste0("a Pareto k > ", round(k_thr, 2))
+      ),
+      rmse_msg
+    ),
     mixis = c(
       n_of(!is.finite(pw[, "elpd"]), "a non-finite elpd"),
-      if (isTRUE(k_u > k_thr)) {
-        paste0(
-          "the Pareto k of the common weights u is ", round(k_u, 2),
-          " (> ", round(k_thr, 2), ")"
-        )
-      },
       rmse_msg
     ),
     brute_force = rmse_msg,
@@ -155,12 +174,18 @@ print.cv_elpd <- function(x, digits = 2, ...) {
       n_of(x$diagnostics$gap > 50, "a cross-density gap > 50 nat")
     )
   )
+  problems <- if (rule == "check") checks else trust
   if (length(problems) > 0) {
     topic <- paste0("cv_", sub("^cv_", "", x$method))
-    msg <- paste0(
-      paste(problems, collapse = "; "),
-      ". See help('", topic, "') for details."
-    )
+    msg <- if (rule == "check") {
+      paste0(problems, ": the common weights have a heavy tail")
+    } else {
+      paste0(
+        "The elpd estimate cannot be trusted: ",
+        paste(problems, collapse = "; ")
+      )
+    }
+    msg <- paste0(msg, ". See help('", topic, "') for details.")
     msg <- paste0(toupper(substr(msg, 1, 1)), substring(msg, 2))
     paste(strwrap(msg, width = 80), collapse = "\n")
   }

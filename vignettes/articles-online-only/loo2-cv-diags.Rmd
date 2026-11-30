@@ -15,14 +15,11 @@ params:
 ```{r, child="../children/SETTINGS-knitr.txt"}
 ```
 
-<!--TODO: Which Pareto k threshold and boundary should the decision rules use?
+<!--TODO: Which Pareto k threshold and boundary should the trust rules use?
 Current decision: the PSIS and MixIS rules use `ps_khat_threshold(S)` and
 fail at k > threshold, the same as the Pareto k table and the `psis()`
 warning. `mixis_n_eff()` and its text in this vignette use the same
 threshold.-->
-
-<!--TODO: Do we want `pareto_k` removed from `cv_brute_force()`? Then its
-`diagnostics` list would be empty.-->
 
 # Introduction
 
@@ -173,7 +170,7 @@ stanmodel <- stan_model(model_code = stancode)
 
 All fits in this vignette use 4 chains with 25 draws each after warmup.
 Real use needs more draws. With few draws, the MC error is large enough to
-fail the decision rules. The helper `fit_log_lik()` fits the model to a modified data list and
+fail the trust rules. The helper `fit_log_lik()` fits the model to a modified data list and
 returns the $S \times N$ log-likelihood matrix. `extract_log_lik()` stacks
 the draws chain by chain, so `chain_id` gives the chain of each row.
 
@@ -314,9 +311,10 @@ mixis_fit
 
 The `diagnostics` element has the Pareto $k$ diagnostic (`pareto_k_u`) and the
 effective sample size (`n_eff_u`) of the weights shared by all folds.
-A `pareto_k_u` above `ps_khat_threshold(S)` means that the estimate is not
-reliable. A
-very small `n_eff_u`, for example below 10 with four chains, means that
+A `pareto_k_u` above `ps_khat_threshold(S)` means that the common weights
+have a heavy tail. `cv_mixis()` then gives a warning of the class
+`loo_warning_pareto_k_high`. This reliability check is not part of the
+trust rule. A very small `n_eff_u`, for example below 10 with four chains, means that
 the chains stay in different modes of the mixture.
 
 ```{r mixis-structure}
@@ -354,14 +352,18 @@ the log-likelihood of the same folds at the full-data draws. Its largest
 value bounds the tail of the MCSE estimate:
 
 ```{r brute-force}
-bf_fit <- cv_brute_force(log_lik_fold, log_lik_full = log_lik[, folds])
+bf_fit <- cv_brute_force(
+  log_lik_fold, log_lik_full = log_lik[, folds], chain_id = chain_id
+)
 bf_fit
 ```
 
 The diagnostics of `cv_brute_force()` contain `pareto_k`, the shape of the
 generalized Pareto fit to the upper tail of $p(y_i \mid \theta^s)$. The MCSE
 and the bias use this fit. However, it should **not** be used in a decision
-rule. <!--TODO: Do we want to leave the diagnostics here empty to not confuse users?-->
+rule. The diagnostics also contain `r_eff`, the relative ESS of
+$p(y_i \mid \theta^s)$ in each fold. It divides the number of draws in the
+MCSE.
 
 ```{r brute-force-structure}
 bf_fit$diagnostics
@@ -453,7 +455,7 @@ psis_fit$mc_error
 ```
 
 `print()` shows the `estimates` and the interval. For `cv_psis()`, it also
-shows the Pareto $k$ table. When the decision rule of the method fails, the
+shows the Pareto $k$ table. When the trust rule of the method fails, the
 function gives a warning, and `print()` repeats the message:
 
 ```{r print}

@@ -22,7 +22,7 @@
 #'   The total MCSE is the root sum of squares:
 #'   the refits have independent draws.
 #'
-#' @details Decision rule: the estimate is reliable when the predicted RMSE
+#' @details Trust rule: the estimate is reliable when the predicted RMSE
 #'   is below 1 nat. The function warns when the rule fails.
 #'
 #' @examples

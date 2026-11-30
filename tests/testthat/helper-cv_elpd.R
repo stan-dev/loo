@@ -69,12 +69,13 @@ expect_calibrated <- function(calibration) {
   expect_true(all(abs(calibration$z_fold) < 4))
 }
 
-# Set the inputs of the decision rules on the folds in `fold`.
+# Set the inputs of the trust rules on the folds in `fold`.
 set_rule_inputs <- function(
-  fit, rmse = NULL, k_u = NULL, fold = 1,
+  fit, rmse = NULL, k = NULL, k_u = NULL, fold = 1,
   elpd = NULL, mcse = NULL, gap = NULL
 ) {
   if (!is.null(rmse)) fit$estimates["rmse", "Estimate"] <- rmse
+  if (!is.null(k)) fit$diagnostics$pareto_k[fold] <- k
   if (!is.null(k_u)) fit$diagnostics$pareto_k_u <- k_u
   if (!is.null(elpd)) fit$pointwise[fold, "elpd"] <- elpd
   if (!is.null(mcse)) fit$pointwise[fold, "mcse_elpd"] <- mcse
@@ -85,6 +86,7 @@ set_rule_inputs <- function(
 # A fit that passes the rule of its method.
 passing_fit <- function(fit) {
   fit$estimates["rmse", "Estimate"] <- 0.5
+  if (fit$method == "psis") fit$diagnostics$pareto_k[] <- 0
   if (fit$method == "mixis") fit$diagnostics$pareto_k_u <- 0
   if (fit$method == "cv_bridge") {
     fit$pointwise[, "mcse_elpd"] <- 0.1

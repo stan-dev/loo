@@ -61,7 +61,7 @@ test_that("mixis_n_eff() predicts the n_eff of the mixture draws", {
   expect_gt(predicted$ratio, 1)
 })
 
-test_that("the MixIS decision rule gives a warning, print() only text", {
+test_that("the MixIS trust rule gives a warning, print() only text", {
   case <- normal_loo_case()
   set.seed(3)
   diags <- cv_mixis(normal_log_lik(case, normal_draws_mixis(case, 1000)))
@@ -73,7 +73,7 @@ test_that("the MixIS decision rule gives a warning, print() only text", {
     fixed = TRUE
   )
   expect_no_warning(out <- capture.output(print(diags)))
-  expect_match(out, "See help('cv_mixis')", fixed = TRUE, all = FALSE)
+  expect_match(out, "help('cv_mixis')", fixed = TRUE, all = FALSE)
 })
 
 test_that("cv_mixis() gives NA when the common term loses its precision", {

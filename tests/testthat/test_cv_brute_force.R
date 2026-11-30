@@ -47,16 +47,16 @@ test_that("cv_brute_force() full-data bound can only lower the MCSE", {
   expect_equal(tight[-case$N], bounded[-case$N])
 })
 
-test_that("the brute-force decision rule gives a warning, print() only text", {
+test_that("the brute-force trust rule gives a warning, print() only text", {
   case <- normal_loo_case()
   set.seed(3)
   diags <- cv_brute_force(normal_log_lik_fold(case, 1000))
   expect_no_warning(.throw_cv_elpd_warnings(diags))
   diags$estimates["rmse", "Estimate"] <- 2
   expect_warning(
-    .throw_cv_elpd_warnings(diags), "The predicted RMSE is 2 nat",
+    .throw_cv_elpd_warnings(diags), "the predicted RMSE is 2 nat",
     fixed = TRUE
   )
   expect_no_warning(out <- capture.output(print(diags)))
-  expect_match(out, "See help('cv_brute_force')", fixed = TRUE, all = FALSE)
+  expect_match(out, "help('cv_brute_force')", fixed = TRUE, all = FALSE)
 })
