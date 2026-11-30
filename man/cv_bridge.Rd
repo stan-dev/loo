@@ -17,7 +17,8 @@ the full-data draws.}
 \item{chain_id}{The chain of each draw of a refit; the same for every
 refit. \code{NULL}: the draws are one chain.}
 
-\item{chain_id_full}{The chain of each full-data draw.}
+\item{chain_id_full}{The chain of each full-data draw. \code{NULL}: the draws
+are one chain.}
 }
 \value{
 A \code{cv_elpd} object, a list with the elements:
@@ -31,17 +32,31 @@ of the total.
 \item \code{method}: \code{"cv_bridge"}.
 }
 
-The total MCSE is the IJ over the shared
-full-data draws plus the variance of the refit-draw terms.
+The CV bridge has no bias predictor, so the bias is 0. The total MCSE
+is the IJ over the shared full-data draws plus the variance of the
+refit-draw terms.
 }
 \description{
-Monte Carlo diagnostics of the CV bridge
+The CV bridge estimates \eqn{p(y_i \mid y_{-i})} as the ratio of the
+normalizing constants of the full-data posterior and the posterior
+without fold \eqn{i}. It uses the draws of both fits. A fold that fails
+the reliability checks has no moment-matching fallback: the inputs are
+log-likelihood values only.
 }
 \details{
-Trust rule: a fold is reliable when its elpd is finite, its
-MCSE is below 0.3 and its cross-density gap is at most 50 nat. A gap
-above 500 nat gives \code{NA}. The function warns when a fold fails the
-rule. A fold that does not converge gives \code{NA}.
+Trust rule: the estimate is reliable when every fold passes the
+reliability checks. The function warns when the rule fails.
+
+Reliability checks: the elpd of the fold is finite, its MCSE is below
+0.3 and its cross-density gap is at most 50 nat. The gap is the
+absolute difference of the medians of the fold log-likelihood at the
+refit draws and at the full-data draws.
+
+A fold gets \code{NA} when the iteration does not converge in 1000 steps.
+This happens when the two posteriors do not overlap.
+
+Only the total MCSE uses \code{chain_id} and \code{chain_id_full}. The mixing
+weights and the fold MCSE treat each draw set as one chain.
 }
 \examples{
 set.seed(1)

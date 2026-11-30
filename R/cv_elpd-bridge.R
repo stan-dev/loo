@@ -1,10 +1,17 @@
 #' Monte Carlo diagnostics of the CV bridge
 #'
+#' The CV bridge estimates \eqn{p(y_i \mid y_{-i})} as the ratio of the
+#' normalizing constants of the full-data posterior and the posterior
+#' without fold \eqn{i}. It uses the draws of both fits. A fold that fails
+#' the reliability checks has no moment-matching fallback: the inputs are
+#' log-likelihood values only.
+#'
 #' @export
 #' @inheritParams cv_brute_force
 #' @param log_lik_full An \eqn{S \times N} matrix of the log-likelihood at
 #'   the full-data draws.
-#' @param chain_id_full The chain of each full-data draw.
+#' @param chain_id_full The chain of each full-data draw. `NULL`: the draws
+#'   are one chain.
 #' @return A `cv_elpd` object, a list with the elements:
 #'   * `estimates`: a matrix with the rows `elpd`, `mcse`, `bias` and `rmse`
 #'     of the total.
@@ -14,13 +21,23 @@
 #'   * `mc_error`: a list with the 95% `interval` of the exact total elpd.
 #'   * `method`: `"cv_bridge"`.
 #'
-#'   The total MCSE is the IJ over the shared
-#'   full-data draws plus the variance of the refit-draw terms.
+#'   The CV bridge has no bias predictor, so the bias is 0. The total MCSE
+#'   is the IJ over the shared full-data draws plus the variance of the
+#'   refit-draw terms.
 #'
-#' @details Trust rule: a fold is reliable when its elpd is finite, its
-#'   MCSE is below 0.3 and its cross-density gap is at most 50 nat. A gap
-#'   above 500 nat gives `NA`. The function warns when a fold fails the
-#'   rule. A fold that does not converge gives `NA`.
+#' @details Trust rule: the estimate is reliable when every fold passes the
+#'   reliability checks. The function warns when the rule fails.
+#'
+#'   Reliability checks: the elpd of the fold is finite, its MCSE is below
+#'   0.3 and its cross-density gap is at most 50 nat. The gap is the
+#'   absolute difference of the medians of the fold log-likelihood at the
+#'   refit draws and at the full-data draws.
+#'
+#'   A fold gets `NA` when the iteration does not converge in 1000 steps.
+#'   This happens when the two posteriors do not overlap.
+#'
+#'   Only the total MCSE uses `chain_id` and `chain_id_full`. The mixing
+#'   weights and the fold MCSE treat each draw set as one chain.
 #'
 #' @examples
 #' set.seed(1)
@@ -40,7 +57,7 @@ cv_bridge <- function(
 ) {
   .cv_bridge(
     x, log_lik_full, chain_id = chain_id,
-    chain_id_full = chain_id_full, gap_na = 500
+    chain_id_full = chain_id_full, gap_na = Inf
   )
 }
 
@@ -52,7 +69,7 @@ cv_bridge <- function(
 #'
 .cv_bridge <- function(
   x, log_lik_full, chain_id = NULL,
-  chain_id_full = chain_id, gap_na = 500
+  chain_id_full = chain_id, gap_na = Inf
 ) {
   ll <- .assert_log_lik(x)
   checkmate::assert_matrix(
@@ -134,7 +151,7 @@ cv_bridge <- function(
   log_s1 <- log(n_eff_full / (n_eff_full + n_eff_fold))
   log_s2 <- log(n_eff_fold / (n_eff_full + n_eff_fold))
 
-  log_r <- logMeanExp(log_rho_fold)
+  log_r <- stats::median(log_rho_fold)
   converged <- FALSE
   for (iter in seq_len(max_iter)) {
     terms <- .bridge_terms(log_rho_fold, log_rho_full, log_r, log_s1, log_s2)

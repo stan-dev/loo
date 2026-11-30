@@ -15,12 +15,6 @@ params:
 ```{r, child="../children/SETTINGS-knitr.txt"}
 ```
 
-<!--TODO: Which Pareto k threshold and boundary should the trust rules use?
-Current decision: the PSIS and MixIS rules use `ps_khat_threshold(S)` and
-fail at k > threshold, the same as the Pareto k table and the `psis()`
-warning. `mixis_n_eff()` and its text in this vignette use the same
-threshold.-->
-
 # Introduction
 
 Every cross-validation (CV) estimate computed from MCMC draws has a Monte
@@ -66,29 +60,6 @@ Each function gives a self-diagnostic of its estimate with three parts:
 When the trust rule fails, the function gives a warning of the class
 `loo_warning_cv_elpd_untrusted`. A reliability check that is not part of
 the trust rule gives its own warning.
-
-For background on the methods we refer to the following papers:
-
-* Vehtari, A., Gelman, A., and Gabry, J. (2017). Practical Bayesian model
-evaluation using leave-one-out cross-validation and WAIC. _Statistics and
-Computing_. 27(5), 1413--1432. \doi:10.1007/s11222-016-9696-4. Links:
-[published](https://link.springer.com/article/10.1007/s11222-016-9696-4) |
-[preprint arXiv](https://arxiv.org/abs/1507.04544).
-
-* Vehtari, A., Simpson, D., Gelman, A., Yao, Y., and Gabry, J. (2024).
-Pareto smoothed importance sampling. *Journal of Machine Learning Research*,
-25(72):1-58. [PDF](https://jmlr.org/papers/v25/19-556.html)
-
-* Silva, L. A., and Zanella, G. (2024). Robust leave-one-out
-cross-validation for high-dimensional Bayesian models. *Journal of the
-American Statistical Association*, 119(547), 2369--2381.
-\doi:10.1080/01621459.2023.2257893. Links:
-[preprint arXiv](https://arxiv.org/abs/2209.09190)
-
-* Meng, X.-L., and Wong, W. H. (1996). Simulating ratios of normalizing
-constants via a simple identity: a theoretical exploration. *Statistica
-Sinica*, 6(4), 831--860.
-
 
 # Setup
 
@@ -474,8 +445,7 @@ The `diagnostics` element has two vectors:
 * `gap`: the cross-density gap, the distance in nats between the median
   log-likelihood of the fold at the refit draws and at the full-data
   draws. A large gap means that the two posteriors do not overlap. Above
-  50 nats the estimate can be biased although its MCSE is small. A fold
-  with a gap above 500 gets `NA`;
+  50 nats the estimate can be biased although its MCSE is small;
 * `converged`: whether the iterative bridge estimate converged. A fold
   that does not converge gets `NA`.
 
