@@ -35,7 +35,7 @@
       mcse     1.79
       bias    -1.61
       rmse     2.41
-      95% MC interval of elpd: [-226.17, -217.54]
+      95% MC interval of elpd: [-226.17, -217.53]
       ------
       The predicted RMSE is 2.41 nat (>= 1). See help('cv_brute_force') for details.
 

@@ -18,6 +18,19 @@ test_that("cv_brute_force() adds the independent refits in quadrature", {
   expect_true(all(diags$pointwise[, "bias_elpd"] < 0))
 })
 
+test_that("cv_brute_force() divides the variance by the ESS", {
+  case <- normal_loo_case()
+  set.seed(5)
+  ll_fold <- normal_log_lik_fold(case, 1000)[rep(seq_len(1000), each = 4), ]
+  diags <- cv_brute_force(ll_fold, chain_id = rep(1:4, each = 1000))
+  r_eff <- diags$diagnostics$r_eff
+  expect_true(all(r_eff < 0.4))
+  plain <- vapply(seq_len(case$N), function(i) {
+    .log_mean_diags(ll_fold[, i], are_log = TRUE)$mcse
+  }, numeric(1))
+  expect_equal(diags$pointwise[, "mcse_elpd"], plain / sqrt(r_eff))
+})
+
 test_that("cv_brute_force() full-data bound can only lower the MCSE", {
   case <- normal_loo_case(y_outlier = 8)
   set.seed(4)

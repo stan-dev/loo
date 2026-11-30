@@ -4,7 +4,7 @@
 \alias{cv_brute_force}
 \title{Monte Carlo diagnostics of brute-force LOO}
 \usage{
-cv_brute_force(x, log_lik_full = NULL)
+cv_brute_force(x, log_lik_full = NULL, chain_id = NULL)
 }
 \arguments{
 \item{x}{An \eqn{S \times N} matrix. Column \eqn{i} is the
@@ -14,6 +14,9 @@ log-likelihood of fold \eqn{i} at the draws of the fit without fold
 \item{log_lik_full}{An optional \eqn{S \times N} matrix of the
 log-likelihood at the full-data draws. Its largest density per fold
 bounds the tail of the truncated-GPD MCSE.}
+
+\item{chain_id}{The chain of each draw of a refit; the same for every
+refit. \code{NULL}: the draws are one chain.}
 }
 \value{
 A \code{cv_elpd} object, a list with the elements:
@@ -22,7 +25,8 @@ A \code{cv_elpd} object, a list with the elements:
 of the total.
 \item \code{pointwise}: a matrix with one row per fold and the columns \code{elpd},
 \code{mcse_elpd} and \code{bias_elpd}.
-\item \code{diagnostics}: a list with \code{pareto_k}.
+\item \code{diagnostics}: a list with \code{pareto_k} and \code{r_eff}, the relative ESS
+of the likelihood of each fold, limited to \eqn{[0.001, 1]}.
 \item \code{mc_error}: a list with the 95\% \code{interval} of the exact total elpd.
 \item \code{method}: \code{"brute_force"}.
 }

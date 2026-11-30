@@ -11,13 +11,14 @@
 #' @param are_log `TRUE` if `x` holds \eqn{\log z^s}.
 #' @param upper Upper bound of \eqn{z^s}, on the scale of \eqn{z}. `Inf`
 #'   leaves only \eqn{\tau_M}.
+#' @param r_eff Relative ESS of \eqn{z}; divides \eqn{S} in the variance.
 #' @return A list with `mcse`, `bias` (\eqn{-\mathrm{mcse}^2/2}), `pareto_k`,
 #'   `sigma`, `threshold`, `tau_eff` and `truncation` (`"none"`,
 #'   `"tail_quantile"` or `"physical"`). `sigma` and `threshold` are on the
 #'   scale of \eqn{z / \max_s z^s}. All values are `NA` when \eqn{S < 50},
 #'   when `x` is not finite, or when the tail cannot be fitted.
 #'
-.log_mean_diags <- function(x, are_log = FALSE, upper = Inf) {
+.log_mean_diags <- function(x, are_log = FALSE, upper = Inf, r_eff = 1) {
   log_z <- if (are_log) x else log(x)
   S <- length(log_z)
   if (S < 50 || !all(is.finite(log_z))) {
@@ -46,7 +47,7 @@
   var_z <- (1 - share) * var_bulk + share * tail_moments$var +
     share * (1 - share) * (mean_bulk - tail_moments$mean)^2
 
-  mcse <- sqrt(var_z / S) / mean_z
+  mcse <- sqrt(var_z / (S * r_eff)) / mean_z
   if (!is.finite(mcse) || mean_z <= 0) {
     return(.log_mean_diags_na())
   }

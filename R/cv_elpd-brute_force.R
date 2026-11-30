@@ -7,12 +7,15 @@
 #' @param log_lik_full An optional \eqn{S \times N} matrix of the
 #'   log-likelihood at the full-data draws. Its largest density per fold
 #'   bounds the tail of the truncated-GPD MCSE.
+#' @param chain_id The chain of each draw of a refit; the same for every
+#'   refit. `NULL`: the draws are one chain.
 #' @return A `cv_elpd` object, a list with the elements:
 #'   * `estimates`: a matrix with the rows `elpd`, `mcse`, `bias` and `rmse`
 #'     of the total.
 #'   * `pointwise`: a matrix with one row per fold and the columns `elpd`,
 #'     `mcse_elpd` and `bias_elpd`.
-#'   * `diagnostics`: a list with `pareto_k`.
+#'   * `diagnostics`: a list with `pareto_k` and `r_eff`, the relative ESS
+#'     of the likelihood of each fold, limited to \eqn{[0.001, 1]}.
 #'   * `mc_error`: a list with the 95% `interval` of the exact total elpd.
 #'   * `method`: `"brute_force"`.
 #'
@@ -35,8 +38,10 @@
 #' })
 #' cv_brute_force(log_lik_fold, log_lik_full)
 #'
-cv_brute_force <- function(x, log_lik_full = NULL) {
-  .cv_brute_force(x, log_lik_full = log_lik_full, upper = Inf)
+cv_brute_force <- function(x, log_lik_full = NULL, chain_id = NULL) {
+  .cv_brute_force(
+    x, log_lik_full = log_lik_full, chain_id = chain_id, upper = Inf
+  )
 }
 
 #' Brute-force core with the family bound
@@ -44,10 +49,13 @@ cv_brute_force <- function(x, log_lik_full = NULL) {
 #' @noRd
 #' @param upper Bound of \eqn{p(y_i \mid \theta)} per fold, or `Inf`.
 #'
-.cv_brute_force <- function(x, log_lik_full = NULL, upper = Inf) {
+.cv_brute_force <- function(
+  x, log_lik_full = NULL, chain_id = NULL, upper = Inf
+) {
   ll <- .assert_log_lik(x)
   S <- nrow(ll)
   N <- ncol(ll)
+  .assert_chain_id(chain_id, S)
   if (!is.null(log_lik_full)) {
     checkmate::assert_matrix(
       log_lik_full, mode = "numeric", nrows = S, ncols = N
@@ -59,8 +67,13 @@ cv_brute_force <- function(x, log_lik_full = NULL) {
     upper <- pmin(upper, exp(matrixStats::colMaxs(log_lik_full)))
   }
 
+  likelihood <- exp(sweep(ll, 2, matrixStats::colMaxs(ll)))
+  r_eff <- apply(likelihood, 2, .n_eff_of_mean, chain_id = chain_id) / S
+  r_eff <- pmin(pmax(r_eff, 1e-3), 1)
   per_fold <- lapply(seq_len(N), function(i) {
-    .log_mean_diags(ll[, i], are_log = TRUE, upper = upper[i])
+    .log_mean_diags(
+      ll[, i], are_log = TRUE, upper = upper[i], r_eff = r_eff[i]
+    )
   })
   mcse <- vapply(per_fold, `[[`, numeric(1), "mcse")
   pointwise <- cbind(
@@ -68,7 +81,8 @@ cv_brute_force <- function(x, log_lik_full = NULL) {
     bias_elpd = vapply(per_fold, `[[`, numeric(1), "bias")
   )
   diagnostics <- list(
-    pareto_k = vapply(per_fold, `[[`, numeric(1), "pareto_k")
+    pareto_k = vapply(per_fold, `[[`, numeric(1), "pareto_k"),
+    r_eff = r_eff
   )
   out <- .cv_elpd_object(
     pointwise, sqrt(sum(mcse^2)), diagnostics, "brute_force", S
