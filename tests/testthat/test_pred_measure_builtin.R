@@ -6,36 +6,6 @@ res_binom <- readRDS(paste0(path, "data-for-tests/test_data_binomial.Rds"))
 res_binary <- readRDS(paste0(path, "data-for-tests/test_data_binary.Rds"))
 res_cat <- readRDS(paste0(path, "data-for-tests/test_data_penguins.Rds"))
 
-# ptw_log_pred_density ------------------------
-testthat::test_that("ptw_log_pred_density() works as expected", {
-  res <- ptw_log_pred_density(ylp = res_roaches$ylp, psis_log_weights = NULL)
-
-  expect_equal(length(res), dim(res_roaches$ylp)[2])
-  expect_equal(res, matrixStats::colLogSumExps(res_roaches$ylp) - log(dim(res_roaches$ylp)[1]))
-})
-
-testthat::test_that("ptw_log_pred_density() with psis_log_weights works as expected", {
-  norm_log_weights <- .normalize_log_weights(res_roaches$log_weights)
-  res <- ptw_log_pred_density(
-    ylp = res_roaches$ylp,
-    psis_log_weights = norm_log_weights
-  )
-
-  expect_equal(length(res), dim(res_roaches$ylp)[2])
-  expect_equal(res, matrixStats::colLogSumExps(res_roaches$ylp + norm_log_weights)
-  )
-})
-
-testthat::test_that("ptw_log_pred_density() returns error when weights are not normalized", {
-  expect_error(
-    ptw_log_pred_density(
-      ylp = res_roaches$ylp,
-      psis_log_weights = res_roaches$log_weights
-    ),
-    regexp = "Range of current column sums"
-  )
-})
-
 # measure_elpd() -----------------------------------
 
 testthat::test_that("measure_elpd() works as expected", {
@@ -45,7 +15,11 @@ testthat::test_that("measure_elpd() works as expected", {
   expect_equal(length(res$estimates[1]), 1)
   expect_equal(length(res$estimates[2]), 1)
   expect_equal(length(res$pointwise), dim(res_roaches$ylp)[2])
-  
+  expect_equal(
+    res$pointwise[, "elpd"],
+    matrixStats::colLogSumExps(res_roaches$ylp) - log(nrow(res_roaches$ylp))
+  )
+
   expect_snapshot_output(
     measure_elpd(ylp = res_roaches$ylp, log_weights = NULL)
   )
@@ -60,6 +34,12 @@ testthat::test_that("measure_elpd() with unnormalized log-weights works as expec
   expect_equal(length(res$estimates[1]), 1)
   expect_equal(length(res$estimates[2]), 1)
   expect_equal(length(res$pointwise), dim(res_roaches$ylp)[2])
+  expect_equal(
+    res$pointwise[, "elpd"],
+    matrixStats::colLogSumExps(
+      res_roaches$ylp + .normalize_log_weights(log_weights)
+    )
+  )
 })
 
 testthat::test_that("measure_elpd() with normalized log-weights works as expected", {

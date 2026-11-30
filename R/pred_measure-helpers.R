@@ -561,7 +561,7 @@
     )
   }
   list(
-    lppd_i = ptw_log_pred_density(ylp, log_weights),
+    lppd_i = .pointwise_log_pred_density(ylp, log_weights),
     n_draws = n_draws,
     n_obs = n_obs
   )

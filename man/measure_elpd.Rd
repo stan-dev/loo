@@ -39,13 +39,13 @@ observations) are also set. Use \code{\link[=print]{print()}} for a readable sum
 }
 \description{
 Computes the expected log pointwise predictive density (ELPD) as the sum of
-pointwise log predictive density contributions (\eqn{\mathrm{lppd}_i}), using
-\code{\link[=ptw_log_pred_density]{ptw_log_pred_density()}}. ELPD is returned on the utility scale (higher is
-better), consistent with the sign convention used throughout this package.
+pointwise log predictive density contributions (\eqn{\mathrm{lppd}_i}). With
+\code{log_weights}, each \eqn{\mathrm{lppd}_i} uses the PSIS weights. ELPD is
+returned on the utility scale (higher is better), consistent with the sign
+convention used throughout this package.
 }
 \details{
-\deqn{\mathrm{elpd} = \sum_{i=1}^{n} \mathrm{lppd}_i,}
-where each \eqn{\mathrm{lppd}_i} is computed by \code{\link[=ptw_log_pred_density]{ptw_log_pred_density()}}.
+\deqn{\mathrm{elpd} = \sum_{i=1}^{n} \mathrm{lppd}_i.}
 The standard error is \eqn{\sqrt{n}\,\mathrm{sd}(\mathrm{lppd}_i)}.
 }
 \examples{
@@ -61,5 +61,5 @@ LLarr <- example_loglik_array()
 measure_elpd(LLarr)
 }
 \seealso{
-\code{\link[=ptw_log_pred_density]{ptw_log_pred_density()}}, \code{\link[=measure_mlpd]{measure_mlpd()}}, \code{\link[=measure_ic]{measure_ic()}}
+\code{\link[=measure_mlpd]{measure_mlpd()}}, \code{\link[=measure_ic]{measure_ic()}}
 }

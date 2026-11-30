@@ -47,60 +47,22 @@ NULL
 #' @name measure_score_params
 NULL
 
-#' Pointwise log predictive density (`lppd_i`)
-#'
-#' Computes pointwise log predictive density contributions from a matrix of
-#' log predictive densities/probabilities for posterior draws. When PSIS
-#' log-weights are supplied, they are used to form a weighted log-sum-exp per
-#' observation.
-#'
-#' @param ylp A numeric matrix of log predictive densities/probabilities with
-#'   dimensions draws x observations.
-#' @param psis_log_weights Optional numeric matrix of normalized PSIS log
-#'   weights with the same dimensions as `ylp`. Each column must sum to 1 on
-#'   the probability scale.
-#'
-#' @returns A numeric vector of length `ncol(ylp)` with pointwise log
-#'   predictive density values.
-#'
-#' @examples
-#' ylp <- matrix(log(c(0.2, 0.4, 0.3, 0.8)), nrow = 2)
-#' ptw_log_pred_density(ylp)
-#'
-#' lw <- matrix(log(c(0.7, 0.3, 0.6, 0.4)), nrow = 2)
-#' ptw_log_pred_density(ylp, lw)
-#' @export
-ptw_log_pred_density <- function(ylp, psis_log_weights = NULL) {
-  .validate_numeric_matrix(ylp, arg = "ylp")
-  n_draws <- dim(ylp)[1]
-  
-  if (is.null(psis_log_weights)) {
-    return(matrixStats::colLogSumExps(ylp) - log(n_draws))
+#' Pointwise log predictive density from normalized log weights
+#' @noRd
+.pointwise_log_pred_density <- function(ylp, log_weights = NULL) {
+  if (is.null(log_weights)) {
+    return(matrixStats::colLogSumExps(ylp) - log(nrow(ylp)))
   }
-  .validate_numeric_matrix(
-    psis_log_weights,
-    arg = "psis_log_weights",
-    nrow = n_draws,
-    ncol = ncol(ylp)
-  )
-  
-  col_sums <- colSums(exp(psis_log_weights))
-  if (!isTRUE(all.equal(col_sums, rep(1, ncol(psis_log_weights))))) {
-    cli::cli_abort(c(
-      "'psis_log_weights' must be normalized (column sums equal to 1).",
-      "i" = "Range of current column sums: [{min(col_sums)}, {max(col_sums)}]."
-    ))
-  }
-  
-  matrixStats::colLogSumExps(ylp + psis_log_weights)
+  matrixStats::colLogSumExps(ylp + log_weights)
 }
 
 #' Expected log pointwise predictive density (`elpd`)
 #'
 #' Computes the expected log pointwise predictive density (ELPD) as the sum of
-#' pointwise log predictive density contributions (\eqn{\mathrm{lppd}_i}), using
-#' [ptw_log_pred_density()]. ELPD is returned on the utility scale (higher is
-#' better), consistent with the sign convention used throughout this package.
+#' pointwise log predictive density contributions (\eqn{\mathrm{lppd}_i}). With
+#' `log_weights`, each \eqn{\mathrm{lppd}_i} uses the PSIS weights. ELPD is
+#' returned on the utility scale (higher is better), consistent with the sign
+#' convention used throughout this package.
 #'
 #' @inheritParams measure_density_params
 #' @inheritParams measure_params
@@ -108,11 +70,10 @@ ptw_log_pred_density <- function(ylp, psis_log_weights = NULL) {
 #'   values. When supplied, `ylp` and `log_weights` are ignored.
 #'
 #' @details
-#' \deqn{\mathrm{elpd} = \sum_{i=1}^{n} \mathrm{lppd}_i,}
-#' where each \eqn{\mathrm{lppd}_i} is computed by [ptw_log_pred_density()].
+#' \deqn{\mathrm{elpd} = \sum_{i=1}^{n} \mathrm{lppd}_i.}
 #' The standard error is \eqn{\sqrt{n}\,\mathrm{sd}(\mathrm{lppd}_i)}.
 #'
-#' @seealso [ptw_log_pred_density()], [measure_mlpd()], [measure_ic()]
+#' @seealso [measure_mlpd()], [measure_ic()]
 #'
 #' @examples
 #' ylp <- matrix(log(c(0.2, 0.4, 0.3, 0.8)), nrow = 2)
