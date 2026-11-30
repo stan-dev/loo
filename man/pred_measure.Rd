@@ -5,32 +5,18 @@
 \title{Add predictive performance measures to an existing result}
 \usage{
 pred_measure(
+  x,
+  measures = NULL,
   y = NULL,
   ypred = NULL,
   mupred = NULL,
   ylp = NULL,
-  measures = NULL,
-  predperf,
   psis_object = NULL,
   save_psis = FALSE
 )
 }
 \arguments{
-\item{y}{Vector of observed values (\code{n}). Required for every measure except
-\code{elpd}, \code{mlpd}, and \code{ic}.}
-
-\item{ypred}{Matrix of posterior predictive draws (\code{S} draws × \code{n}
-observations), typically from \code{\link[brms:posterior_predict]{brms::posterior_predict()}}. Required for
-\code{rps} and \code{srps}.}
-
-\item{mupred}{Matrix of posterior expected values (\code{S} × \code{n}), typically from
-\code{\link[brms:posterior_epred]{brms::posterior_epred()}}. Required for \code{mae}, \code{mse},
-\code{rmse}, \code{r2}, \code{acc}, \code{bacc}, and \code{brier}.}
-
-\item{ylp}{Matrix of pointwise log predictive densities or probabilities
-(\code{S} × \code{n}), typically from \code{\link[brms:log_lik]{brms::log_lik()}}, or a 3-D array
-(\code{I} × \code{C} × \code{n}: iterations, chains, observations). Required for
-density-based summaries (\code{elpd}, \code{mlpd}, \code{ic}).}
+\item{x}{An existing \code{"pred_measure"} object to update.}
 
 \item{measures}{Measures to compute. \code{NULL} (default) gives \code{elpd} (with
 \code{p_loo} / \code{p_kfold} for LOO and k-fold). Can be:
@@ -70,9 +56,21 @@ measure function and it is stored alongside the estimates and passed on to
 its \code{measure_se_diff} function; the built-in \code{r2} uses it for the baseline
 \code{(y_i - mean(y))^2}, which cannot be recovered once \code{y} is out of scope.}
 
-\item{predperf}{An existing predictive measure object (class
-\code{"pred_measure"}) to update. When supplied, stored rows and
-(for LOO) PSIS weights are reused instead of recomputed.}
+\item{y}{Vector of observed values (\code{n}). Required for every measure except
+\code{elpd}, \code{mlpd}, and \code{ic}.}
+
+\item{ypred}{Matrix of posterior predictive draws (\code{S} draws × \code{n}
+observations), typically from \code{\link[brms:posterior_predict]{brms::posterior_predict()}}. Required for
+\code{rps} and \code{srps}.}
+
+\item{mupred}{Matrix of posterior expected values (\code{S} × \code{n}), typically from
+\code{\link[brms:posterior_epred]{brms::posterior_epred()}}. Required for \code{mae}, \code{mse},
+\code{rmse}, \code{r2}, \code{acc}, \code{bacc}, and \code{brier}.}
+
+\item{ylp}{Matrix of pointwise log predictive densities or probabilities
+(\code{S} × \code{n}), typically from \code{\link[brms:log_lik]{brms::log_lik()}}, or a 3-D array
+(\code{I} × \code{C} × \code{n}: iterations, chains, observations). Required for
+density-based summaries (\code{elpd}, \code{mlpd}, \code{ic}).}
 
 \item{psis_object}{A \code{psis} object with LOO importance weights. An
 alternative to passing a full \code{loo} object; must be supplied together with
@@ -83,10 +81,10 @@ so that additional measures can be added later with \code{\link[=pred_measure]{p
 recomputing PSIS weights.}
 }
 \value{
-An updated object of the same class as \code{predperf}, with new rows in
+An updated object of the same class as \code{x}, with new rows in
 \code{estimates} and columns in \code{pointwise} for each requested measure. Rows
-already in \code{predperf} are not recomputed. If \code{mlpd} or \code{ic} needs \code{elpd} and
-\code{predperf} has no \code{elpd} column, \code{elpd} is recomputed from \code{ylp} for
+already in \code{x} are not recomputed. If \code{mlpd} or \code{ic} needs \code{elpd} and
+\code{x} has no \code{elpd} column, \code{elpd} is recomputed from \code{ylp} for
 insample and LOO results. For k-fold and test results this is an error.
 }
 \description{
@@ -95,10 +93,10 @@ recomputing} what is already stored. Use this for interactive exploration
 or when you first compute \code{elpd} and later add distributional
 or point-prediction metrics.
 
-Pass the existing object as \code{predperf} and supply any inputs newly required
+Pass the existing object as \code{x} and supply any inputs newly required
 by the requested measures (see the input table in
 \code{\link[=insample_pred_measure]{insample_pred_measure()}}). The evaluation mode (\code{"insample"}, \code{"loo"},
-\code{"kfold"}, or \code{"test"}) is taken from \code{predperf}; LOO paths reuse stored
+\code{"kfold"}, or \code{"test"}) is taken from \code{x}; LOO paths reuse stored
 PSIS weights when available.
 }
 \details{
@@ -106,16 +104,11 @@ PSIS weights when available.
 
 \preformatted{
 result <- loo_pred_measure(loo = loo_fit, save_psis = TRUE)
-pred_measure(
-  y = y,
-  mupred = mupred,
-  predperf = result,
-  measures = c("rmse", "r2")
-)
+pred_measure(result, c("rmse", "r2"), y = y, mupred = mupred)
 }
 
 When extending a LOO result, ensure the initial call used \code{save_psis = TRUE}
-(or that \code{predperf} already contains a \code{psis_object}) so LOO weights are
+(or that \code{x} already contains a \code{psis_object}) so LOO weights are
 available for additional measures.
 }
 \examples{
@@ -131,10 +124,10 @@ if (requireNamespace("brms", quietly = TRUE)) {
     ypred = brms::posterior_predict(fit)
   )
   pred_measure(
+    result,
+    c("rmse", "r2"),
     y = fit$data$Reaction,
-    mupred = brms::posterior_epred(fit),
-    predperf = result,
-    measures = c("rmse", "r2")
+    mupred = brms::posterior_epred(fit)
   )
 }
 }

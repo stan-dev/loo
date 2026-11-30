@@ -32,7 +32,7 @@ run_measure_snapshots <- function(loo_start, measures) {
       call_args$loo <- loo_iter
       loo_iter <- do.call(loo_pred_measure, call_args)
     } else {
-      call_args$predperf <- loo_iter
+      call_args$x <- loo_iter
       loo_iter <- do.call(pred_measure, call_args)
     }
     common_rows <- intersect(

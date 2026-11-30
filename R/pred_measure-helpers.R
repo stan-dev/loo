@@ -194,7 +194,7 @@
     if (length(dups) > 0L) {
       cli::cli_warn(c(
         "!" = "{cli::qty(length(dups))} Measure{?s} {.val {dups}} {?is/are}",
-        "already present in {.arg predperf} and will be skipped."
+        "already present in {.arg x} and will be skipped."
       ))
     }
     keep <- !(entry_names %in% existing_measures)

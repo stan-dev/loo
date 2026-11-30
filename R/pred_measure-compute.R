@@ -348,7 +348,7 @@ do_pred_measure <- function(
     if (is.null(log_weights)) {
       log_weights <- predperf$psis_object$log_weights
     }
-    .check_psis_match(psis_object, log_weights, "predperf")
+    .check_psis_match(psis_object, log_weights, "x")
     return(psis_object)
   # predperf with psis_object is provided
   } else if (!is.null(predperf$psis_object)) {
@@ -431,7 +431,7 @@ do_pred_measure <- function(
   if (source == "kfold") {
     if (is.null(kfold)) {
       cli::cli_abort(c(
-        "{.field {col}} is not stored in {.arg predperf}.",
+        "{.field {col}} is not stored in {.arg x}.",
         "i" = "Call {.fn kfold_pred_measure} with the {.cls kfold} object."
       ))
     }

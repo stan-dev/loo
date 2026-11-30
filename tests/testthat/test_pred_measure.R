@@ -186,7 +186,7 @@ test_that("duplicate measure on update warns once and keeps the results", {
   warnings <- character()
   withCallingHandlers(
     updated <- pred_measure(
-      ylp = res$ylp, predperf = predperf, measures = "elpd"
+      ylp = res$ylp, x = predperf, measures = "elpd"
     ),
     warning = function(w) {
       warnings <<- c(warnings, conditionMessage(w))
@@ -216,7 +216,7 @@ test_that("pred_measure() updates loo results as expected", {
   updated_predperf <- pred_measure(
     y = res$y,
     mupred = res$mupred,
-    predperf = predperf_loo,
+    x = predperf_loo,
     measures = "mae"
   )
 
@@ -285,7 +285,7 @@ test_that("pred_measure() keeps dims when the update has no matrix input", {
     loo = res$loo, y = res$y, mupred = res$mupred, ylp = res$ylp,
     measures = c("elpd", "r2"), save_psis = TRUE
   )
-  updated <- pred_measure(predperf = predperf_loo, measures = "mlpd")
+  updated <- pred_measure(x = predperf_loo, measures = "mlpd")
 
   expect_false(is.null(attr(updated, "dims")))
   expect_equal(attr(updated, "dims"), attr(predperf_loo, "dims"))
@@ -308,7 +308,7 @@ test_that("dims is c(S, N) for every source", {
   expect_equal(attr(kfold_only, "dims"), c(NA, N))
   expect_output(print(kfold_only), "Computed from 53 observations")
   updated <- pred_measure(
-    y = res$y, mupred = res$mupred, predperf = kfold_only, measures = "rmse"
+    y = res$y, mupred = res$mupred, x = kfold_only, measures = "rmse"
   )
   expect_equal(attr(updated, "dims"), c(S, N))
 })
@@ -343,7 +343,7 @@ test_that("pred_measure inputs must agree on the number of draws and observation
   )
   expect_error(
     pred_measure(
-      y = res$y, ypred = res$ypred[1:100, ], predperf = predperf_loo,
+      y = res$y, ypred = res$ypred[1:100, ], x = predperf_loo,
       measures = "rps"
     ),
     regexp = "number of draws"
@@ -357,7 +357,7 @@ test_that("loo_pred_measure() and pred_measure() error if psis_object is not a p
   )
   predperf_loo <- loo_pred_measure(loo = res$loo)
   expect_error(
-    pred_measure(predperf = predperf_loo, psis_object = list()),
+    pred_measure(x = predperf_loo, psis_object = list()),
     regexp = "must be a <psis> object"
   )
 })
@@ -370,13 +370,13 @@ test_that("pred_measure() errors if psis_object does not match the stored weight
   other$log_weights <- other$log_weights[rev(seq_len(nrow(other$log_weights))), ]
   expect_error(
     pred_measure(
-      y = res$y, mupred = res$mupred, predperf = predperf_loo,
+      y = res$y, mupred = res$mupred, x = predperf_loo,
       psis_object = other, measures = "mae"
     ),
     regexp = "does not match"
   )
   updated <- pred_measure(
-    y = res$y, mupred = res$mupred, predperf = predperf_loo,
+    y = res$y, mupred = res$mupred, x = predperf_loo,
     psis_object = res$loo$psis_object, measures = "mae"
   )
   expect_true("mae_loo" %in% rownames(updated$estimates))
@@ -390,7 +390,7 @@ test_that("pred_measure() checks psis_object only when the user passes one", {
   local_mocked_bindings(.check_psis_match = function(...) stop("checked"))
   expect_no_error(
     pred_measure(
-      predperf = predperf_loo, y = res$y, mupred = res$mupred, measures = "mae"
+      x = predperf_loo, y = res$y, mupred = res$mupred, measures = "mae"
     )
   )
 })
@@ -416,7 +416,7 @@ test_that("pred_measure() warns for non-elpd measures after moment matching", {
   expect_equal(attr(predperf_mm, "posthoc"), "moment_match")
   expect_warning(
     pred_measure(
-      y = res$y, mupred = res$mupred, predperf = predperf_mm, measures = "mae"
+      y = res$y, mupred = res$mupred, x = predperf_mm, measures = "mae"
     ),
     regexp = "moment_match"
   )
@@ -431,7 +431,7 @@ test_that("pred_measure() reuses stored log_weights when save_psis = FALSE", {
   expect_false(is.null(predperf_loo$log_weights))
 
   updated <- pred_measure(
-    y = res$y, mupred = res$mupred, predperf = predperf_loo, measures = "mae"
+    y = res$y, mupred = res$mupred, x = predperf_loo, measures = "mae"
   )
   expect_true("mae_loo" %in% rownames(updated$estimates))
 })
@@ -441,7 +441,7 @@ test_that("pred_measure() keeps element names when save_psis changes", {
     loo = res$loo, y = res$y, mupred = res$mupred, measures = "r2"
   )
   updated <- pred_measure(
-    y = res$y, mupred = res$mupred, predperf = predperf_loo,
+    y = res$y, mupred = res$mupred, x = predperf_loo,
     measures = "mae", save_psis = TRUE
   )
   expect_false(anyNA(names(updated)))
@@ -463,7 +463,7 @@ test_that("pred_measure() provides warning for duplicate measure", {
     pred_measure(
       y = res$y,
       mupred = res$mupred,
-      predperf = predperf_loo,
+      x = predperf_loo,
       measures = "r2"
     ),
     regexp = "already present in .* and will be skipped"
@@ -481,14 +481,22 @@ test_that("pred_measure() provides warning for duplicate measure", {
   )
 })
 
-test_that("pred_measure() errors when predperf is not a pred_measure object", {
+test_that("pred_measure() errors when x is not a pred_measure object", {
   expect_error(
-    pred_measure(y = res$y, mupred = res$mupred, predperf = list()),
+    pred_measure(y = res$y, mupred = res$mupred, x = list()),
     regexp = "must be a .*pred_measure.* object"
   )
   expect_error(
-    pred_measure(y = res$y, mupred = res$mupred, predperf = 1),
+    pred_measure(y = res$y, mupred = res$mupred, x = 1),
     regexp = "must be a .*pred_measure.* object"
+  )
+})
+
+test_that("pred_measure() takes x first so it works in a pipe", {
+  predperf_loo <- loo_pred_measure(loo = res$loo)
+  expect_equal(
+    pred_measure(predperf_loo, "mae", y = res$y, mupred = res$mupred),
+    pred_measure(x = predperf_loo, measures = "mae", y = res$y, mupred = res$mupred)
   )
 })
 
@@ -603,7 +611,7 @@ test_that("pred_measure() updates test_pred_measure results as expected", {
   updated <- pred_measure(
     y = res_sleep_test$y_test,
     mupred = res_sleep_test$mupred_test,
-    predperf = test_res,
+    x = test_res,
     measures = "mae"
   )
 
@@ -708,7 +716,7 @@ test_that("pred_measure() recomputes elpd for loo but aborts for kfold", {
     save_psis = TRUE
   )
   updated <- suppressMessages(
-    pred_measure(ylp = res$ylp, predperf = loo_res, measures = "ic")
+    pred_measure(ylp = res$ylp, x = loo_res, measures = "ic")
   )
   expect_equal(rownames(updated$estimates), c("r2_loo", "ic_loo"))
   expect_equal(
@@ -721,7 +729,7 @@ test_that("pred_measure() recomputes elpd for loo but aborts for kfold", {
     y = res$y, mupred = res$mupred, kfold = res$kfold, measures = "r2"
   )
   expect_error(
-    pred_measure(ylp = res$ylp, predperf = kfold_res, measures = "ic"),
+    pred_measure(ylp = res$ylp, x = kfold_res, measures = "ic"),
     regexp = "not stored in"
   )
 })

@@ -132,7 +132,7 @@ For example, \code{loo_moment_match()} or \code{brms::reloo()}.
 
 For distributional and point-prediction measures (\code{rps}, \code{r2}, etc.),
 supply \code{y}, \code{ypred}, and/or \code{mupred} as for \code{\link[=insample_pred_measure]{insample_pred_measure()}}. When
-adding measures incrementally, call \code{\link[=pred_measure]{pred_measure()}} with \code{predperf} set to
+adding measures incrementally, call \code{\link[=pred_measure]{pred_measure()}} with \code{x} set to
 an existing result; use \code{save_psis = TRUE} on the initial call so weights
 are stored.
 }

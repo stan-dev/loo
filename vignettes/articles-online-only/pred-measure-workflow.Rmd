@@ -536,12 +536,7 @@ We can do that using `pred_measure()` and provide the additional measures with
 their required input:
 
 ```{r add-measures}
-pred_measure(
-  y = y,
-  mupred = mupred,
-  predperf = loo_elpd,
-  measures = c("mae", "rmse")
-)
+pred_measure(loo_elpd, c("mae", "rmse"), y = y, mupred = mupred)
 ```
 
 ## Custom measures {#custom-measures}

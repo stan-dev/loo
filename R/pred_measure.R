@@ -183,7 +183,7 @@ insample_pred_measure <- function(
 #'
 #' For distributional and point-prediction measures (`rps`, `r2`, etc.),
 #' supply `y`, `ypred`, and/or `mupred` as for [insample_pred_measure()]. When
-#' adding measures incrementally, call [pred_measure()] with `predperf` set to
+#' adding measures incrementally, call [pred_measure()] with `x` set to
 #' an existing result; use `save_psis = TRUE` on the initial call so weights
 #' are stored.
 #'
@@ -402,19 +402,20 @@ test_pred_measure <- function(
 #' or when you first compute `elpd` and later add distributional
 #' or point-prediction metrics.
 #'
-#' Pass the existing object as `predperf` and supply any inputs newly required
+#' Pass the existing object as `x` and supply any inputs newly required
 #' by the requested measures (see the input table in
 #' [insample_pred_measure()]). The evaluation mode (`"insample"`, `"loo"`,
-#' `"kfold"`, or `"test"`) is taken from `predperf`; LOO paths reuse stored
+#' `"kfold"`, or `"test"`) is taken from `x`; LOO paths reuse stored
 #' PSIS weights when available.
 #'
+#' @param x An existing `"pred_measure"` object to update.
 #' @inheritParams pred_measure_params
 #'
 #' @return
-#' An updated object of the same class as `predperf`, with new rows in
+#' An updated object of the same class as `x`, with new rows in
 #' `estimates` and columns in `pointwise` for each requested measure. Rows
-#' already in `predperf` are not recomputed. If `mlpd` or `ic` needs `elpd` and
-#' `predperf` has no `elpd` column, `elpd` is recomputed from `ylp` for
+#' already in `x` are not recomputed. If `mlpd` or `ic` needs `elpd` and
+#' `x` has no `elpd` column, `elpd` is recomputed from `ylp` for
 #' insample and LOO results. For k-fold and test results this is an error.
 #'
 #' @details
@@ -422,16 +423,11 @@ test_pred_measure <- function(
 #'
 #' \preformatted{
 #' result <- loo_pred_measure(loo = loo_fit, save_psis = TRUE)
-#' pred_measure(
-#'   y = y,
-#'   mupred = mupred,
-#'   predperf = result,
-#'   measures = c("rmse", "r2")
-#' )
+#' pred_measure(result, c("rmse", "r2"), y = y, mupred = mupred)
 #' }
 #'
 #' When extending a LOO result, ensure the initial call used `save_psis = TRUE`
-#' (or that `predperf` already contains a `psis_object`) so LOO weights are
+#' (or that `x` already contains a `psis_object`) so LOO weights are
 #' available for additional measures.
 #'
 #' @examples
@@ -447,10 +443,10 @@ test_pred_measure <- function(
 #'     ypred = brms::posterior_predict(fit)
 #'   )
 #'   pred_measure(
+#'     result,
+#'     c("rmse", "r2"),
 #'     y = fit$data$Reaction,
-#'     mupred = brms::posterior_epred(fit),
-#'     predperf = result,
-#'     measures = c("rmse", "r2")
+#'     mupred = brms::posterior_epred(fit)
 #'   )
 #' }
 #' }
@@ -461,19 +457,19 @@ test_pred_measure <- function(
 #'
 #' @export
 pred_measure <- function(
+  x,
+  measures = NULL,
   y = NULL,
   ypred = NULL,
   mupred = NULL,
   ylp = NULL,
-  measures = NULL,
-  predperf,
   psis_object = NULL,
   save_psis = FALSE
 ) {
-  if (!inherits(predperf, "pred_measure")) {
+  if (!inherits(x, "pred_measure")) {
     cli::cli_abort(c(
-      "{.arg predperf} must be a {.cls pred_measure} object.",
-      "i" = "Got an object of class {.cls {class(predperf)[1]}}."
+      "{.arg x} must be a {.cls pred_measure} object.",
+      "i" = "Got an object of class {.cls {class(x)[1]}}."
     ))
   }
   .validate_psis_object(psis_object)
@@ -485,12 +481,12 @@ pred_measure <- function(
     ylp = ylp,
     ylp_test = NULL,
     measures = measures,
-    predperf = predperf,
+    predperf = x,
     loo = NULL,
     kfold = NULL,
     psis_object = psis_object,
     save_psis = save_psis,
-    source = attr(predperf, "source")
+    source = attr(x, "source")
   )
 }
 
