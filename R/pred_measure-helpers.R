@@ -93,7 +93,7 @@
       ))
     }
   }
-  if (name %in% c(supported_measures_list, "p")) {
+  if (name %in% c(supported_measures(), "p")) {
     cli::cli_abort(c(
       "Custom measure name {.val {name}} is reserved.",
       "i" = "Built-in measure names and {.val p} cannot name a custom measure."
@@ -149,15 +149,13 @@
 #'
 #' @param measure User-supplied `measure` argument (see `.normalize_measure()`).
 #' @param predperf Existing pred_measure object used when accumulating measures.
-#' @param supported_measures_list Character vector of allowed built-in names.
 #' @param source Character evaluation mode (`"insample"`, `"loo"`, `"kfold"`,
 #'   or `"test"`); selects the row-name suffix used to match `predperf`.
 #'
 #' @return A list of normalized measure entries ready for computation.
 #'
 #' @noRd
-.prepare_measures <- function(measure, predperf, supported_measures_list,
-                              source) {
+.prepare_measures <- function(measure, predperf, source) {
   if (length(measure) == 0L) {
     if (!is.null(predperf)) return(list())
     measure <- "elpd"
@@ -166,12 +164,13 @@
 
   is_builtin <- vapply(entries, function(e) e$type == "builtin", logical(1L))
   builtin_keys <- vapply(entries[is_builtin], function(e) e$key, character(1L))
-  invalid <- setdiff(builtin_keys, supported_measures_list)
+  supported <- supported_measures()
+  invalid <- setdiff(builtin_keys, supported)
   if (length(invalid) > 0L) {
     cli::cli_abort(c(
       "Invalid measure{?s}: {paste(shQuote(invalid), collapse = ', ')}",
       "i" = "Built-in measures must be one of:",
-      " " = "{paste(shQuote(supported_measures_list), collapse = ', ')}"
+      " " = "{paste(shQuote(supported), collapse = ', ')}"
     ))
   }
 

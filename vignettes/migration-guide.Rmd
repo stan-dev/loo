@@ -159,10 +159,10 @@ Pass short names to the `measures` argument, or call standalone functions:
 List all registered built-in names:
 
 ```r
-supported_measures_list()
+supported_measures()
 ```
 
-`measure_brier()` is exported but not yet registered in `supported_measures_list()`.
+`measure_brier()` is exported but not yet registered in `supported_measures()`.
 ## Model comparison
 
 | Deprecated | Replacement | Since | Planned removal |

@@ -48,7 +48,7 @@
 #' "elpd" is the default measure. `mlpd` and `ic` are derived from `elpd`, but
 #' requesting them does not add an `elpd` row. Request `ic`, `mlpd`, or other
 #' density scores via `measures`, or supply a custom function;
-#' see [supported_measures_list] and the
+#' see [supported_measures()] and the
 #' [Predictive model performance: Overview of measures](https://mc-stan.org/loo/articles/articles-online-only/overview-measures.html)
 #' article for definitions and orientation (higher vs lower is better).
 #'
@@ -103,7 +103,7 @@
 #'
 #' @seealso [pred_measure()] to add measures incrementally,
 #'   [loo_pred_measure()], [kfold_pred_measure()], [test_pred_measure()],
-#'   [supported_measures_list],
+#'   [supported_measures()],
 #'   [Predictive model performance: Predictive schemes with `pred_measure()`](https://mc-stan.org/loo/articles/articles-online-only/pred-measure-workflow.html)
 #'
 #' @export
@@ -202,7 +202,7 @@ insample_pred_measure <- function(y = NULL, yrep = NULL, epred = NULL,
 #' }
 #'
 #' @seealso [insample_pred_measure()], [pred_measure()], [loo::loo()],
-#'   [supported_measures_list],
+#'   [supported_measures()],
 #'   [Predictive model performance: Predictive schemes with `pred_measure()`](https://mc-stan.org/loo/articles/articles-online-only/pred-measure-workflow.html)
 #'
 #' @export
@@ -278,7 +278,7 @@ loo_pred_measure <- function(y = NULL, yrep = NULL, epred = NULL,
 #' }
 #'
 #' @seealso [loo_pred_measure()], [insample_pred_measure()], [pred_measure()],
-#'   [brms::kfold()], [supported_measures_list],
+#'   [brms::kfold()], [supported_measures()],
 #'   [Predictive model performance: Predictive schemes with `pred_measure()`](https://mc-stan.org/loo/articles/articles-online-only/pred-measure-workflow.html)
 #'
 #' @export
@@ -350,7 +350,7 @@ kfold_pred_measure <- function(y = NULL, yrep = NULL, epred = NULL,
 #' }
 #'
 #' @seealso [insample_pred_measure()], [loo_pred_measure()],
-#'   [kfold_pred_measure()], [pred_measure()], [supported_measures_list],
+#'   [kfold_pred_measure()], [pred_measure()], [supported_measures()],
 #'   [Predictive model performance: Predictive schemes with `pred_measure()`](https://mc-stan.org/loo/articles/articles-online-only/pred-measure-workflow.html)
 #'
 #' @export
@@ -431,7 +431,7 @@ test_pred_measure <- function(y = NULL, yrep = NULL, epred = NULL,
 #' }
 #'
 #' @seealso [insample_pred_measure()], [loo_pred_measure()],
-#'   [kfold_pred_measure()], [test_pred_measure()], [supported_measures_list],
+#'   [kfold_pred_measure()], [test_pred_measure()], [supported_measures()],
 #'   [Predictive model performance: Predictive schemes with `pred_measure()`](https://mc-stan.org/loo/articles/articles-online-only/pred-measure-workflow.html)
 #'
 #' @export

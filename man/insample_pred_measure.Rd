@@ -33,7 +33,7 @@ density-based summaries (\code{elpd}, \code{mlpd}, \code{ic}).}
 \code{p_loo} / \code{p_kfold} for LOO and k-fold). Can be:
 \itemize{
 \item A \strong{character vector} of built-in names; see
-\link{supported_measures_list}.
+\code{\link[=supported_measures]{supported_measures()}}.
 \item A \strong{function} built with \code{\link[=custom_measure]{custom_measure()}} for one custom
 measure.
 \item A \strong{list} mixing character scalars (built-in names) and named
@@ -111,7 +111,7 @@ needs:\tabular{lcccc}{
 "elpd" is the default measure. \code{mlpd} and \code{ic} are derived from \code{elpd}, but
 requesting them does not add an \code{elpd} row. Request \code{ic}, \code{mlpd}, or other
 density scores via \code{measures}, or supply a custom function;
-see \link{supported_measures_list} and the
+see \code{\link[=supported_measures]{supported_measures()}} and the
 \href{https://mc-stan.org/loo/articles/articles-online-only/overview-measures.html}{Predictive model performance: Overview of measures}
 article for definitions and orientation (higher vs lower is better).
 
@@ -185,6 +185,6 @@ my_abs_err <- custom_measure(my_abs_err, name = "my_abs_err", se_diff_fun = "mea
 \seealso{
 \code{\link[=pred_measure]{pred_measure()}} to add measures incrementally,
 \code{\link[=loo_pred_measure]{loo_pred_measure()}}, \code{\link[=kfold_pred_measure]{kfold_pred_measure()}}, \code{\link[=test_pred_measure]{test_pred_measure()}},
-\link{supported_measures_list},
+\code{\link[=supported_measures]{supported_measures()}},
 \href{https://mc-stan.org/loo/articles/articles-online-only/pred-measure-workflow.html}{Predictive model performance: Predictive schemes with \code{pred_measure()}}
 }

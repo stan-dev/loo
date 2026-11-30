@@ -1,8 +1,6 @@
 # load data -----------------------------
 res <- readRDS("data-for-tests/test_data_roaches.Rds")
 
-supported_measures_list <- getFromNamespace("supported_measures_list", "loo")
-
 # helpers for tests ------------------------------------------------
 .builtin_entry <- function(name) {
   list(name = name, type = "builtin", key = name)
@@ -103,13 +101,19 @@ test_that("custom_measure() errors on a reserved name", {
   expect_error(.normalize_measure(list(elpd = f)), regexp = "is reserved")
 })
 
+# supported_measures() ----------------------------------------------
+
+test_that("supported_measures() returns the built-in names", {
+  measures <- supported_measures()
+  expect_type(measures, "character")
+  expect_true(all(c("elpd", "rmse", "srps") %in% measures))
+})
+
 # .prepare_measures() -----------------------------------------------
 
 test_that(".prepare_measures() errors on invalid built-in names", {
   expect_error(
-    .prepare_measures(
-      "pps", res$predperf, supported_measures_list, source = "insample"
-    ),
+    .prepare_measures("pps", res$predperf, source = "insample"),
     regexp = "Invalid measure"
   )
 })
@@ -117,40 +121,33 @@ test_that(".prepare_measures() errors on invalid built-in names", {
 test_that(".prepare_measures() filters measures already in predperf", {  
   expect_warning(
     .prepare_measures(
-      c("mse", "elpd"), predperf = res$predperf,
-      supported_measures_list, source = "insample"
+      c("mse", "elpd"), predperf = res$predperf, source = "insample"
     ),
     regexp = "already present in"
   )
 
   expect_warning(
     .prepare_measures(
-      c("mse", "elpd", "r2"), predperf = res$predperf,
-      supported_measures_list, source = "insample"
+      c("mse", "elpd", "r2"), predperf = res$predperf, source = "insample"
     ),
     regexp = "already present in"
   )
 
   entries <- .prepare_measures(
-    c("mse", "rps"), predperf = res$predperf,
-    supported_measures_list, source = "insample"
+    c("mse", "rps"), predperf = res$predperf, source = "insample"
   )
   expect_equal(vapply(entries, `[[`, "", "name"), c("mse", "rps"))
 
   entries <- .prepare_measures(
-    c("mse"), predperf = res$predperf,
-    supported_measures_list, source = "insample"
+    c("mse"), predperf = res$predperf, source = "insample"
   )
   expect_equal(vapply(entries, `[[`, "", "name"), "mse")
 })
 
 test_that(".prepare_measures() defaults to elpd for a new result only", {
-  entries <- .prepare_measures(NULL, NULL, supported_measures_list, "insample")
+  entries <- .prepare_measures(NULL, NULL, "insample")
   expect_equal(vapply(entries, `[[`, "", "key"), "elpd")
-  expect_length(
-    .prepare_measures(NULL, res$predperf, supported_measures_list, "insample"),
-    0L
-  )
+  expect_length(.prepare_measures(NULL, res$predperf, "insample"), 0L)
 })
 
 # .any_needs_elpd() -------------------------------------------------

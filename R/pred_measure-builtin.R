@@ -964,12 +964,17 @@ measure_srps <- function(y, yrep, log_weights = NULL) {
 
 #' Supported predictive measure names
 #'
-#' A character vector of measure names that can be passed to the `measures`
-#' argument of [insample_pred_measure()], [loo_pred_measure()],
-#' [kfold_pred_measure()], [test_pred_measure()], and [pred_measure()].
+#' Lists the built-in measure names that the `measures` argument of
+#' [insample_pred_measure()], [loo_pred_measure()], [kfold_pred_measure()],
+#' [test_pred_measure()], and [pred_measure()] accepts.
 #'
+#' @return A character vector of measure names.
 #' @export
-supported_measures_list <- names(.measure_spec)
+#' @examples
+#' supported_measures()
+supported_measures <- function() {
+  names(.measure_spec)
+}
 
 # internal function that produces output format for measures
 .create_measure_structure <- function(res, measure_name, n_draws, n_obs) {

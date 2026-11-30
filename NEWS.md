@@ -3,7 +3,7 @@
 * Add a predictive performance API by @florence-bockting in #363:
   - new functions `insample_pred_measure()`, `loo_pred_measure()`,
     `kfold_pred_measure()`, `test_pred_measure()`, and `pred_measure()`
-  - new built-in measures `measure_*()`, listed in `supported_measures_list`
+  - new built-in measures `measure_*()`, listed by `supported_measures()`
 * Soft-deprecate `elpd()`, `crps()`, `scrps()`, `loo_crps()`, `loo_scrps()`,
   and `loo_predictive_metric()`. Use `measure_*()` and `*_pred_measure()`. See
   `vignette("migration-guide")`. By @florence-bockting in #363

@@ -99,7 +99,7 @@ reference:
       - test_pred_measure
       - pred_measure
       - custom_measure
-      - supported_measures_list
+      - supported_measures
       - starts_with("measure_")
   - title: Other functions
     contents:
