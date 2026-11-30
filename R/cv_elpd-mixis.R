@@ -133,6 +133,7 @@ mixis_alpha <- function(x) {
 #'
 mixis_n_eff <- function(x, alpha, ndraws = NULL) {
   .assert_log_lik(x)
+  checkmate::assert_numeric(alpha)
   checkmate::assert_count(ndraws, positive = TRUE, null.ok = TRUE)
   N <- ncol(x)
   alpha <- .validate_alpha(alpha, N)
@@ -150,6 +151,7 @@ mixis_n_eff <- function(x, alpha, ndraws = NULL) {
   matrixStats::rowLogSumExps(sweep(-ll, 2, log(alpha), "+"))
 }
 
+#' Predicted relative ESS, ESS and Pareto k of the MixIS weights
 #' @noRd
 .predicted_mixis_n_eff <- function(ll, alpha, ndraws) {
   log_m <- .mixis_log_m(ll, alpha)

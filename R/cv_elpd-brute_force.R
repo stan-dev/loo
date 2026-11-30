@@ -60,9 +60,8 @@ cv_brute_force <- function(x, log_lik_full = NULL, chain_id = NULL) {
   N <- ncol(ll)
   .assert_chain_id(chain_id, S)
   if (!is.null(log_lik_full)) {
-    checkmate::assert_matrix(
-      log_lik_full, mode = "numeric", nrows = S, ncols = N
-    )
+    .assert_log_lik(log_lik_full)
+    checkmate::assert_matrix(log_lik_full, nrows = S, ncols = N)
   }
   checkmate::assert_numeric(upper, lower = 0, any.missing = FALSE)
   upper <- rep_len(upper, N)

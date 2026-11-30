@@ -72,9 +72,8 @@ cv_bridge <- function(
   chain_id_full = chain_id, gap_na = Inf
 ) {
   ll <- .assert_log_lik(x)
-  checkmate::assert_matrix(
-    log_lik_full, mode = "numeric", nrows = nrow(ll), ncols = ncol(ll)
-  )
+  .assert_log_lik(log_lik_full)
+  checkmate::assert_matrix(log_lik_full, nrows = nrow(ll), ncols = ncol(ll))
   S <- nrow(ll)
   N <- ncol(ll)
   .assert_chain_id(chain_id, S)
@@ -170,17 +169,14 @@ cv_bridge <- function(
     return(failed)
   }
   terms <- .bridge_terms(log_rho_fold, log_rho_full, log_r, log_s1, log_s2)
-  n <- exp(terms$log_n)                 # N_k, refit draws
-  d <- exp(terms$log_d)                 # r * D_j, full-data draws
-  d_fold <- exp(terms$log_d_fold)       # r * D at the refit draws
+  n <- exp(terms$log_n)
+  d <- exp(terms$log_d)
+  d_fold <- exp(terms$log_d_fold)
   s2 <- exp(log_s2)
 
-  # per-fold MCSE: delta method on the ratio of two independent means
   rel_var <- .ij_variance((n - mean(n)) / (mean(n) * length(n)), NULL) +
     .ij_variance((d - mean(d)) / (mean(d) * length(d)), NULL)
 
-  # influence of each draw on log r, from the implicit function theorem;
-  # d_check includes the two feedback terms of the fixed point
   d_check <- mean(d) + s2 * mean(n * d_fold) - s2 * mean(d^2)
   influence <- list(
     full = -(d - mean(d)) / (d_check * length(d)),
@@ -194,6 +190,9 @@ cv_bridge <- function(
 }
 
 #' Log summands of the bridge estimator at `log_r`
+#'
+#' N_k = rho_k / (s1 rho_k + s2 r) and r D_j = r / (s1 rho_j + s2 r), with
+#' rho = p(y_i | theta) at the refit draws k and the full-data draws j.
 #'
 #' @noRd
 #' @return A list: `log_n` (refit draws), `log_d` (full-data draws, scaled

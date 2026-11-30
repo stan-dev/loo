@@ -97,3 +97,25 @@ test_that("cv_mixis() gives NA when the ESS cannot be computed", {
   expect_true(all(is.na(diags$pointwise[, c("mcse_elpd", "bias_elpd")])))
   expect_true(is.na(diags$estimates["mcse", "Estimate"]))
 })
+
+test_that("cv_mixis() uses chain_id for the MCSE, not the elpd", {
+  LLmat <- example_loglik_matrix()
+  chain_id <- rep(1:2, each = nrow(LLmat) / 2)
+  plain <- cv_mixis(LLmat)
+  chains <- cv_mixis(LLmat, chain_id = chain_id)
+  expect_equal(chains$pointwise[, "elpd"], plain$pointwise[, "elpd"])
+  expect_false(isTRUE(all.equal(
+    chains$pointwise[, "mcse_elpd"], plain$pointwise[, "mcse_elpd"]
+  )))
+})
+
+test_that("mixis_n_eff() scales n_eff_u by ndraws and needs alpha", {
+  LLmat <- example_loglik_matrix()
+  alpha <- mixis_alpha(cv_psis(LLmat))
+  default <- mixis_n_eff(LLmat, alpha)
+  expect_equal(default$n_eff_u, nrow(LLmat) * default$r_eff)
+  expect_equal(
+    mixis_n_eff(LLmat, alpha, ndraws = 100)$n_eff_u, 100 * default$r_eff
+  )
+  expect_error(mixis_n_eff(LLmat, NULL), "alpha")
+})

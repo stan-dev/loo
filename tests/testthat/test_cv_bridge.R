@@ -65,3 +65,26 @@ test_that("the CV bridge trust rule gives a warning, print() only text", {
   expect_no_warning(out <- capture.output(print(diags)))
   expect_match(out, "help('cv_bridge')", fixed = TRUE, all = FALSE)
 })
+
+test_that("cv_bridge() rejects a non-finite log_lik_full", {
+  LLmat <- example_loglik_matrix()
+  ll_full <- LLmat
+  ll_full[1, 1] <- NA
+  expect_error(cv_bridge(LLmat, ll_full), "NAs not allowed")
+})
+
+test_that("cv_bridge() uses the chains only for the total MCSE", {
+  case <- normal_loo_case()
+  set.seed(6)
+  ll_fold <- normal_log_lik_fold(case, 1000)
+  ll_full <- normal_log_lik(case, normal_draws_full(case, 1000))
+  chain_id <- rep(1:4, each = 250)
+  mcse_total <- function(fit) fit$estimates["mcse", "Estimate"]
+  plain <- cv_bridge(ll_fold, ll_full)
+  both <- cv_bridge(ll_fold, ll_full, chain_id = chain_id)
+  full_only <- cv_bridge(ll_fold, ll_full, chain_id_full = chain_id)
+  expect_equal(both$pointwise, plain$pointwise)
+  expect_equal(both, cv_bridge(ll_fold, ll_full, chain_id, chain_id))
+  expect_false(isTRUE(all.equal(mcse_total(both), mcse_total(plain))))
+  expect_false(isTRUE(all.equal(mcse_total(full_only), mcse_total(both))))
+})

@@ -60,3 +60,10 @@ test_that("the brute-force trust rule gives a warning, print() only text", {
   expect_no_warning(out <- capture.output(print(diags)))
   expect_match(out, "help('cv_brute_force')", fixed = TRUE, all = FALSE)
 })
+
+test_that("cv_brute_force() rejects a non-finite log_lik_full", {
+  LLmat <- example_loglik_matrix()
+  ll_full <- LLmat
+  ll_full[1, 1] <- NA
+  expect_error(cv_brute_force(LLmat, ll_full), "NAs not allowed")
+})
