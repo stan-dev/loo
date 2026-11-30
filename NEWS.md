@@ -27,7 +27,7 @@ estimate is negative by @florence-bockting in #417
 estimate the elpd of LOO-CV with its Monte Carlo SE, bias and predicted RMSE,
 and warn when the estimate fails its trust rule. Add `mixis_alpha()` and
 `mixis_n_eff()` to choose and check the mixture weights of MixIS. By
-@florence-bockting, @avehtari in #431
+@florence-bockting, @avehtari in #432
 
 # loo 2.10.1
 
