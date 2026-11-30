@@ -1,6 +1,7 @@
 # loo (development version)
 
-* Use `posterior::is_constant()` instead of a copy in loo and require posterior >= 1.8.0 (#408)
+* Use `posterior::is_constant()` instead of a copy in loo and require
+posterior >= 1.8.0 by @soujasK in #433
 * Handle errors of the user functions in `loo_moment_match()` by @avehtari in #410
 * Allow different numbers of draws in `loo_model_weights()` by @avehtari in #409
 * Improve numerical stability in `loo()`, `psis()`, model weighting, subsampling, 
