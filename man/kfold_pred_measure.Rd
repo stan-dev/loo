@@ -19,11 +19,11 @@ kfold_pred_measure(
 
 \item{ypred}{Matrix of posterior predictive draws (\code{S} draws × \code{n}
 observations), typically from \code{\link[brms:posterior_predict]{brms::posterior_predict()}}. Required for
-\code{rps}, \code{srps}, and \code{brier}.}
+\code{rps} and \code{srps}.}
 
 \item{mupred}{Matrix of posterior expected values (\code{S} × \code{n}), typically from
 \code{\link[brms:posterior_epred]{brms::posterior_epred()}}. Required for \code{mae}, \code{mse},
-\code{rmse}, \code{r2}, \code{acc}, and \code{bacc}.}
+\code{rmse}, \code{r2}, \code{acc}, \code{bacc}, and \code{brier}.}
 
 \item{ylp}{Matrix of pointwise log predictive densities or probabilities
 (\code{S} × \code{n}), typically from \code{\link[brms:log_lik]{brms::log_lik()}}, or a 3-D array

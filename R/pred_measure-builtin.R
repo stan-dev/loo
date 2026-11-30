@@ -279,21 +279,22 @@ measure_bacc <- function(
 #' observed label and predicted event probability.
 #'
 #' @param y A numeric vector of binary outcomes coded as 0 or 1.
-#' @param ypred A numeric matrix of posterior predictive probabilities with
-#'   dimensions draws x observations.
+#' @param mupred A numeric matrix of posterior expected event probabilities
+#'   \eqn{P(y = 1)}, typically from [brms::posterior_epred()], with dimensions
+#'   draws x observations.
 #' @inheritParams measure_params
 #'
 #' @examples
 #' y <- c(1, 0, 1)
-#' ypred <- matrix(c(0.8, 0.2, 0.7, 0.9, 0.4, 0.6), nrow = 2)
-#' measure_brier(y, ypred)
+#' mupred <- matrix(c(0.8, 0.2, 0.7, 0.9, 0.4, 0.6), nrow = 2)
+#' measure_brier(y, mupred)
 #' @inherit measure_params return
 #' @export
 measure_brier <- function(
-  y, ypred, log_weights = NULL
+  y, mupred, log_weights = NULL
 ) {
-  n_draws <- nrow(ypred)
-  n_obs <- ncol(ypred)
+  n_draws <- nrow(mupred)
+  n_obs <- ncol(mupred)
   .validate_numeric_vector(y, arg = "y")
   if (any(y != 0 & y != 1)) {
     cli::cli_abort(c(
@@ -302,18 +303,9 @@ measure_brier <- function(
       "x" = "All elements of {.arg y} must be 0 or 1."
     ))
   }
-  .validate_numeric_matrix(ypred, arg = "ypred", ncol = length(y))
-  .validate_probs(ypred, arg = "ypred")
-  if (!is.null(log_weights)) {
-    weights <- exp(.normalize_and_validate_log_weights(
-      log_weights = log_weights,
-      n_draws = n_draws,
-      n_obs = n_obs
-    ))
-    prob_i <- colSums(ypred * weights)
-  } else {
-    prob_i <- colMeans(ypred)
-  }
+  .validate_numeric_matrix(mupred, arg = "mupred", ncol = length(y))
+  .validate_probs(mupred, arg = "mupred")
+  prob_i <- .weighted_col_means(mupred, log_weights)
   bs_i <- (prob_i - y)^2
   
   res <- list(

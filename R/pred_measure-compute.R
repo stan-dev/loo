@@ -8,10 +8,10 @@
 #'   `elpd`, `mlpd`, and `ic`.
 #' @param ypred Matrix of posterior predictive draws (`S` draws × `n`
 #'   observations), typically from [brms::posterior_predict()]. Required for
-#'   `rps`, `srps`, and `brier`.
+#'   `rps` and `srps`.
 #' @param mupred Matrix of posterior expected values (`S` × `n`), typically from
 #'   [brms::posterior_epred()]. Required for `mae`, `mse`,
-#'   `rmse`, `r2`, `acc`, and `bacc`.
+#'   `rmse`, `r2`, `acc`, `bacc`, and `brier`.
 #' @param ylp Matrix of pointwise log predictive densities or probabilities
 #'   (`S` × `n`), typically from [brms::log_lik()], or a 3-D array
 #'   (`I` × `C` × `n`: iterations, chains, observations). Required for

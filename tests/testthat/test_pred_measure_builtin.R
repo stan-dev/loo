@@ -321,29 +321,29 @@ testthat::test_that("measure_rps() and measure_srps() handle constant draws", {
 # measure_brier() ---------------------------------------
 
 testthat::test_that("measure_brier() works as expected", {
-  res_brier <- measure_brier(y = res_binary$y, ypred = res_binary$ypred, log_weights = NULL)
+  res_brier <- measure_brier(y = res_binary$y, mupred = res_binary$ypred, log_weights = NULL)
 
   expect_equal(names(res_brier), c("estimates", "pointwise"))
   expect_equal(length(res_brier$estimates), 2)
   expect_equal(length(res_brier$pointwise), length(res_binary$y))
   expect_true(all(res_brier$pointwise >= 0 & res_brier$pointwise <= 1))
   
-  expect_snapshot_output(measure_brier(y = res_binary$y, ypred = res_binary$ypred))
+  expect_snapshot_output(measure_brier(y = res_binary$y, mupred = res_binary$ypred))
 })
 
-testthat::test_that("measure_brier() rejects out-of-range ypred", {
-  bad_ypred <- res_binary$ypred
-  bad_ypred[1, 1] <- 1.5
+testthat::test_that("measure_brier() rejects out-of-range mupred", {
+  bad_mupred <- res_binary$ypred
+  bad_mupred[1, 1] <- 1.5
   expect_error(
-    measure_brier(y = res_binary$y, ypred = bad_ypred),
-    regexp = "`ypred` must contain values in \\[0, 1\\]"
+    measure_brier(y = res_binary$y, mupred = bad_mupred),
+    regexp = "`mupred` must contain values in \\[0, 1\\]"
   )
 })
 
 testthat::test_that("measure_brier() with log-weights works as expected", {
   res_brier <- measure_brier(
     y = res_binary$y,
-    ypred = res_binary$ypred,
+    mupred = res_binary$ypred,
     log_weights = res_binary$log_weights
   )
 
@@ -354,7 +354,7 @@ testthat::test_that("measure_brier() with log-weights works as expected", {
 
   res_brier2 <- measure_brier(
     y = res_binary$y,
-    ypred = res_binary$ypred,
+    mupred = res_binary$ypred,
     log_weights = .normalize_log_weights(res_binary$log_weights)
   )
   expect_equal(res_brier2$pointwise, res_brier$pointwise)
@@ -364,7 +364,7 @@ testthat::test_that("measure_brier() errors when y not binary", {
   expect_error(
     measure_brier(
       y = res_binom$y,
-      ypred = res_binary$ypred,
+      mupred = res_binary$ypred,
       log_weights = res_binary$log_weights
     ),
     regexp = "The brier score expects binary data 'y'."

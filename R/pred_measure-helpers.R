@@ -656,15 +656,20 @@
   .validate_numeric_matrix(mupred, arg = "mupred", ncol = length(y))
   n_draws <- nrow(mupred)
   n_obs <- ncol(mupred)
-  if (is.null(log_weights)) {
-    yhat <- colMeans(mupred)
-  } else {
-    weights <- exp(.normalize_and_validate_log_weights(
-      log_weights = log_weights, n_draws = n_draws, n_obs = n_obs
-    ))
-    yhat <- colSums(weights * mupred)
-  }
+  yhat <- .weighted_col_means(mupred, log_weights)
   list(err_i = transform(y - yhat), n_draws = n_draws, n_obs = n_obs)
+}
+
+#' Column means of draws, weighted when log weights are given
+#' @noRd
+.weighted_col_means <- function(x, log_weights) {
+  if (is.null(log_weights)) {
+    return(colMeans(x))
+  }
+  weights <- exp(.normalize_and_validate_log_weights(
+    log_weights = log_weights, n_draws = nrow(x), n_obs = ncol(x)
+  ))
+  colSums(weights * x)
 }
 
 #' Copy selected attributes between objects

@@ -75,7 +75,7 @@ This vignette hides the code for the plots. The full source code is in the
 | `ic` | information criterion, $-2\,\text{elpd}$ | [log score](#log-score) | `ylp` | any | loss | sum |
 | `rps` | (continuous) ranked probability score | [ranked probability score](#ranked-probability-score) | `ypred` | continuous or ordered | loss | mean |
 | `srps` | scaled (continuous) ranked probability score | [ranked probability score](#ranked-probability-score) | `ypred` | continuous or ordered | utility | mean |
-| `brier` | Brier score | [Brier score](#brier-score) | `ypred` | binary | loss | mean |
+| `brier` | Brier score | [Brier score](#brier-score) | `mupred` | binary | loss | mean |
 | `mae` | mean absolute error | [point error](#point-error) | `mupred` | continuous | loss | mean |
 | `mse` | mean squared error | [point error](#point-error) | `mupred` | continuous | loss | mean |
 | `rmse` | root mean squared error | [point error](#point-error) | `mupred` | continuous | loss | function of means |
@@ -102,8 +102,8 @@ argument of `measure_*()` or to a field of its result.
 | $y_i$ | observed outcome $i$ | `y` |
 | $\theta^s$ | posterior draw $s$, $s = 1, \ldots, S$ | rows of the input matrices |
 | $\ell_i^s = \log p(y_i \mid \theta^s)$ | log density of $y_i$ under draw $s$ | `ylp`, an $S \times n$ matrix |
-| $\tilde y_i^s$ | posterior predictive draw | `ypred`, an $S \times n$ matrix; for `brier`, the event probabilities $p(\tilde y_i = 1 \mid \theta^s)$  |
-| $\mathbb{E}[\tilde y_i \mid \theta^s]$ | predictive mean under draw $s$ | `mupred`, an $S \times n$ matrix, or $S \times n \times C$ for $C$ classes |
+| $\tilde y_i^s$ | posterior predictive draw | `ypred`, an $S \times n$ matrix |
+| $\mathbb{E}[\tilde y_i \mid \theta^s]$ | predictive mean under draw $s$ | `mupred`, an $S \times n$ matrix, or $S \times n \times C$ for $C$ classes; for `brier`, the event probabilities $p(\tilde y_i = 1 \mid \theta^s)$ |
 | $w_i^s$ | normalized weight of draw $s$ (Vehtari et al., 2026, Eq. 2.5) | `log_weights`, on the log scale and unnormalized; **loo** normalizes them. `NULL` gives $w_i^s = 1/S$ |
 | $\text{elpd}_i$, $\text{rps}_i$, $\text{ae}_i$, … | pointwise term of a measure, on its natural scale | `$pointwise` |
 | $\widehat{\text{elpd}}$, $\widehat{\text{rps}}$, $\widehat{\text{mae}}$, … | estimate of a measure | `$estimates[, "Estimate"]` |
@@ -442,7 +442,7 @@ probabilities that are both calibrated and sharp, that is, close to 0 or 1.
 
 **When to use.** Use it for binary outcomes. **loo** implements the binary
 Brier score only. `measure_brier()` needs the event probabilities of the
-draws, passed as `ypred`.
+draws, passed as `mupred`.
 
 **Key formula.** With the predicted event probability
 $\hat p_i = \sum_s w_i^s\, p(\tilde y_i = 1 \mid \theta^s)$
@@ -467,7 +467,7 @@ $$
 ```{r brier}
 y_bin <- fits_bin[[1]]$data$diabetes
 p_bin <- lapply(fits_bin, brms::posterior_epred)
-brier_bin <- lapply(p_bin, function(p) measure_brier(y = y_bin, ypred = p))
+brier_bin <- lapply(p_bin, function(p) measure_brier(y = y_bin, mupred = p))
 
 str(brier_bin$`with predictors`)
 ```

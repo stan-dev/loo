@@ -1415,7 +1415,7 @@ test_that("model_compare errors when compare metadata is missing on some models"
     return(loo_pred_measure(
       ylp = ylp,
       y = res_binary$y,
-      ypred = res_binary$ypred,
+      mupred = res_binary$ypred,
       measures = c("elpd", measure)
     ))
   }
