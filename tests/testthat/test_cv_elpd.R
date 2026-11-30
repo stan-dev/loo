@@ -134,8 +134,11 @@ test_that("cv_psis() applies the Pareto k rule to a given psis_object", {
   ll_full <- normal_log_lik(case, normal_draws_full(case, 100))
   psis_object <- suppressWarnings(psis(-ll_full))
   expect_warning(
-    cv_psis(ll_full, psis_object = psis_object),
-    "Pareto k diagnostic values are too high"
+    expect_warning(
+      cv_psis(ll_full, psis_object = psis_object),
+      "Pareto k diagnostic values are too high"
+    ),
+    "1 of 20 folds have a Pareto k > 0.5"
   )
 
   LLmat <- example_loglik_matrix()

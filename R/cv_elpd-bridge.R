@@ -66,7 +66,7 @@ cv_bridge <- function(
 
   folds <- lapply(seq_len(N), function(i) {
     .cv_bridge_i(
-      ll[, i], log_lik_full[, i], chain_id, chain_id_full, gap_na
+      ll[, i], log_lik_full[, i], gap_na
     )
   })
   influence <- lapply(folds, `[[`, "influence")
@@ -108,15 +108,13 @@ cv_bridge <- function(
 #' @noRd
 #' @param log_rho_fold Log-lik of the fold at the refit draws.
 #' @param log_rho_full Log-lik of the fold at the full-data draws.
-#' @param chain_id,chain_id_full `NULL` or a valid `chain_id` of each set.
 #' @param gap_na A gap above `gap_na` nat gives `NA`.
 #' @param tol,max_iter Convergence of the fixed point on the log scale.
 #' @return A list with `elpd`, `mcse`, `gap`, `converged` and `influence`
 #'   (a list with `full` and `fold`, or `NULL`).
 #'
 .cv_bridge_i <- function(
-  log_rho_fold, log_rho_full, chain_id, chain_id_full,
-  gap_na, tol = 1e-7, max_iter = 1000
+  log_rho_fold, log_rho_full, gap_na, tol = 1e-7, max_iter = 1000
 ) {
   gap <- abs(stats::median(log_rho_fold) - stats::median(log_rho_full))
   failed <- list(
@@ -127,8 +125,8 @@ cv_bridge <- function(
     return(failed)
   }
 
-  n_eff_full <- .n_eff_of_mean(log_rho_full, chain_id_full)
-  n_eff_fold <- .n_eff_of_mean(log_rho_fold, chain_id)
+  n_eff_full <- .n_eff_of_mean(log_rho_full, NULL)
+  n_eff_fold <- .n_eff_of_mean(log_rho_fold, NULL)
   log_s1 <- log(n_eff_full / (n_eff_full + n_eff_fold))
   log_s2 <- log(n_eff_fold / (n_eff_full + n_eff_fold))
 
@@ -157,8 +155,8 @@ cv_bridge <- function(
   s2 <- exp(log_s2)
 
   # per-fold MCSE: delta method on the ratio of two independent means
-  rel_var <- .ij_variance((n - mean(n)) / (mean(n) * length(n)), chain_id) +
-    .ij_variance((d - mean(d)) / (mean(d) * length(d)), chain_id_full)
+  rel_var <- .ij_variance((n - mean(n)) / (mean(n) * length(n)), NULL) +
+    .ij_variance((d - mean(d)) / (mean(d) * length(d)), NULL)
 
   # influence of each draw on log r, from the implicit function theorem;
   # d_check includes the two feedback terms of the fixed point
