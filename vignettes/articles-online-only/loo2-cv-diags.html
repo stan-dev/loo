@@ -12,7 +12,7 @@
 
 <meta name="author" content="Aki Vehtari and Florence Bockting" />
 
-<meta name="date" content="2026-10-15" />
+<meta name="date" content="2026-11-30" />
 
 <title>Monte Carlo diagnostics of cross-validation estimates</title>
 
@@ -341,7 +341,7 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 <h1 class="title toc-ignore">Monte Carlo diagnostics of cross-validation
 estimates</h1>
 <h4 class="author">Aki Vehtari and Florence Bockting</h4>
-<h4 class="date">2026-10-15</h4>
+<h4 class="date">2026-11-30</h4>
 
 
 <div id="TOC">
@@ -382,13 +382,11 @@ bridge: <code>cv_bridge()</code></a></li>
 %\VignetteEngine{knitr::rmarkdown}
 %\VignetteIndexEntry{Monte Carlo diagnostics of cross-validation estimates}
 -->
-<!--TODO: Which Pareto k threshold and boundary should the decision rules use?
+<!--TODO: Which Pareto k threshold and boundary should the trust rules use?
 Current decision: the PSIS and MixIS rules use `ps_khat_threshold(S)` and
 fail at k > threshold, the same as the Pareto k table and the `psis()`
 warning. `mixis_n_eff()` and its text in this vignette use the same
 threshold.-->
-<!--TODO: Do we want `pareto_k` removed from `cv_brute_force()`? Then its
-`diagnostics` list would be empty.-->
 <div id="introduction" class="section level1">
 <h1>Introduction</h1>
 <p>Every cross-validation (CV) estimate computed from MCMC draws has a
@@ -447,6 +445,22 @@ observations (leave-one-group-out), in which case the column is the sum
 of the log-likelihood over the observations in the group. All functions
 return an object of class <code>&quot;cv_elpd&quot;</code>, described at the end
 of this vignette.</p>
+<p>Each function gives a self-diagnostic of its estimate with three
+parts:</p>
+<ul>
+<li>the error estimate: the MCSE of the total, the predicted bias of the
+total, and the predicted root mean square error <span class="math inline">\(\mathrm{rmse} = \sqrt{\mathrm{mcse}^2 +
+\mathrm{bias}^2}\)</span>;</li>
+<li>reliability checks: conditions under which the error estimate itself
+can fail, for example a Pareto <span class="math inline">\(k\)</span>
+that is too high;</li>
+<li>a trust rule: the estimate can be trusted when the rule holds. For
+most methods the rule is <span class="math inline">\(\mathrm{rmse} &lt;
+1\)</span> nat, together with the reliability checks of the method.</li>
+</ul>
+<p>When the trust rule fails, the function gives a warning of the class
+<code>loo_warning_cv_elpd_untrusted</code>. A reliability check that is
+not part of the trust rule gives its own warning.</p>
 <p>For background on the methods we refer to the following papers:</p>
 <ul>
 <li><p>Vehtari, A., Gelman, A., and Gabry, J. (2017). Practical Bayesian
@@ -552,13 +566,14 @@ weights the components of the mixture.</li>
 <span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a>)</span>
 <span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a></span>
 <span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a>stanmodel <span class="ot">&lt;-</span> <span class="fu">stan_model</span>(<span class="at">model_code =</span> stancode)</span></code></pre></div>
-<p>All fits in this vignette use 4 chains with 25 draws each after
-warmup. Real use needs more draws. With few draws, the MC error is large
-enough to fail the decision rules. The helper <code>fit_log_lik()</code>
-fits the model to a modified data list and returns the <span class="math inline">\(S \times N\)</span> log-likelihood matrix.
-<code>extract_log_lik()</code> stacks the draws chain by chain, so
-<code>chain_id</code> gives the chain of each row.</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>n_draws <span class="ot">&lt;-</span> <span class="dv">25</span></span>
+<p>All fits in this vignette use 4 chains with 1000 draws each after
+warmup, the default of Stan, so <span class="math inline">\(S =
+4000\)</span>. The helper <code>fit_log_lik()</code> fits the model to a
+modified data list and returns the <span class="math inline">\(S \times
+N\)</span> log-likelihood matrix. <code>extract_log_lik()</code> stacks
+the draws chain by chain, so <code>chain_id</code> gives the chain of
+each row.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>n_draws <span class="ot">&lt;-</span> <span class="dv">1000</span></span>
 <span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>fit_log_lik <span class="ot">&lt;-</span> <span class="cf">function</span>(data) {</span>
 <span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>  fit <span class="ot">&lt;-</span> <span class="fu">sampling</span>(stanmodel, <span class="at">data =</span> data, <span class="at">chains =</span> <span class="dv">4</span>, <span class="at">warmup =</span> <span class="dv">1000</span>,</span>
 <span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>                  <span class="at">iter =</span> <span class="dv">1000</span> <span class="sc">+</span> n_draws, <span class="at">seed =</span> seed, <span class="at">refresh =</span> <span class="dv">0</span>)</span>
@@ -566,18 +581,9 @@ fits the model to a modified data list and returns the <span class="math inline"
 <span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>}</span>
 <span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>chain_id <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, <span class="at">each =</span> n_draws)</span></code></pre></div>
 <p>The full-data fit:</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>log_lik <span class="ot">&lt;-</span> <span class="fu">fit_log_lik</span>(standata)</span></code></pre></div>
-<pre><code>Warning: The largest R-hat is 1.18, indicating chains have not mixed.
-Running the chains for more iterations may help. See
-https://mc-stan.org/misc/warnings.html#r-hat</code></pre>
-<pre><code>Warning: Bulk Effective Samples Size (ESS) is too low, indicating posterior means and medians may be unreliable.
-Running the chains for more iterations may help. See
-https://mc-stan.org/misc/warnings.html#bulk-ess</code></pre>
-<pre><code>Warning: Tail Effective Samples Size (ESS) is too low, indicating posterior variances and tail quantiles may be unreliable.
-Running the chains for more iterations may help. See
-https://mc-stan.org/misc/warnings.html#tail-ess</code></pre>
-<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">dim</span>(log_lik)</span></code></pre></div>
-<pre><code>[1] 100 262</code></pre>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>log_lik <span class="ot">&lt;-</span> <span class="fu">fit_log_lik</span>(standata)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="fu">dim</span>(log_lik)</span></code></pre></div>
+<pre><code>[1] 4000  262</code></pre>
 </div>
 </div>
 <div id="psis-loo-cv_psis" class="section level1">
@@ -591,85 +597,95 @@ estimate is the same as in <code>loo()</code>:</p>
 <p>with the self-normalized Pareto smoothed importance weights <span class="math inline">\(w_i^s\)</span>. <code>cv_psis()</code> adds the MC
 error of this estimate:</p>
 <ul>
-<li>the MCSE of each fold uses the same formula as
-<code>mcse_elpd_loo</code> of <code>loo()</code>;</li>
+<li>the MCSE of each fold is the delta method applied to the influence
+of each draw on the fold estimate. The relative effective sample size
+(ESS) of these influences accounts for the autocorrelation of the MCMC
+draws. It is <code>r_eff</code> in the <code>diagnostics</code>
+element;</li>
 <li>the bias of each fold is the Jensen bias of the log of the mean
-ratio. It uses a generalized Pareto fit to the heavy right tail of the
-importance ratios <span class="math inline">\(1 / p(y_i \mid
-\theta^s)\)</span>;</li>
+ratio, <span class="math inline">\(+\mathrm{mcse}^2 / 2\)</span>, so the
+estimate is biased upward. Here the MCSE comes from a generalized Pareto
+fit to the heavy right tail of the raw importance ratios <span class="math inline">\(1 / p(y_i \mid \theta^s)\)</span>. The fitted tail
+is truncated at the 95% quantile of the largest tail draw, so that its
+variance is finite;</li>
 <li>all folds use the same draws, so their errors are correlated. The
-MCSE of the total takes the correlation into account.</li>
+MCSE of the total is the infinitesimal jackknife, which takes the
+correlation into account.</li>
 </ul>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>psis_fit <span class="ot">&lt;-</span> <span class="fu">cv_psis</span>(log_lik, <span class="at">chain_id =</span> chain_id)</span></code></pre></div>
-<pre><code>Warning: The ESS has been capped to avoid unstable estimates.
-Warning: The ESS has been capped to avoid unstable estimates.
-Warning: The ESS has been capped to avoid unstable estimates.
-Warning: The ESS has been capped to avoid unstable estimates.
-Warning: The ESS has been capped to avoid unstable estimates.
-Warning: The ESS has been capped to avoid unstable estimates.
-Warning: The ESS has been capped to avoid unstable estimates.
-Warning: The ESS has been capped to avoid unstable estimates.</code></pre>
+<p>The reliability check is the Pareto <span class="math inline">\(k\)</span> of the PSIS weights of each fold: it
+must be at most <code>ps_khat_threshold(S)</code>. <code>psis()</code>
+gives the usual warning when it fails. The trust rule is <span class="math inline">\(\mathrm{rmse} &lt; 1\)</span> nat and every fold
+passes the reliability check.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>psis_fit <span class="ot">&lt;-</span> <span class="fu">cv_psis</span>(log_lik, <span class="at">chain_id =</span> chain_id)</span></code></pre></div>
 <pre><code>Warning: Some Pareto k diagnostic values are too high. See help(&#39;pareto-k-diagnostic&#39;) for details.</code></pre>
-<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>psis_fit</span></code></pre></div>
+<pre><code>Warning: The elpd estimate cannot be trusted: 1 of 262 folds have a Pareto k &gt; 0.7. See
+help(&#39;cv_psis&#39;) for details.</code></pre>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>psis_fit</span></code></pre></div>
 <pre><code>
-Computed from 100 posterior draws and 262 folds using psis .
+Computed from 4000 posterior draws and 262 folds using psis.
 
      Estimate
-elpd  -881.11
-mcse     0.59
-bias     0.10
-rmse     0.60
-MC interval of elpd: [-1.26, 1.16]
+elpd  -881.84
+mcse     0.26
+bias     0.05
+rmse     0.27
+95% MC interval of elpd: [-882.4, -881.32]
 ------
+The elpd estimate cannot be trusted: 1 of 262 folds have a Pareto k &gt; 0.7. See
+help(&#39;cv_psis&#39;) for details.
+
 Pareto k diagnostic values:
                          Count Pct.    Min. ESS
-(-Inf, 0.5]   (good)     259   98.85%  25      
-   (0.5, 1]   (bad)        3    1.15%  &lt;NA&gt;    
+(-Inf, 0.7]   (good)     261   99.62%  209     
+   (0.7, 1]   (bad)        1    0.38%  &lt;NA&gt;    
    (1, Inf)   (very bad)   0    0.00%  &lt;NA&gt;    
 See help(&#39;pareto-k-diagnostic&#39;) for details.</code></pre>
 <p><code>cv_psis()</code> returns an object of class
 <code>cv_elpd</code>. All four methods return the same structure. Only
 the <code>diagnostics</code> element changes:</p>
-<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="fu">str</span>(psis_fit)</span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">str</span>(psis_fit)</span></code></pre></div>
 <pre><code>List of 5
- $ estimates  : num [1:4, 1] -881.1098 0.5915 0.0967 0.5994
+ $ estimates  : num [1:4, 1] -881.839 0.263 0.049 0.267
   ..- attr(*, &quot;dimnames&quot;)=List of 2
   .. ..$ : chr [1:4] &quot;elpd&quot; &quot;mcse&quot; &quot;bias&quot; &quot;rmse&quot;
   .. ..$ : chr &quot;Estimate&quot;
- $ pointwise  : num [1:262, 1:3] -6.812 -6.634 -3.752 -3.734 -0.896 ...
+ $ pointwise  : num [1:262, 1:3] -6.812 -6.634 -3.755 -3.736 -0.896 ...
   ..- attr(*, &quot;dimnames&quot;)=List of 2
   .. ..$ : NULL
   .. ..$ : chr [1:3] &quot;elpd&quot; &quot;mcse_elpd&quot; &quot;bias_elpd&quot;
  $ diagnostics:List of 3
-  ..$ pareto_k: num [1:262] 0.2417 0.2929 -0.2507 -0.1783 0.0568 ...
-  ..$ n_eff   : num [1:262] 88.9 85.7 94.5 96.7 56 ...
-  ..$ r_eff   : num [1:262] 0.894 0.863 0.95 0.972 0.565 ...
+  ..$ pareto_k: num [1:262] 0.0253 0.0106 0.1271 0.0902 -0.1118 ...
+  ..$ n_eff   : num [1:262] 3974 3972 3978 3981 3971 ...
+  ..$ r_eff   : num [1:262] 0.765 0.76 0.798 0.803 0.836 ...
  $ mc_error   :List of 1
-  ..$ interval: Named num [1:2] -1.26 1.16
+  ..$ interval: Named num [1:2] -882 -881
   .. ..- attr(*, &quot;names&quot;)= chr [1:2] &quot;lower&quot; &quot;upper&quot;
  $ method     : chr &quot;psis&quot;
- - attr(*, &quot;dims&quot;)= int [1:2] 100 262
+ - attr(*, &quot;dims&quot;)= int [1:2] 4000 262
  - attr(*, &quot;class&quot;)= chr &quot;cv_elpd&quot;</code></pre>
 <p>If a <code>psis</code> object for <code>-log_lik</code> already
 exists, pass it as <code>psis_object</code>. Then <code>cv_psis()</code>
-does not run <code>psis()</code> again:</p>
-<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>r_eff <span class="ot">&lt;-</span> <span class="fu">relative_eff</span>(<span class="fu">exp</span>(log_lik), <span class="at">chain_id =</span> chain_id)</span>
-<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>psis_obj <span class="ot">&lt;-</span> <span class="fu">psis</span>(<span class="sc">-</span>log_lik, <span class="at">r_eff =</span> r_eff)</span>
-<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a><span class="fu">cv_psis</span>(log_lik, <span class="at">chain_id =</span> chain_id, <span class="at">r_eff =</span> r_eff, <span class="at">psis_object =</span> psis_obj)</span></code></pre></div>
+does not run <code>psis()</code> again. The object must use
+<code>r_eff = 1</code>, the default of <code>psis()</code>:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>psis_obj <span class="ot">&lt;-</span> <span class="fu">psis</span>(<span class="sc">-</span>log_lik)</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="fu">cv_psis</span>(log_lik, <span class="at">chain_id =</span> chain_id, <span class="at">psis_object =</span> psis_obj)</span></code></pre></div>
 <pre><code>
-Computed from 100 posterior draws and 262 folds using psis .
+Computed from 4000 posterior draws and 262 folds using psis.
 
      Estimate
-elpd  -881.11
-mcse     0.59
-bias     0.10
-rmse     0.60
-MC interval of elpd: [-1.26, 1.16]
+elpd  -881.84
+mcse     0.26
+bias     0.05
+rmse     0.27
+95% MC interval of elpd: [-882.4, -881.32]
 ------
+The elpd estimate cannot be trusted: 1 of 262 folds have a Pareto k &gt; 0.7. See
+help(&#39;cv_psis&#39;) for details.
+
 Pareto k diagnostic values:
                          Count Pct.    Min. ESS
-(-Inf, 0.5]   (good)     259   98.85%  25      
-   (0.5, 1]   (bad)        3    1.15%  &lt;NA&gt;    
+(-Inf, 0.7]   (good)     261   99.62%  209     
+   (0.7, 1]   (bad)        1    0.38%  &lt;NA&gt;    
    (1, Inf)   (very bad)   0    0.00%  &lt;NA&gt;    
 See help(&#39;pareto-k-diagnostic&#39;) for details.</code></pre>
 </div>
@@ -691,23 +707,23 @@ similar share of the draws.</p>
 <p><code>mixis_alpha()</code> computes the balanced weights <span class="math inline">\(\alpha_j = \exp(e_j - \max_k e_k)\)</span> from
 the PSIS estimates <span class="math inline">\(e_j\)</span>. It takes a
 <code>cv_psis()</code> result or a <code>loo()</code> result:</p>
-<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a>alpha <span class="ot">&lt;-</span> <span class="fu">mixis_alpha</span>(psis_fit)</span>
-<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a><span class="fu">summary</span>(alpha)</span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>alpha <span class="ot">&lt;-</span> <span class="fu">mixis_alpha</span>(psis_fit)</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a><span class="fu">summary</span>(alpha)</span></code></pre></div>
 <pre><code>     Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
-0.0000007 0.0080350 0.0637974 0.2213921 0.4978120 1.0000000 </code></pre>
+4.300e-07 8.015e-03 6.442e-02 2.221e-01 4.988e-01 1.000e+00 </code></pre>
 </div>
 <div id="predicted-effective-sample-size-mixis_n_eff" class="section level2">
 <h2>Predicted effective sample size: <code>mixis_n_eff()</code></h2>
 <p><code>mixis_n_eff()</code> uses the draws of the full-data fit to
 predict the efficiency of a mixture with the given weights, before we
 fit it:</p>
-<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a>mixis_pred <span class="ot">&lt;-</span> <span class="fu">mixis_n_eff</span>(log_lik, <span class="at">alpha =</span> alpha)</span>
-<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a><span class="fu">str</span>(mixis_pred)</span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>mixis_pred <span class="ot">&lt;-</span> <span class="fu">mixis_n_eff</span>(log_lik, <span class="at">alpha =</span> alpha)</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a><span class="fu">str</span>(mixis_pred)</span></code></pre></div>
 <pre><code>List of 4
- $ r_eff   : num 1
- $ n_eff_u : num 100
- $ pareto_k: num 0.541
- $ ratio   : num 7.41</code></pre>
+ $ r_eff   : num 0.998
+ $ n_eff_u : num 3992
+ $ pareto_k: num 0.792
+ $ ratio   : num 10.4</code></pre>
 <p>The output contains</p>
 <ul>
 <li><code>r_eff</code>: the predicted relative effective sample size of
@@ -723,60 +739,68 @@ by <code>r_eff</code> of plain MixIS. A ratio near 1 means that
 balancing gives little gain. Balancing is the recommended default; the
 ratio only helps to save computation when the draws are expensive.</li>
 </ul>
-<p>Here <code>pareto_k</code> is 0.54, so the predicted effective sample
+<p>Here <code>pareto_k</code> is 0.79, so the predicted effective sample
 size is not reliable. We fit the mixture and compare the prediction with
 the realized effective sample size below.</p>
 </div>
 <div id="diagnostics-cv_mixis" class="section level2">
 <h2>Diagnostics: <code>cv_mixis()</code></h2>
 <p>We now fit the mixture with the balanced weights:</p>
-<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a>standata_mixis <span class="ot">&lt;-</span> standata</span>
-<span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a>standata_mixis<span class="sc">$</span>mixis <span class="ot">&lt;-</span> <span class="dv">1</span></span>
-<span id="cb24-3"><a href="#cb24-3" tabindex="-1"></a>standata_mixis<span class="sc">$</span>mixis_alpha <span class="ot">&lt;-</span> alpha</span>
-<span id="cb24-4"><a href="#cb24-4" tabindex="-1"></a>log_lik_mixis <span class="ot">&lt;-</span> <span class="fu">fit_log_lik</span>(standata_mixis)</span></code></pre></div>
-<pre><code>Warning: The largest R-hat is 1.19, indicating chains have not mixed.
-Running the chains for more iterations may help. See
-https://mc-stan.org/misc/warnings.html#r-hat</code></pre>
-<pre><code>Warning: Bulk Effective Samples Size (ESS) is too low, indicating posterior means and medians may be unreliable.
-Running the chains for more iterations may help. See
-https://mc-stan.org/misc/warnings.html#bulk-ess</code></pre>
-<pre><code>Warning: Tail Effective Samples Size (ESS) is too low, indicating posterior variances and tail quantiles may be unreliable.
-Running the chains for more iterations may help. See
-https://mc-stan.org/misc/warnings.html#tail-ess</code></pre>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a>standata_mixis <span class="ot">&lt;-</span> standata</span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a>standata_mixis<span class="sc">$</span>mixis <span class="ot">&lt;-</span> <span class="dv">1</span></span>
+<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a>standata_mixis<span class="sc">$</span>mixis_alpha <span class="ot">&lt;-</span> alpha</span>
+<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a>log_lik_mixis <span class="ot">&lt;-</span> <span class="fu">fit_log_lik</span>(standata_mixis)</span></code></pre></div>
 <p>The mixture can be multimodal, so MCMC can fail on it even when the
 full-data posterior is easy to sample. Check the usual MCMC convergence
 diagnostics of the mixture fit first.</p>
 <p><code>cv_mixis()</code> takes the log-likelihood at the mixture
 draws. Pass the same <code>alpha</code> that was used to fit the
 mixture:</p>
-<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" tabindex="-1"></a>mixis_fit <span class="ot">&lt;-</span> <span class="fu">cv_mixis</span>(log_lik_mixis, <span class="at">alpha =</span> alpha, <span class="at">chain_id =</span> chain_id)</span></code></pre></div>
-<pre><code>Warning: The predicted RMSE is 1.01 nat (&gt;= 1). See help(&#39;cv_mixis&#39;) for
-details.</code></pre>
-<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" tabindex="-1"></a>mixis_fit</span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a>mixis_fit <span class="ot">&lt;-</span> <span class="fu">cv_mixis</span>(log_lik_mixis, <span class="at">alpha =</span> alpha, <span class="at">chain_id =</span> chain_id)</span>
+<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a>mixis_fit</span></code></pre></div>
 <pre><code>
-Computed from 100 posterior draws and 262 folds using mixis .
+Computed from 4000 posterior draws and 262 folds using mixis.
 
      Estimate
-elpd  -884.73
-mcse     0.96
-bias     0.29
-rmse     1.01
-MC interval of elpd: [-2.18, 1.88]
-------
-The predicted RMSE is 1.01 nat (&gt;= 1). See help(&#39;cv_mixis&#39;) for details.</code></pre>
-<p>The <code>diagnostics</code> element has the Pareto <span class="math inline">\(k\)</span> diagnostic (<code>pareto_k_u</code>)
-and the effective sample size (<code>n_eff_u</code>) of the weights
-shared by all folds. A <code>pareto_k_u</code> above
-<code>ps_khat_threshold(S)</code> means that the estimate is not
-reliable. A very small <code>n_eff_u</code>, for example below 10 with
-four chains, means that the chains stay in different modes of the
-mixture.</p>
-<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" tabindex="-1"></a>mixis_fit<span class="sc">$</span>diagnostics</span></code></pre></div>
+elpd  -881.78
+mcse     0.17
+bias     0.01
+rmse     0.17
+95% MC interval of elpd: [-882.12, -881.45]</code></pre>
+<p>The estimate of fold <span class="math inline">\(i\)</span> is <span class="math inline">\(\log \bar u - \log \bar v_i\)</span>, with the
+weights <span class="math inline">\(u_s\)</span> shared by all folds and
+the fold weights <span class="math inline">\(v_{i,s}\)</span>. The MCSE
+of a fold combines both means at each draw. The shared weights make the
+fold errors strongly correlated, so the MCSE of the total is the
+infinitesimal jackknife. The bias adds up term by term: <span class="math inline">\(-\mathrm{mcse}_u^2 / 2 + \mathrm{mcse}_{v,i}^2 /
+2\)</span>.</p>
+<p>The trust rule is <span class="math inline">\(\mathrm{rmse} &lt;
+1\)</span> nat. The <code>diagnostics</code> element has the Pareto
+<span class="math inline">\(k\)</span> diagnostic
+(<code>pareto_k_u</code>) and the importance sampling effective sample
+size (<code>n_eff_u</code>) of the shared weights <span class="math inline">\(u\)</span>. A <code>pareto_k_u</code> above
+<code>ps_khat_threshold(S)</code> means that the shared weights have a
+heavy tail. <code>cv_mixis()</code> then gives a warning of the class
+<code>loo_warning_pareto_k_high</code>. This reliability check is not
+part of the trust rule.</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a>mixis_fit<span class="sc">$</span>diagnostics</span></code></pre></div>
 <pre><code>$pareto_k_u
-[1] -0.05896827
+[1] -0.3595582
 
 $n_eff_u
-[1] 96.81715</code></pre>
+[1] 3995.564</code></pre>
+<p>The realized <code>n_eff_u</code> can be compared with the prediction
+of <code>mixis_n_eff()</code>:</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a><span class="fu">c</span>(<span class="at">predicted =</span> mixis_pred<span class="sc">$</span>n_eff_u, <span class="at">realized =</span> mixis_fit<span class="sc">$</span>diagnostics<span class="sc">$</span>n_eff_u)</span></code></pre></div>
+<pre><code>predicted  realized 
+ 3992.001  3995.564 </code></pre>
+<p><code>n_eff_u</code> does not show whether the MCMC run of the
+mixture converged. For that, compute the MCMC ESS of <span class="math inline">\(u\)</span> by chains. A value below about 10 with
+four chains shows that the chains stay in different modes of the
+mixture:</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a>log_u <span class="ot">&lt;-</span> <span class="sc">-</span>matrixStats<span class="sc">::</span><span class="fu">rowLogSumExps</span>(<span class="fu">sweep</span>(<span class="sc">-</span>log_lik_mixis, <span class="dv">2</span>, <span class="fu">log</span>(alpha), <span class="st">&quot;+&quot;</span>))</span>
+<span id="cb27-2"><a href="#cb27-2" tabindex="-1"></a>posterior<span class="sc">::</span><span class="fu">ess_mean</span>(<span class="fu">matrix</span>(<span class="fu">exp</span>(log_u <span class="sc">-</span> <span class="fu">max</span>(log_u)), <span class="at">ncol =</span> <span class="dv">4</span>))</span></code></pre></div>
+<pre><code>[1] 2683.242</code></pre>
 </div>
 </div>
 <div id="brute-force-loo-cv_brute_force" class="section level1">
@@ -795,81 +819,55 @@ rarely reach the region where <span class="math inline">\(p(y_i \mid
 <p>We refit the model for the five folds with the highest Pareto <span class="math inline">\(k\)</span> values. Column <span class="math inline">\(j\)</span> of <code>log_lik_fold</code> is the
 log-likelihood of fold <code>folds[j]</code> at the draws of the refit
 without that fold:</p>
-<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" tabindex="-1"></a>folds <span class="ot">&lt;-</span> <span class="fu">order</span>(psis_fit<span class="sc">$</span>diagnostics<span class="sc">$</span>pareto_k, <span class="at">decreasing =</span> <span class="cn">TRUE</span>)[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>]</span>
-<span id="cb34-2"><a href="#cb34-2" tabindex="-1"></a>log_lik_fold <span class="ot">&lt;-</span> <span class="fu">sapply</span>(folds, <span class="cf">function</span>(i) {</span>
-<span id="cb34-3"><a href="#cb34-3" tabindex="-1"></a>  standata_i <span class="ot">&lt;-</span> standata</span>
-<span id="cb34-4"><a href="#cb34-4" tabindex="-1"></a>  standata_i<span class="sc">$</span>w[i] <span class="ot">&lt;-</span> <span class="dv">0</span></span>
-<span id="cb34-5"><a href="#cb34-5" tabindex="-1"></a>  <span class="fu">fit_log_lik</span>(standata_i)[, i]</span>
-<span id="cb34-6"><a href="#cb34-6" tabindex="-1"></a>})</span></code></pre></div>
-<pre><code>Warning: The largest R-hat is 1.12, indicating chains have not mixed.
-Running the chains for more iterations may help. See
-https://mc-stan.org/misc/warnings.html#r-hat</code></pre>
-<pre><code>Warning: Bulk Effective Samples Size (ESS) is too low, indicating posterior means and medians may be unreliable.
-Running the chains for more iterations may help. See
-https://mc-stan.org/misc/warnings.html#bulk-ess</code></pre>
-<pre><code>Warning: Tail Effective Samples Size (ESS) is too low, indicating posterior variances and tail quantiles may be unreliable.
-Running the chains for more iterations may help. See
-https://mc-stan.org/misc/warnings.html#tail-ess</code></pre>
-<pre><code>Warning: The largest R-hat is 1.18, indicating chains have not mixed.
-Running the chains for more iterations may help. See
-https://mc-stan.org/misc/warnings.html#r-hat</code></pre>
-<pre><code>Warning: Bulk Effective Samples Size (ESS) is too low, indicating posterior means and medians may be unreliable.
-Running the chains for more iterations may help. See
-https://mc-stan.org/misc/warnings.html#bulk-ess</code></pre>
-<pre><code>Warning: Tail Effective Samples Size (ESS) is too low, indicating posterior variances and tail quantiles may be unreliable.
-Running the chains for more iterations may help. See
-https://mc-stan.org/misc/warnings.html#tail-ess</code></pre>
-<pre><code>Warning: The largest R-hat is 1.11, indicating chains have not mixed.
-Running the chains for more iterations may help. See
-https://mc-stan.org/misc/warnings.html#r-hat</code></pre>
-<pre><code>Warning: Bulk Effective Samples Size (ESS) is too low, indicating posterior means and medians may be unreliable.
-Running the chains for more iterations may help. See
-https://mc-stan.org/misc/warnings.html#bulk-ess</code></pre>
-<pre><code>Warning: Tail Effective Samples Size (ESS) is too low, indicating posterior variances and tail quantiles may be unreliable.
-Running the chains for more iterations may help. See
-https://mc-stan.org/misc/warnings.html#tail-ess</code></pre>
-<pre><code>Warning: The largest R-hat is 1.16, indicating chains have not mixed.
-Running the chains for more iterations may help. See
-https://mc-stan.org/misc/warnings.html#r-hat</code></pre>
-<pre><code>Warning: Bulk Effective Samples Size (ESS) is too low, indicating posterior means and medians may be unreliable.
-Running the chains for more iterations may help. See
-https://mc-stan.org/misc/warnings.html#bulk-ess</code></pre>
-<pre><code>Warning: Tail Effective Samples Size (ESS) is too low, indicating posterior variances and tail quantiles may be unreliable.
-Running the chains for more iterations may help. See
-https://mc-stan.org/misc/warnings.html#tail-ess</code></pre>
-<pre><code>Warning: The largest R-hat is 1.12, indicating chains have not mixed.
-Running the chains for more iterations may help. See
-https://mc-stan.org/misc/warnings.html#r-hat</code></pre>
-<pre><code>Warning: Bulk Effective Samples Size (ESS) is too low, indicating posterior means and medians may be unreliable.
-Running the chains for more iterations may help. See
-https://mc-stan.org/misc/warnings.html#bulk-ess</code></pre>
-<pre><code>Warning: Tail Effective Samples Size (ESS) is too low, indicating posterior variances and tail quantiles may be unreliable.
-Running the chains for more iterations may help. See
-https://mc-stan.org/misc/warnings.html#tail-ess</code></pre>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" tabindex="-1"></a>folds <span class="ot">&lt;-</span> <span class="fu">order</span>(psis_fit<span class="sc">$</span>diagnostics<span class="sc">$</span>pareto_k, <span class="at">decreasing =</span> <span class="cn">TRUE</span>)[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>]</span>
+<span id="cb29-2"><a href="#cb29-2" tabindex="-1"></a>log_lik_fold <span class="ot">&lt;-</span> <span class="fu">sapply</span>(folds, <span class="cf">function</span>(i) {</span>
+<span id="cb29-3"><a href="#cb29-3" tabindex="-1"></a>  standata_i <span class="ot">&lt;-</span> standata</span>
+<span id="cb29-4"><a href="#cb29-4" tabindex="-1"></a>  standata_i<span class="sc">$</span>w[i] <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb29-5"><a href="#cb29-5" tabindex="-1"></a>  <span class="fu">fit_log_lik</span>(standata_i)[, i]</span>
+<span id="cb29-6"><a href="#cb29-6" tabindex="-1"></a>})</span></code></pre></div>
+<p>The values <span class="math inline">\(p(y_i \mid
+\theta_{-i}^s)\)</span> can have a heavy right tail, so the MCSE of a
+fold uses a generalized Pareto fit to the largest values. The fitted
+tail is truncated at the smaller of two points: the largest plausible
+value of <span class="math inline">\(p(y_i \mid \theta)\)</span>, and
+the 95% quantile of the largest tail draw. The ESS of the values, with
+<code>chain_id</code>, replaces the number of draws. The bias of a fold
+is <span class="math inline">\(-\mathrm{mcse}^2 / 2\)</span>, so the
+estimate is biased downward. Every fold has its own refit, so the MCSE
+of the total is the root sum of squares of the fold MCSEs.</p>
 <p><code>cv_brute_force()</code> takes this matrix. The optional
 <code>log_lik_full</code> gives the log-likelihood of the same folds at
-the full-data draws. Its largest value bounds the tail of the MCSE
-estimate:</p>
-<div class="sourceCode" id="cb50"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" tabindex="-1"></a>bf_fit <span class="ot">&lt;-</span> <span class="fu">cv_brute_force</span>(log_lik_fold, <span class="at">log_lik_full =</span> log_lik[, folds])</span>
-<span id="cb50-2"><a href="#cb50-2" tabindex="-1"></a>bf_fit</span></code></pre></div>
+the full-data draws. Its largest value is the largest plausible value of
+<span class="math inline">\(p(y_i \mid \theta)\)</span>. Without it,
+only the 95% quantile truncates the tail:</p>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" tabindex="-1"></a>bf_fit <span class="ot">&lt;-</span> <span class="fu">cv_brute_force</span>(</span>
+<span id="cb30-2"><a href="#cb30-2" tabindex="-1"></a>  log_lik_fold, <span class="at">log_lik_full =</span> log_lik[, folds], <span class="at">chain_id =</span> chain_id</span>
+<span id="cb30-3"><a href="#cb30-3" tabindex="-1"></a>)</span>
+<span id="cb30-4"><a href="#cb30-4" tabindex="-1"></a>bf_fit</span></code></pre></div>
 <pre><code>
-Computed from 100 posterior draws and 5 folds using brute_force .
+Computed from 4000 posterior draws and 5 folds using brute_force.
 
      Estimate
-elpd   -44.13
-mcse     0.55
-bias    -0.15
-rmse     0.57
-MC interval of elpd: [-1.08, 1.23]</code></pre>
-<p>The diagnostics of <code>cv_brute_force()</code> contain
+elpd   -45.27
+mcse     0.18
+bias    -0.02
+rmse     0.18
+95% MC interval of elpd: [-45.63, -44.9]</code></pre>
+<p>The trust rule is <span class="math inline">\(\mathrm{rmse} &lt;
+1\)</span> nat. Brute-force LOO has no reliability checks. The
+diagnostics of <code>cv_brute_force()</code> contain
 <code>pareto_k</code>, the shape of the generalized Pareto fit to the
 upper tail of <span class="math inline">\(p(y_i \mid \theta^s)\)</span>.
-The MCSE and the bias use this fit. However, it should
-<strong>not</strong> be used in a decision rule.
-<!--TODO: Do we want to leave the diagnostics here empty to not confuse users?--></p>
-<div class="sourceCode" id="cb52"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" tabindex="-1"></a>bf_fit<span class="sc">$</span>diagnostics</span></code></pre></div>
+The MCSE and the bias use this fit. However, it is <strong>not</strong>
+part of the trust rule. The diagnostics also contain <code>r_eff</code>,
+the relative ESS of <span class="math inline">\(p(y_i \mid
+\theta^s)\)</span> in each fold.</p>
+<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" tabindex="-1"></a>bf_fit<span class="sc">$</span>diagnostics</span></code></pre></div>
 <pre><code>$pareto_k
-[1]  1.24738647  0.12303450 -0.05565375  0.03529565  0.11971207</code></pre>
+[1]  0.64872026  0.22112323 -0.08386990 -0.14395495 -0.04495786
+
+$r_eff
+[1] 0.5211290 0.7904497 0.6289868 0.9327548 0.7141879</code></pre>
 </div>
 <div id="cv-bridge-cv_bridge" class="section level1">
 <h1>CV bridge: <code>cv_bridge()</code></h1>
@@ -891,38 +889,43 @@ left-out group.</p>
 <p><code>cv_bridge()</code> takes the same two matrices as
 <code>cv_brute_force()</code>, but <code>log_lik_full</code> is
 required:</p>
-<div class="sourceCode" id="cb54"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" tabindex="-1"></a>bridge_fit <span class="ot">&lt;-</span> <span class="fu">cv_bridge</span>(log_lik_fold, <span class="at">log_lik_full =</span> log_lik[, folds],</span>
-<span id="cb54-2"><a href="#cb54-2" tabindex="-1"></a>                        <span class="at">chain_id =</span> chain_id)</span></code></pre></div>
-<pre><code>Warning: The ESS has been capped to avoid unstable estimates.
-Warning: The ESS has been capped to avoid unstable estimates.</code></pre>
-<div class="sourceCode" id="cb56"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" tabindex="-1"></a>bridge_fit</span></code></pre></div>
+<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" tabindex="-1"></a>bridge_fit <span class="ot">&lt;-</span> <span class="fu">cv_bridge</span>(log_lik_fold, <span class="at">log_lik_full =</span> log_lik[, folds],</span>
+<span id="cb34-2"><a href="#cb34-2" tabindex="-1"></a>                        <span class="at">chain_id =</span> chain_id)</span>
+<span id="cb34-3"><a href="#cb34-3" tabindex="-1"></a>bridge_fit</span></code></pre></div>
 <pre><code>
-Computed from 100 posterior draws and 5 folds using cv_bridge .
+Computed from 4000 posterior draws and 5 folds using cv_bridge.
 
      Estimate
-elpd   -44.54
-mcse     0.35
+elpd   -45.23
+mcse     0.05
 bias     0.00
-rmse     0.35
-MC interval of elpd: [-0.68, 0.68]</code></pre>
+rmse     0.05
+95% MC interval of elpd: [-45.32, -45.14]</code></pre>
 <p>The CV bridge has no detectable finite-sample bias, so
-<code>bias_elpd</code> is 0. The <code>mcse_elpd</code> of a fold is
-well calibrated up to about 0.3.</p>
+<code>bias_elpd</code> is 0. The MCSE of a fold is the delta method
+applied to the two means of the bridge estimator. The full-data draws
+enter every fold, so the MCSE of the total is the infinitesimal
+jackknife over these shared draws, plus the variance from the refit
+draws of each fold.</p>
 <p>If the two fits have different chains, give the chains of the
 full-data draws in <code>chain_id_full</code>.</p>
 <p>The <code>diagnostics</code> element has two vectors:</p>
 <ul>
-<li><code>gap</code>: the distance, in nats, between the median
-log-likelihood of the fold at the refit draws and at the full-data
-draws. A large gap means that the two posteriors do not overlap. Above
-about 50 nats the estimate can be biased. A fold with a gap above 500
-gets <code>NA</code>;</li>
+<li><code>gap</code>: the cross-density gap, the distance in nats
+between the median log-likelihood of the fold at the refit draws and at
+the full-data draws. A large gap means that the two posteriors do not
+overlap. Above 50 nats the estimate can be biased although its MCSE is
+small. A fold with a gap above 500 gets <code>NA</code>;</li>
 <li><code>converged</code>: whether the iterative bridge estimate
-converged.</li>
+converged. A fold that does not converge gets <code>NA</code>.</li>
 </ul>
-<div class="sourceCode" id="cb58"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" tabindex="-1"></a>bridge_fit<span class="sc">$</span>diagnostics</span></code></pre></div>
+<p>The reliability checks are per fold: the estimate is finite, its MCSE
+is below 0.3, and its gap is at most 50 nats. A fold is trusted when it
+passes all checks, and the estimate is trusted when every fold is
+trusted. The CV bridge has no RMSE rule.</p>
+<div class="sourceCode" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" tabindex="-1"></a>bridge_fit<span class="sc">$</span>diagnostics</span></code></pre></div>
 <pre><code>$gap
-[1] 5.425557216 0.885036162 0.093203440 0.004710664 0.034492803
+[1] 5.825268179 2.278481838 0.727034279 0.099498158 0.007354325
 
 $converged
 [1] TRUE TRUE TRUE TRUE TRUE</code></pre>
@@ -931,16 +934,16 @@ $converged
 <h1>The <code>cv_elpd</code> object</h1>
 <p>All four functions return an object of class <code>&quot;cv_elpd&quot;</code>
 with the same structure:</p>
-<div class="sourceCode" id="cb60"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" tabindex="-1"></a><span class="fu">str</span>(<span class="fu">unclass</span>(bf_fit), <span class="at">max.level =</span> <span class="dv">1</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb38"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" tabindex="-1"></a><span class="fu">str</span>(<span class="fu">unclass</span>(bf_fit), <span class="at">max.level =</span> <span class="dv">1</span>)</span></code></pre></div>
 <pre><code>List of 5
- $ estimates  : num [1:4, 1] -44.135 0.549 -0.151 0.569
+ $ estimates  : num [1:4, 1] -45.2718 0.1814 -0.0165 0.1821
   ..- attr(*, &quot;dimnames&quot;)=List of 2
- $ pointwise  : num [1:5, 1:3] -14.61 -9.21 -7.4 -5.97 -6.94 ...
+ $ pointwise  : num [1:5, 1:3] -15.11 -12.16 -8.97 -5.38 -3.64 ...
   ..- attr(*, &quot;dimnames&quot;)=List of 2
- $ diagnostics:List of 1
+ $ diagnostics:List of 2
  $ mc_error   :List of 1
  $ method     : chr &quot;brute_force&quot;
- - attr(*, &quot;dims&quot;)= int [1:2] 100 5</code></pre>
+ - attr(*, &quot;dims&quot;)= int [1:2] 4000 5</code></pre>
 <table>
 <colgroup>
 <col width="50%" />
@@ -992,49 +995,45 @@ do not correct the estimate;</li>
 \mathrm{mcse}^2}\)</span>.</li>
 </ul>
 <p>The <code>interval</code> in <code>mc_error</code> is an approximate
-95% interval for the exact elpd, given as offsets from the estimate.</p>
-<div class="sourceCode" id="cb62"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" tabindex="-1"></a>psis_fit<span class="sc">$</span>estimates</span></code></pre></div>
+95% interval for the exact elpd. It is wider on the side to which the
+bias points: for an upward bias, the exact elpd is more likely below the
+estimate.</p>
+<div class="sourceCode" id="cb40"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" tabindex="-1"></a>psis_fit<span class="sc">$</span>estimates</span></code></pre></div>
 <pre><code>          Estimate
-elpd -881.10977998
-mcse    0.59149307
-bias    0.09673526
-rmse    0.59935112</code></pre>
-<div class="sourceCode" id="cb64"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" tabindex="-1"></a>psis_fit<span class="sc">$</span>mc_error</span></code></pre></div>
+elpd -881.83853147
+mcse    0.26285337
+bias    0.04901941
+rmse    0.26738511</code></pre>
+<div class="sourceCode" id="cb42"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" tabindex="-1"></a>psis_fit<span class="sc">$</span>mc_error</span></code></pre></div>
 <pre><code>$interval
     lower     upper 
--1.256062  1.159326 </code></pre>
+-882.4027 -881.3233 </code></pre>
 <p><code>print()</code> shows the <code>estimates</code> and the
-interval. For <code>cv_psis()</code>, it also shows the Pareto <span class="math inline">\(k\)</span> table. When the decision rule of the
-method fails, the function gives a warning, and <code>print()</code>
-repeats the message:</p>
-<div class="sourceCode" id="cb66"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" tabindex="-1"></a>mixis_fit</span></code></pre></div>
-<pre><code>
-Computed from 100 posterior draws and 262 folds using mixis .
-
-     Estimate
-elpd  -884.73
-mcse     0.96
-bias     0.29
-rmse     1.01
-MC interval of elpd: [-2.18, 1.88]
-------
-The predicted RMSE is 1.01 nat (&gt;= 1). See help(&#39;cv_mixis&#39;) for details.</code></pre>
+interval. For <code>cv_psis()</code>, it also shows the Pareto <span class="math inline">\(k\)</span> table. When the trust rule or a
+reliability check of the method fails, the function gives a warning, and
+<code>print()</code> repeats the message, as for <code>psis_fit</code>
+above. When all checks pass, as for <code>mixis_fit</code>,
+<code>print()</code> shows no message.</p>
 <p>Finally, we can compare the <code>elpd</code> for the different
 methods:</p>
-<div class="sourceCode" id="cb68"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" tabindex="-1"></a>cmp <span class="ot">&lt;-</span> <span class="fu">cbind</span>(</span>
-<span id="cb68-2"><a href="#cb68-2" tabindex="-1"></a>  <span class="at">psis =</span> psis_fit<span class="sc">$</span>pointwise[folds, <span class="st">&quot;elpd&quot;</span>],</span>
-<span id="cb68-3"><a href="#cb68-3" tabindex="-1"></a>  <span class="at">mixis =</span> mixis_fit<span class="sc">$</span>pointwise[folds, <span class="st">&quot;elpd&quot;</span>],</span>
-<span id="cb68-4"><a href="#cb68-4" tabindex="-1"></a>  <span class="at">brute_force =</span> bf_fit<span class="sc">$</span>pointwise[, <span class="st">&quot;elpd&quot;</span>],</span>
-<span id="cb68-5"><a href="#cb68-5" tabindex="-1"></a>  <span class="at">bridge =</span> bridge_fit<span class="sc">$</span>pointwise[, <span class="st">&quot;elpd&quot;</span>]</span>
-<span id="cb68-6"><a href="#cb68-6" tabindex="-1"></a>)</span>
-<span id="cb68-7"><a href="#cb68-7" tabindex="-1"></a><span class="fu">rownames</span>(cmp) <span class="ot">&lt;-</span> folds</span>
-<span id="cb68-8"><a href="#cb68-8" tabindex="-1"></a><span class="fu">round</span>(cmp, <span class="dv">2</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb44"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" tabindex="-1"></a>cmp <span class="ot">&lt;-</span> <span class="fu">cbind</span>(</span>
+<span id="cb44-2"><a href="#cb44-2" tabindex="-1"></a>  <span class="at">psis =</span> psis_fit<span class="sc">$</span>pointwise[folds, <span class="st">&quot;elpd&quot;</span>],</span>
+<span id="cb44-3"><a href="#cb44-3" tabindex="-1"></a>  <span class="at">mixis =</span> mixis_fit<span class="sc">$</span>pointwise[folds, <span class="st">&quot;elpd&quot;</span>],</span>
+<span id="cb44-4"><a href="#cb44-4" tabindex="-1"></a>  <span class="at">brute_force =</span> bf_fit<span class="sc">$</span>pointwise[, <span class="st">&quot;elpd&quot;</span>],</span>
+<span id="cb44-5"><a href="#cb44-5" tabindex="-1"></a>  <span class="at">bridge =</span> bridge_fit<span class="sc">$</span>pointwise[, <span class="st">&quot;elpd&quot;</span>]</span>
+<span id="cb44-6"><a href="#cb44-6" tabindex="-1"></a>)</span>
+<span id="cb44-7"><a href="#cb44-7" tabindex="-1"></a><span class="fu">rownames</span>(cmp) <span class="ot">&lt;-</span> folds</span>
+<span id="cb44-8"><a href="#cb44-8" tabindex="-1"></a><span class="fu">round</span>(cmp, <span class="dv">2</span>)</span></code></pre></div>
 <pre><code>      psis  mixis brute_force bridge
-261 -14.49 -16.80      -14.61 -15.15
-235  -8.98  -9.16       -9.21  -9.08
-241  -7.41  -7.36       -7.40  -7.41
-70   -5.98  -5.99       -5.97  -5.97
-77   -6.92  -6.94       -6.94  -6.93</code></pre>
+261 -14.98 -15.01      -15.11 -15.12
+93  -12.09 -12.03      -12.16 -12.13
+235  -8.94  -8.99       -8.97  -8.96
+104  -5.37  -5.37       -5.38  -5.38
+166  -3.64  -3.64       -3.64  -3.64</code></pre>
+<p>PSIS fails its trust rule: fold 261 has a Pareto <span class="math inline">\(k\)</span> of 0.88. The other three methods pass
+their trust rules. For this fold, the PSIS estimate is higher than the
+brute-force and CV bridge estimates, as the upward bias of PSIS
+predicts.</p>
 </div>
 <div id="references" class="section level1">
 <h1>References</h1>
