@@ -71,22 +71,6 @@
   )
 }
 
-#' Pareto \eqn{\hat k} of the right tail of `exp(lw)`
-#'
-#' The PSIS \eqn{\hat k} of `do_psis_i()`; `NA` when it cannot be estimated.
-#'
-#' @noRd
-#' @param lw Log of the draws.
-#' @param r_eff Relative efficiency; sets the tail length.
-#'
-.right_tail_khat <- function(lw, r_eff = 1) {
-  if (!all(is.finite(lw))) {
-    return(NA_real_)
-  }
-  khat <- do_psis_i(lw, n_pareto(r_eff, length(lw)))$pareto_k
-  if (is.finite(khat)) khat else NA_real_
-}
-
 #' GPD fit to the largest draws
 #'
 #' @noRd

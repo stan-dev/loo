@@ -68,7 +68,9 @@ cv_mixis <- function(x, alpha = NULL, chain_id = NULL) {
     mcse_total <- NA_real_
   }
   diagnostics <- list(
-    pareto_k_u = .right_tail_khat(log_u),
+    pareto_k_u = posterior::pareto_khat(
+      log_u, tail = "right", r_eff = 1, are_log_weights = TRUE
+    ),
     n_eff_u = psis_n_eff(exp(log_u - matrixStats::logSumExp(log_u)))
   )
   out <- .cv_elpd_object(pointwise, mcse_total, diagnostics, "mixis", S)
@@ -143,7 +145,9 @@ mixis_n_eff <- function(x, alpha, ndraws = NULL) {
   r_eff <- exp(-(logMeanExp(log_m) + logMeanExp(-log_m)))
   list(
     r_eff = r_eff, n_eff_u = ndraws * r_eff,
-    pareto_k = .right_tail_khat(log_m)
+    pareto_k = posterior::pareto_khat(
+      log_m, tail = "right", r_eff = 1, are_log_weights = TRUE
+    )
   )
 }
 
