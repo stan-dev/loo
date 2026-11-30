@@ -88,7 +88,8 @@ you need posterior predictions on held-out folds). \code{elpd_kfold} and
 \code{p_kfold} come from the \code{kfold} object and are reported by default or when
 \code{measures} names "elpd";
 additional measures require the same optional inputs as
-\code{\link[=insample_pred_measure]{insample_pred_measure()}}.
+\code{\link[=insample_pred_measure]{insample_pred_measure()}}. Pass training \code{log_lik} only for a custom measure
+with a \code{log_lik} argument.
 }
 \details{
 For distributional measures on held-out folds, obtain posterior predictions

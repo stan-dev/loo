@@ -90,8 +90,8 @@ Supply \code{log_lik_test} from log predictive densities evaluated on the holdou
 set (e.g. \code{brms::log_lik(fit, newdata = test_data)}). This is required for
 \code{elpd_test}, \code{mlpd_test} and \code{ic_test}. Optional distributional and
 point-prediction measures use observed and predicted values on the test set
-only. Pass training \code{log_lik} only when an additional measure needs log
-predictive densities from the training fit.
+only. Pass training \code{log_lik} only for a custom measure with a \code{log_lik}
+argument.
 }
 \details{
 \code{elpd_test} is computed from \code{log_lik_test} on the holdout
@@ -128,7 +128,6 @@ if (requireNamespace("brms", quietly = TRUE)) {
     y = test$Reaction,
     yrep = brms::posterior_predict(fit, newdata = test),
     epred = brms::posterior_epred(fit, newdata = test),
-    log_lik = brms::log_lik(fit),
     log_lik_test = brms::log_lik(fit, newdata = test),
     measures = c("rmse", "r2")
   )

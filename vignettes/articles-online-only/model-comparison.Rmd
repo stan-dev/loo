@@ -626,7 +626,6 @@ test_measure <- function(fit, measure) {
     y = roaches_test$y,
     yrep = brms::posterior_predict(fit_train, newdata = roaches_test),
     epred = brms::posterior_epred(fit_train, newdata = roaches_test),
-    log_lik = brms::log_lik(fit_train),
     log_lik_test = brms::log_lik(fit_train, newdata = roaches_test),
     measures = measure
   )

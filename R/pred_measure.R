@@ -238,7 +238,8 @@ loo_pred_measure <- function(y = NULL, yrep = NULL, epred = NULL,
 #' `p_kfold` come from the `kfold` object and are reported by default or when
 #' `measures` names "elpd";
 #' additional measures require the same optional inputs as
-#' [insample_pred_measure()].
+#' [insample_pred_measure()]. Pass training `log_lik` only for a custom measure
+#' with a `log_lik` argument.
 #'
 #' @inheritParams pred_measure_params
 #'
@@ -311,8 +312,8 @@ kfold_pred_measure <- function(y = NULL, yrep = NULL, epred = NULL,
 #' set (e.g. `brms::log_lik(fit, newdata = test_data)`). This is required for
 #' `elpd_test`, `mlpd_test` and `ic_test`. Optional distributional and
 #' point-prediction measures use observed and predicted values on the test set
-#' only. Pass training `log_lik` only when an additional measure needs log
-#' predictive densities from the training fit.
+#' only. Pass training `log_lik` only for a custom measure with a `log_lik`
+#' argument.
 #'
 #' @inheritParams pred_measure_params
 #'
@@ -342,7 +343,6 @@ kfold_pred_measure <- function(y = NULL, yrep = NULL, epred = NULL,
 #'     y = test$Reaction,
 #'     yrep = brms::posterior_predict(fit, newdata = test),
 #'     epred = brms::posterior_epred(fit, newdata = test),
-#'     log_lik = brms::log_lik(fit),
 #'     log_lik_test = brms::log_lik(fit, newdata = test),
 #'     measures = c("rmse", "r2")
 #'   )
