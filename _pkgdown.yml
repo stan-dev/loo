@@ -26,7 +26,6 @@ articles:
       - loo2-large-data
       - loo2-moment-matching
       - loo2-mixis
-      - articles-online-only/loo2-cv-diags
   - title: Frequently asked questions
     contents:
       - faq
