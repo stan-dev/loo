@@ -57,14 +57,16 @@ cv_mixis <- function(x, alpha = NULL, chain_id = NULL) {
   rel_u <- (u - mean(u)) / mean(u)
   rel_v <- sweep(sweep(v, 2, colMeans(v)), 2, colMeans(v), "/")
 
-  var_u <- .ij_variance(rel_u / S, chain_id, fallback = NA_real_)
-  var_v <- apply(rel_v, 2, function(x) .ij_variance(x / S, chain_id))
-  mcse <- apply(rel_u - rel_v, 2, function(x) {
-    sqrt(.ij_variance(x / S, chain_id, fallback = NA_real_))
+  .collect_warnings({
+    var_u <- .ij_variance(rel_u / S, chain_id, fallback = NA_real_)
+    var_v <- apply(rel_v, 2, function(x) .ij_variance(x / S, chain_id))
+    mcse <- apply(rel_u - rel_v, 2, function(x) {
+      sqrt(.ij_variance(x / S, chain_id, fallback = NA_real_))
+    })
+    mcse_total <- sqrt(.ij_variance(
+      (N * rel_u - rowSums(rel_v)) / S, chain_id, fallback = NA_real_
+    ))
   })
-  mcse_total <- sqrt(.ij_variance(
-    (N * rel_u - rowSums(rel_v)) / S, chain_id, fallback = NA_real_
-  ))
 
   pointwise <- cbind(
     elpd = elpd, mcse_elpd = mcse, bias_elpd = var_v / 2 - var_u / 2

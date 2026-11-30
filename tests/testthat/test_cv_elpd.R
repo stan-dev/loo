@@ -222,3 +222,33 @@ test_that("cv_elpd trust rules fire at their thresholds", {
     rules(fits$cv_bridge, elpd = NA, mcse = 0.5, gap = 600)
   })
 })
+
+test_that("cv_elpd functions signal each posterior warning class once", {
+  local_mocked_bindings(.n_eff_of_mean = function(x, chain_id, ...) {
+    warning(structure(
+      class = c(
+        "posterior_warning_ess_capped", "posterior_warning", "warning",
+        "condition"
+      ),
+      list(message = "The ESS has been capped.", call = NULL)
+    ))
+    length(x)
+  })
+  case <- normal_loo_case()
+  set.seed(3)
+  ll_full <- normal_log_lik(case, normal_draws_full(case, 100))
+  ll_fold <- normal_log_lik_fold(case, 100)
+  # the ESS calls: psis N + 1, mixis 2 N + 2, brute force N, bridge 5 N + 1
+  N <- case$N
+  calls <- list(
+    list(function() cv_psis(ll_full), N + 1),
+    list(function() cv_mixis(ll_full), 2 * N + 2),
+    list(function() cv_brute_force(ll_fold), N),
+    list(function() cv_bridge(ll_fold, ll_full), 5 * N + 1)
+  )
+  for (call in calls) {
+    capped <- grep("capped", capture_warnings(call[[1]]()), value = TRUE)
+    expect_length(capped, 1)
+    expect_match(capped, paste0("(", call[[2]], " times)"), fixed = TRUE)
+  }
+})

@@ -68,7 +68,9 @@ cv_brute_force <- function(x, log_lik_full = NULL, chain_id = NULL) {
   }
 
   likelihood <- exp(sweep(ll, 2, matrixStats::colMaxs(ll)))
-  r_eff <- apply(likelihood, 2, .n_eff_of_mean, chain_id = chain_id) / S
+  r_eff <- .collect_warnings(
+    apply(likelihood, 2, .n_eff_of_mean, chain_id = chain_id)
+  ) / S
   r_eff <- pmin(pmax(r_eff, 1e-3), 1)
   per_fold <- lapply(seq_len(N), function(i) {
     .log_mean_diags(

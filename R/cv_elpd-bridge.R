@@ -64,22 +64,26 @@ cv_bridge <- function(
   .assert_chain_id(chain_id_full, S)
   checkmate::assert_number(gap_na, lower = 0)
 
-  folds <- lapply(seq_len(N), function(i) {
-    .cv_bridge_i(
-      ll[, i], log_lik_full[, i], gap_na
-    )
-  })
-  influence <- lapply(folds, `[[`, "influence")
-  mcse <- vapply(folds, `[[`, numeric(1), "mcse")
+  .collect_warnings({
+    folds <- lapply(seq_len(N), function(i) {
+      .cv_bridge_i(
+        ll[, i], log_lik_full[, i], gap_na
+      )
+    })
+    influence <- lapply(folds, `[[`, "influence")
+    mcse <- vapply(folds, `[[`, numeric(1), "mcse")
 
-  mcse_total <- NA_real_
-  if (all(is.finite(mcse))) {
-    psi_full <- Reduce(`+`, lapply(influence, `[[`, "full"))
-    var_fold <- vapply(
-      influence, function(x) .ij_variance(x$fold, chain_id), numeric(1)
-    )
-    mcse_total <- sqrt(.ij_variance(psi_full, chain_id_full) + sum(var_fold))
-  }
+    mcse_total <- NA_real_
+    if (all(is.finite(mcse))) {
+      psi_full <- Reduce(`+`, lapply(influence, `[[`, "full"))
+      var_fold <- vapply(
+        influence, function(x) .ij_variance(x$fold, chain_id), numeric(1)
+      )
+      mcse_total <- sqrt(
+        .ij_variance(psi_full, chain_id_full) + sum(var_fold)
+      )
+    }
+  })
 
   pointwise <- cbind(
     elpd = vapply(folds, `[[`, numeric(1), "elpd"),

@@ -59,10 +59,12 @@ cv_psis <- function(x, chain_id = NULL, psis_object = NULL) {
 
   # influence of draw s on elpd_i: w_is * (p_is / p_i - 1), summed over folds
   influence <- exp(sweep(ll + lw, 2, elpd)) - exp(lw)
-  r_eff <- apply(influence, 2, .n_eff_of_mean, chain_id = chain_id) / S
+  .collect_warnings({
+    r_eff <- apply(influence, 2, .n_eff_of_mean, chain_id = chain_id) / S
+    mcse_total <- sqrt(.ij_variance(rowSums(influence), chain_id))
+  })
   r_eff <- pmin(pmax(r_eff, 1e-3), 1)
   mcse <- sqrt(colSums(influence^2) / r_eff)
-  mcse_total <- sqrt(.ij_variance(rowSums(influence), chain_id))
 
   pointwise <- cbind(
     elpd = elpd, mcse_elpd = mcse, bias_elpd = mcse_trunc^2 / (2 * r_eff)
