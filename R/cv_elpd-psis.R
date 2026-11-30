@@ -58,7 +58,6 @@ cv_psis <- function(x, chain_id = NULL, psis_object = NULL) {
   })
   mcse_trunc <- vapply(per_fold, `[[`, numeric(1), "mcse")
 
-  # influence of draw s on elpd_i: w_is * (p_is / p_i - 1), summed over folds
   influence <- exp(sweep(ll + lw, 2, elpd)) - exp(lw)
   .collect_warnings({
     r_eff <- apply(influence, 2, .n_eff_of_mean, chain_id = chain_id) / S

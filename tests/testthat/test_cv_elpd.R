@@ -252,3 +252,9 @@ test_that("cv_elpd functions signal each posterior warning class once", {
     expect_match(capped, paste0("(", call[[2]], " times)"), fixed = TRUE)
   }
 })
+
+test_that(".log_mean_diags() gives NA below 50 draws", {
+  set.seed(1)
+  expect_true(all(is.na(unlist(.log_mean_diags(rexp(49))))))
+  expect_true(is.finite(.log_mean_diags(rexp(50))$mcse))
+})
