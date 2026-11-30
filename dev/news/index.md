@@ -2,6 +2,11 @@
 
 ## loo (development version)
 
+- Use
+  [`posterior::is_constant()`](https://mc-stan.org/posterior/reference/is_constant.html)
+  instead of a copy in loo and require posterior \>= 1.8.0 by
+  [@soujasK](https://github.com/soujasK) in
+  [\#433](https://github.com/stan-dev/loo/issues/433)
 - Handle errors of the user functions in
   [`loo_moment_match()`](https://mc-stan.org/loo/dev/reference/loo_moment_match.md)
   by [@avehtari](https://github.com/avehtari) in
