@@ -33,6 +33,9 @@ of the likelihood of each fold, limited to \eqn{[0.001, 1]}.
 
 The total MCSE is the root sum of squares:
 the refits have independent draws.
+The per-fold MCSE is the truncated-GPD MCSE, and the per-fold bias is
+\eqn{-\mathrm{mcse}^2 / 2}. Without \code{log_lik_full}, the tail is
+truncated only at the 95\% quantile of the largest tail draw.
 }
 \description{
 Monte Carlo diagnostics of brute-force LOO

@@ -28,6 +28,9 @@ importance sampling ESS of \eqn{u} (see \code{\link[=mixis_n_eff]{mixis_n_eff()}
 \item \code{method}: \code{"mixis"}.
 }
 
+The per-fold MCSE is \eqn{\mathrm{sd}(d_i) / \sqrt{\mathrm{ESS}(d_i)}}
+with \eqn{d_{i,s} = u_s / \bar u - v_{i,s} / \bar v_i}. The per-fold
+bias is \eqn{(\mathrm{mcse}_{v_i}^2 - \mathrm{mcse}_u^2) / 2}.
 The total MCSE is the joint total of
 \eqn{u} and all \eqn{v_i}. When the ESS of \eqn{u} or of the
 influences cannot be computed, the MCSE and the bias are \code{NA}.

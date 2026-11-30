@@ -21,6 +21,9 @@
 #'
 #'   The total MCSE is the root sum of squares:
 #'   the refits have independent draws.
+#'   The per-fold MCSE is the truncated-GPD MCSE, and the per-fold bias is
+#'   \eqn{-\mathrm{mcse}^2 / 2}. Without `log_lik_full`, the tail is
+#'   truncated only at the 95% quantile of the largest tail draw.
 #'
 #' @details Trust rule: the estimate is reliable when the predicted RMSE
 #'   is below 1 nat. The function warns when the rule fails.

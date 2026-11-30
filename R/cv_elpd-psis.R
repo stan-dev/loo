@@ -20,8 +20,9 @@
 #'
 #'   The per-fold MCSE is the delta method on the influences of the fold,
 #'   divided by `r_eff`. The total MCSE is the infinitesimal jackknife (IJ).
-#'   The per-fold bias uses the truncated-GPD MCSE of the raw ratios,
-#'   divided by `r_eff`.
+#'   The per-fold bias is \eqn{\mathrm{mcse}_{\mathrm{trunc}}^2 /
+#'   (2\, r_{\mathrm{eff}})}, with the truncated-GPD MCSE of the raw ratios.
+#'   Their tail is truncated at the 95% quantile of the largest tail draw.
 #'
 #' @details Trust rule: the estimate is reliable when the predicted RMSE is
 #'   below 1 nat and every fold passes the reliability check. The function
