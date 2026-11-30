@@ -110,8 +110,7 @@ insample_pred_measure <- function(
   ypred = NULL,
   mupred = NULL,
   ylp = NULL,
-  measures = NULL,
-  save_psis = FALSE
+  measures = NULL
 ) {
   do_pred_measure(
     y = y,
@@ -120,10 +119,10 @@ insample_pred_measure <- function(
     ylp = ylp,
     measures = measures,
     predperf = NULL,
-    loo = NULL, 
+    loo = NULL,
     kfold = NULL,
     psis_object = NULL,
-    save_psis = save_psis,
+    save_psis = FALSE,
     source = "insample"
   )
 }

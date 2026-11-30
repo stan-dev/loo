@@ -9,8 +9,7 @@ insample_pred_measure(
   ypred = NULL,
   mupred = NULL,
   ylp = NULL,
-  measures = NULL,
-  save_psis = FALSE
+  measures = NULL
 )
 }
 \arguments{
@@ -67,10 +66,6 @@ do not carry. Return it as an additional list element \code{extra} from the
 measure function and it is stored alongside the estimates and passed on to
 its \code{measure_se_diff} function; the built-in \code{r2} uses it for the baseline
 \code{(y_i - mean(y))^2}, which cannot be recovered once \code{y} is out of scope.}
-
-\item{save_psis}{Logical. If \code{TRUE}, store the \code{psis} object in the result
-so that additional measures can be added later with \code{\link[=pred_measure]{pred_measure()}} without
-recomputing PSIS weights.}
 }
 \value{
 An object of class \code{"insample_pred_measure"} and \code{"pred_measure"}: a list
