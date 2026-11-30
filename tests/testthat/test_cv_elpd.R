@@ -56,7 +56,7 @@ test_that(".log_mean_diags() gives the delta-method MCSE for a light tail", {
   expect_equal(.log_mean_diags(log(z) + 10, are_log = TRUE), diags)
 })
 
-test_that(".log_mean_diags() truncates a heavy tail at S^k", {
+test_that(".log_mean_diags() truncates a heavy tail at tau_M", {
   skip_on_cran()
   set.seed(2)
   S <- 1000
@@ -64,7 +64,7 @@ test_that(".log_mean_diags() truncates a heavy tail at S^k", {
     z <- (1 - runif(S))^(-0.7)
     diags <- .log_mean_diags(z)
     c(log(mean(z)), diags$mcse, sd(z) / sqrt(S) / mean(z),
-      diags$truncation == "sample_size")
+      diags$truncation == "tail_quantile")
   })
   spread <- diff(quantile(runs[1, ], c(0.16, 0.84))) / 2
   expect_true(all(runs[4, ] == 1))

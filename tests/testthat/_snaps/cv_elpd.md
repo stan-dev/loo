@@ -23,7 +23,7 @@
       fit <- cv_brute_force(ll_fold)
     Condition
       Warning:
-      The predicted RMSE is 1.07 nat (>= 1). See help('cv_brute_force') for details.
+      The predicted RMSE is 2.41 nat (>= 1). See help('cv_brute_force') for details.
     Code
       print(fit)
     Output
@@ -32,12 +32,12 @@
       
            Estimate
       elpd  -222.66
-      mcse     0.97
-      bias    -0.47
-      rmse     1.07
-      95% MC interval of elpd: [-224.55, -220.3]
+      mcse     1.79
+      bias    -1.61
+      rmse     2.41
+      95% MC interval of elpd: [-226.17, -217.54]
       ------
-      The predicted RMSE is 1.07 nat (>= 1). See help('cv_brute_force') for details.
+      The predicted RMSE is 2.41 nat (>= 1). See help('cv_brute_force') for details.
 
 ---
 
@@ -101,9 +101,9 @@
            Estimate
       elpd  -218.15
       mcse     0.48
-      bias     0.14
+      bias     0.35
       rmse     2.00
-      95% MC interval of elpd: [-219.23, -217.21]
+      95% MC interval of elpd: [-219.45, -217.21]
       ------
       The predicted RMSE is 2 nat (>= 1). See help('cv_psis') for details.
       

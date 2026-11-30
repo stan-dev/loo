@@ -3,17 +3,17 @@
 #' The estimate is \eqn{\log \bar z} with \eqn{\bar z = S^{-1} \sum_s z^s}.
 #' The upper tail of \eqn{z^s} gets a generalized Pareto fit. The variance
 #' of \eqn{z} combines the empirical bulk with the moments of the fitted
-#' tail, truncated at the smaller of the bound `upper` and the
-#' finite-sample bound \eqn{S^{\hat k}}.
+#' tail, truncated at the smaller of the bound `upper` and the 95%
+#' quantile \eqn{\tau_M} of the largest of the \eqn{M} tail draws.
 #'
 #' @noRd
 #' @param x A vector of draws of \eqn{z^s}.
 #' @param are_log `TRUE` if `x` holds \eqn{\log z^s}.
 #' @param upper Upper bound of \eqn{z^s}, on the scale of \eqn{z}. `Inf`
-#'   leaves only the finite-sample bound.
+#'   leaves only \eqn{\tau_M}.
 #' @return A list with `mcse`, `bias` (\eqn{-\mathrm{mcse}^2/2}), `pareto_k`,
 #'   `sigma`, `threshold`, `tau_eff` and `truncation` (`"none"`,
-#'   `"sample_size"` or `"physical"`). `sigma` and `threshold` are on the
+#'   `"tail_quantile"` or `"physical"`). `sigma` and `threshold` are on the
 #'   scale of \eqn{z / \max_s z^s}. All values are `NA` when \eqn{S < 50},
 #'   when `x` is not finite, or when the tail cannot be fitted.
 #'
@@ -35,7 +35,7 @@
     upper <- Inf
   }
   tail_moments <- .truncated_gpd_moments(
-    fit$k, fit$sigma, fit$threshold, upper, S
+    fit$k, fit$sigma, fit$threshold, upper, fit$tail_len
   )
 
   share <- fit$tail_len / S
@@ -124,7 +124,8 @@
 #'
 #' On the standardized scale \eqn{X = 1 + k (z - u) / \sigma}, the tail is
 #' \eqn{\mathrm{Pareto}(1, 1/k)}. The truncation point is
-#' \eqn{\tau_{\mathrm{eff}} = \min(1 + k (\mathrm{upper} - u) / \sigma,\ S^k)}.
+#' \eqn{\tau_{\mathrm{eff}} = \min(1 + k (\mathrm{upper} - u) / \sigma,\
+#' \tau_M)} with \eqn{\tau_M = (1 - 0.95^{1/M})^{-k}}.
 #' Near \eqn{k = 0} the tail is exponential, truncated at `upper`. For a
 #' clearly negative \eqn{k} the tail ends at \eqn{u + \sigma / |k|} and is not
 #' truncated.
@@ -133,11 +134,11 @@
 #' @param k,sigma GPD shape and scale.
 #' @param threshold The threshold \eqn{u}.
 #' @param upper Upper bound of \eqn{z}, above the threshold, or `Inf`.
-#' @param S Number of draws.
+#' @param tail_len Number of draws \eqn{M} in the tail.
 #' @return A list with `mean` and `var` in units of `exp(log_scale)`,
 #'   `log_scale`, `tau_eff` and `truncation`.
 #'
-.truncated_gpd_moments <- function(k, sigma, threshold, upper, S) {
+.truncated_gpd_moments <- function(k, sigma, threshold, upper, tail_len) {
   if (abs(k) < 1e-3) {
     return(.truncated_exponential_moments(sigma, threshold, upper))
   }
@@ -151,12 +152,12 @@
     ))
   }
   log_tau_physical <- log1p(k * (upper - threshold) / sigma)
-  log_tau_sample <- k * log(S)
-  log_tau <- min(log_tau_physical, log_tau_sample)
-  truncation <- if (log_tau_physical < log_tau_sample) {
+  log_tau_cap <- -k * log(-expm1(log(0.95) / tail_len))
+  log_tau <- min(log_tau_physical, log_tau_cap)
+  truncation <- if (log_tau_physical < log_tau_cap) {
     "physical"
   } else {
-    "sample_size"
+    "tail_quantile"
   }
   moments <- .truncated_pareto_moments(alpha = 1 / k, log_tau = log_tau)
   log_scale <- log(sigma / k) + log_tau
