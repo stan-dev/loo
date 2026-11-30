@@ -4,7 +4,7 @@
 \alias{measure_r2}
 \title{Predictive R-squared (\code{r2})}
 \usage{
-measure_r2(y, mupred, log_weights = NULL, pointwise = NULL)
+measure_r2(y, mupred, log_weights = NULL)
 }
 \arguments{
 \item{y}{A numeric vector of observed outcomes.}
@@ -15,10 +15,6 @@ dimensions draws x observations. A length-\code{n} vector is also accepted.}
 \item{log_weights}{Optional numeric matrix of unnormalized log-importance
 weights with dimensions \eqn{S \times n}. Weights are column-normalized
 before computing each per-observation contribution.}
-
-\item{pointwise}{Optional numeric vector of precomputed pointwise squared
-errors. If provided, \code{mupred} and \code{log_weights} are ignored. \code{y} is always
-required, because \code{r2} needs the variance of \code{y} as its baseline.}
 }
 \value{
 An object of class \code{"measure"}: a list with:

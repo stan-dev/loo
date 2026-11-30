@@ -4,7 +4,7 @@
 \alias{measure_bacc}
 \title{Balanced classification accuracy (\code{bacc})}
 \usage{
-measure_bacc(y, mupred, log_weights = NULL, pointwise = NULL)
+measure_bacc(y, mupred, log_weights = NULL)
 }
 \arguments{
 \item{y}{An integer vector of observed class labels. Code it 0 or 1 when
@@ -17,11 +17,6 @@ draws x observations x categories array.}
 \item{log_weights}{Optional numeric matrix of unnormalized log-importance
 weights with dimensions \eqn{S \times n}. Weights are column-normalized
 before computing each per-observation contribution.}
-
-\item{pointwise}{Optional numeric vector of precomputed pointwise
-contributions \eqn{acc_i / (K n_{y_i})}, as stored by \code{measure_bacc()}.
-If provided, \code{mupred} and \code{log_weights} are ignored. \code{y} is always
-required, because it defines the classes.}
 }
 \value{
 An object of class \code{"measure"}: a list with:

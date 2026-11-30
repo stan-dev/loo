@@ -4,7 +4,7 @@
 \alias{measure_mse}
 \title{Mean squared error (\code{mse})}
 \usage{
-measure_mse(y, mupred, log_weights = NULL, pointwise = NULL)
+measure_mse(y, mupred, log_weights = NULL)
 }
 \arguments{
 \item{y}{A numeric vector of observed outcomes.}
@@ -15,9 +15,6 @@ dimensions draws x observations. A length-\code{n} vector is also accepted.}
 \item{log_weights}{Optional numeric matrix of unnormalized log-importance
 weights with dimensions \eqn{S \times n}. Weights are column-normalized
 before computing each per-observation contribution.}
-
-\item{pointwise}{Optional numeric vector of precomputed pointwise squared
-errors. If provided, \code{y}, \code{mupred}, and \code{log_weights} are ignored.}
 }
 \value{
 An object of class \code{"measure"}: a list with:

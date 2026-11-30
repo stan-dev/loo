@@ -4,7 +4,7 @@
 \alias{measure_brier}
 \title{Brier score (\code{brier})}
 \usage{
-measure_brier(y, ypred, log_weights = NULL, pointwise = NULL)
+measure_brier(y, ypred, log_weights = NULL)
 }
 \arguments{
 \item{y}{A numeric vector of binary outcomes coded as 0 or 1.}
@@ -15,9 +15,6 @@ dimensions draws x observations.}
 \item{log_weights}{Optional numeric matrix of unnormalized log-importance
 weights with dimensions \eqn{S \times n}. Weights are column-normalized
 before computing each per-observation contribution.}
-
-\item{pointwise}{Optional numeric vector of precomputed pointwise Brier
-scores. If provided, \code{y}, \code{ypred}, and \code{log_weights} are ignored.}
 }
 \value{
 An object of class \code{"measure"}: a list with:

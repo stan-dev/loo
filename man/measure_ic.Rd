@@ -4,7 +4,7 @@
 \alias{measure_ic}
 \title{Information Criteria (\code{ic})}
 \usage{
-measure_ic(ylp, log_weights = NULL, pointwise = NULL)
+measure_ic(ylp = NULL, log_weights = NULL, pointwise = NULL)
 }
 \arguments{
 \item{ylp}{A numeric matrix or three-dimensional array of log predictive

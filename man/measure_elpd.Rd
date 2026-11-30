@@ -4,7 +4,7 @@
 \alias{measure_elpd}
 \title{Expected log pointwise predictive density (\code{elpd})}
 \usage{
-measure_elpd(ylp, log_weights = NULL, pointwise = NULL)
+measure_elpd(ylp = NULL, log_weights = NULL, pointwise = NULL)
 }
 \arguments{
 \item{ylp}{A numeric matrix or three-dimensional array of log predictive

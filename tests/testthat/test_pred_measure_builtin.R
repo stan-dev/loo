@@ -337,15 +337,6 @@ testthat::test_that("measure_rps() and measure_srps() handle constant draws", {
   )
 })
 
-testthat::test_that("measure_srps() passes precomputed pointwise values through", {
-  pw <- c(-1.5, -2.5, -3.5)
-  res <- measure_srps(pointwise = pw)
-
-  expect_equal(as.vector(res$pointwise), pw)
-  expect_equal(rownames(res$estimates), "srps")
-  expect_equal(res$estimates[1L, "Estimate"], mean(pw), ignore_attr = TRUE)
-})
-
 
 # measure_brier() ---------------------------------------
 
@@ -641,19 +632,6 @@ testthat::test_that("measure_bacc() works as expected", {
   expect_snapshot_output(measure_bacc(y = as.integer(res_cat$y), mupred = res_cat$mupred))
 })
 
-testthat::test_that("measure_bacc() accepts precomputed pointwise values", {
-  y <- c(1L, 1L, 2L, 2L)
-  acc_i <- c(1L, 0L, 1L, 1L)
-  res <- measure_bacc(y = y, mupred = NULL, pointwise = acc_i / 4)
-
-  expect_equal(unname(res$estimates[1, "Estimate"]), 0.75)
-  expect_equal(as.numeric(res$pointwise), acc_i / 4)
-  expect_error(
-    measure_bacc(y = y, mupred = NULL, pointwise = acc_i[-1]),
-    regexp = "must have the same length"
-  )
-})
-
 testthat::test_that("mlpd and ic count draws after the 3-D conversion", {
   LLarr <- example_loglik_array()
   dims_elpd <- attr(measure_elpd(LLarr), "dims")
@@ -685,6 +663,13 @@ testthat::test_that("measure_bacc() with log-weights works as expected", {
 })
 
 # mlpd / ic derived from elpd ------------------------
+testthat::test_that("elpd, mlpd and ic accept pointwise without ylp", {
+  pw <- c(-1.5, -2.5, -3.5)
+  expect_equal(measure_elpd(pointwise = pw)$estimates[1, "Estimate"], sum(pw))
+  expect_equal(measure_mlpd(pointwise = pw)$estimates[1, "Estimate"], mean(pw))
+  expect_equal(measure_ic(pointwise = pw)$estimates[1, "Estimate"], sum(pw))
+})
+
 testthat::test_that("mlpd and ic keep the sign of a positive pointwise lppd", {
   # lppd_i is a log density and is positive for concentrated predictions.
   set.seed(1)

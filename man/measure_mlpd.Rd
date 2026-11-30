@@ -4,7 +4,7 @@
 \alias{measure_mlpd}
 \title{Mean log pointwise predictive density (\code{mlpd})}
 \usage{
-measure_mlpd(ylp, log_weights = NULL, pointwise = NULL)
+measure_mlpd(ylp = NULL, log_weights = NULL, pointwise = NULL)
 }
 \arguments{
 \item{ylp}{A numeric matrix or three-dimensional array of log predictive

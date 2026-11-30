@@ -4,7 +4,7 @@
 \alias{measure_srps}
 \title{Scaled Ranked Probability Score (SRPS, SCRPS)}
 \usage{
-measure_srps(y, ypred, log_weights = NULL, pointwise = NULL)
+measure_srps(y, ypred, log_weights = NULL)
 }
 \arguments{
 \item{y}{A numeric vector of \eqn{n} observed outcomes. May be integer-valued
@@ -16,13 +16,6 @@ measure_srps(y, ypred, log_weights = NULL, pointwise = NULL)
 \item{log_weights}{Optional numeric matrix of unnormalized log-importance
 weights with dimensions \eqn{S \times n}. Weights are column-normalized
 before computing each per-observation contribution.}
-
-\item{pointwise}{Optional numeric vector of precomputed pointwise values, on
-the scale of the measure that is returned: RPS/CRPS for \code{measure_rps()}
-and SRPS/SCRPS for \code{measure_srps()}. The values are used as they are, with
-no further transformation; in particular, unscaled values are not converted
-to the scaled variant. If provided, \code{y}, \code{ypred}, and \code{log_weights} are
-ignored.}
 }
 \value{
 An object of class \code{"measure"}: a list with:

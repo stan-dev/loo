@@ -512,9 +512,7 @@ do_pred_measure <- function(
     if (is.function(spec$elpd_transform)) {
       lppd_i <- spec$elpd_transform(lppd_i)
     }
-    # `ylp` has no default, and `.inform_ignored_inputs()` forces it. Pass it as
-    # NULL rather than leaving it out.
-    list(ylp = NULL, log_weights = NULL, pointwise = lppd_i)
+    list(log_weights = NULL, pointwise = lppd_i)
   } else {
     list(
       y = y,

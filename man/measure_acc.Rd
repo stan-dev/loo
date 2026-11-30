@@ -4,7 +4,7 @@
 \alias{measure_acc}
 \title{Classification accuracy (\code{acc})}
 \usage{
-measure_acc(y, mupred, log_weights = NULL, pointwise = NULL)
+measure_acc(y, mupred, log_weights = NULL)
 }
 \arguments{
 \item{y}{An integer vector of observed class labels. Code it 0 or 1 when
@@ -17,9 +17,6 @@ draws x observations x categories array.}
 \item{log_weights}{Optional numeric matrix of unnormalized log-importance
 weights with dimensions \eqn{S \times n}. Weights are column-normalized
 before computing each per-observation contribution.}
-
-\item{pointwise}{Optional numeric vector of precomputed pointwise accuracy
-contributions. If provided, \code{y}, \code{mupred}, and \code{log_weights} are ignored.}
 }
 \value{
 An object of class \code{"measure"}: a list with:

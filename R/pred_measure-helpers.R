@@ -636,26 +636,15 @@
 #' @param mupred A draws x observations matrix of point predictions. A vector
 #'   is coerced to a 1 x n matrix.
 #' @param log_weights Optional log weights, normalized before use.
-#' @param pointwise Optional numeric vector of precomputed pointwise errors.
-#' @param fun_name Name of the calling measure. Used in the messages that
-#'   report ignored inputs and the coercion of `mupred`.
+#' @param fun_name Name of the calling measure. Used in the message that
+#'   reports the coercion of `mupred`.
 #' @param transform Function applied to the residual `y - yhat`.
 #'
-#' @return A list with `err_i`, `n_draws` (`NULL` when `pointwise` is
-#'   supplied) and `n_obs`.
+#' @return A list with `err_i`, `n_draws` and `n_obs`.
 #'
 #' @noRd
-.point_error_from_inputs <- function(y, mupred, log_weights, pointwise,
-                                     fun_name, transform) {
-  if (!is.null(pointwise)) {
-    .inform_ignored_inputs(
-      pointwise,
-      ignored_args = list(mupred = mupred, log_weights = log_weights),
-      fun_name = fun_name
-    )
-    return(list(err_i = pointwise, n_draws = NULL, n_obs = length(pointwise)))
-  }
-
+.point_error_from_inputs <- function(y, mupred, log_weights, fun_name,
+                                     transform) {
   .validate_numeric_vector(y, arg = "y")
   if (!is.null(mupred) && !is.matrix(mupred)) {
     .validate_numeric_vector(mupred, arg = "mupred", len = length(y))
