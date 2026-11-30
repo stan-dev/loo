@@ -230,9 +230,8 @@ If a `psis` object for `-log_lik` already exists, pass it as
 `psis_object`. Then `cv_psis()` does not run `psis()` again:
 
 ```{r psis-object, warning=FALSE}
-r_eff <- relative_eff(exp(log_lik), chain_id = chain_id)
-psis_obj <- psis(-log_lik, r_eff = r_eff)
-cv_psis(log_lik, chain_id = chain_id, r_eff = r_eff, psis_object = psis_obj)
+psis_obj <- psis(-log_lik)
+cv_psis(log_lik, chain_id = chain_id, psis_object = psis_obj)
 ```
 
 

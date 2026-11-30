@@ -4,7 +4,7 @@
 \alias{cv_psis}
 \title{Monte Carlo diagnostics of PSIS-LOO}
 \usage{
-cv_psis(x, chain_id = NULL, r_eff = NULL, psis_object = NULL)
+cv_psis(x, chain_id = NULL, psis_object = NULL)
 }
 \arguments{
 \item{x}{An \eqn{S \times N} matrix of the log-likelihood at the
@@ -12,10 +12,6 @@ posterior draws. A column is a fold: one observation (LOO) or the sum
 over a group (LOGO).}
 
 \item{chain_id}{The chain of each draw. \code{NULL}: the draws are one chain.}
-
-\item{r_eff}{Relative efficiency of each fold, for the per-fold MCSE and
-bias only. \code{NULL}: the ESS of the likelihood over \eqn{S}, limited to
-\eqn{[0.001, 1]}.}
 
 \item{psis_object}{An existing \code{\link[=psis]{psis()}} result for \code{-x}, with
 \code{r_eff = 1}.}
@@ -27,13 +23,17 @@ A \code{cv_elpd} object, a list with the elements:
 of the total.
 \item \code{pointwise}: a matrix with one row per fold and the columns \code{elpd},
 \code{mcse_elpd} and \code{bias_elpd}.
-\item \code{diagnostics}: a list with \code{pareto_k}, \code{n_eff} and \code{r_eff}.
+\item \code{diagnostics}: a list with \code{pareto_k}, \code{n_eff} and \code{r_eff}, the
+relative ESS of the influences of each fold, limited to
+\eqn{[0.001, 1]}.
 \item \code{mc_error}: a list with the 95\% \code{interval} of the exact total elpd.
 \item \code{method}: \code{"psis"}.
 }
 
-The per-fold MCSE and the total MCSE are the infinitesimal jackknife
-(IJ). The per-fold bias uses the truncated-GPD MCSE of the raw ratios.
+The per-fold MCSE is the delta method on the influences of the fold,
+divided by \code{r_eff}. The total MCSE is the infinitesimal jackknife (IJ).
+The per-fold bias uses the truncated-GPD MCSE of the raw ratios,
+divided by \code{r_eff}.
 }
 \description{
 Monte Carlo diagnostics of PSIS-LOO
