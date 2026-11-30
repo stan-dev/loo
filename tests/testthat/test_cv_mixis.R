@@ -89,3 +89,11 @@ test_that("cv_mixis() gives NA when the common term loses its precision", {
   expect_true(all(is.na(diags$pointwise)))
   expect_true(is.na(diags$estimates["mcse", "Estimate"]))
 })
+
+test_that("cv_mixis() gives NA when the ESS cannot be computed", {
+  ll <- matrix(rep(c(-1, -2, -3), each = 100), 100, 3)
+  diags <- suppressWarnings(cv_mixis(ll))
+  expect_equal(diags$pointwise[, "elpd"], c(-1, -2, -3))
+  expect_true(all(is.na(diags$pointwise[, c("mcse_elpd", "bias_elpd")])))
+  expect_true(is.na(diags$estimates["mcse", "Estimate"]))
+})

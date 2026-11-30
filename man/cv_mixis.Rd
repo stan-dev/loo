@@ -29,7 +29,8 @@ importance sampling ESS of \eqn{u} (see \code{\link[=mixis_n_eff]{mixis_n_eff()}
 }
 
 The total MCSE is the joint total of
-\eqn{u} and all \eqn{v_i}.
+\eqn{u} and all \eqn{v_i}. When the ESS of \eqn{u} or of the
+influences cannot be computed, the MCSE and the bias are \code{NA}.
 }
 \description{
 The draws come from the mixture \eqn{q(\theta) \propto p(\theta \mid y)

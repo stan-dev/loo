@@ -233,11 +233,12 @@ as.data.frame.cv_elpd <- function(x, ...) {
 
 #' ESS of the mean of a draw sequence
 #'
-#' Without `chain_id`, the draws are one chain. A failed ESS gives the
-#' number of draws.
+#' Without `chain_id`, the draws are one chain.
 #'
 #' @noRd
-.n_eff_of_mean <- function(x, chain_id) {
+#' @param fallback The value for a failed ESS.
+#'
+.n_eff_of_mean <- function(x, chain_id, fallback = length(x)) {
   if (is.null(chain_id)) {
     chain_id <- rep(1L, length(x))
   }
@@ -245,7 +246,7 @@ as.data.frame.cv_elpd <- function(x, ...) {
     relative_eff(x, chain_id) * length(x),
     error = function(e) NA_real_
   )
-  if (is.finite(n_eff) && n_eff > 0) n_eff else length(x)
+  if (is.finite(n_eff) && n_eff > 0) n_eff else fallback
 }
 
 #' Variance of an estimate from the influence of each draw
@@ -256,7 +257,8 @@ as.data.frame.cv_elpd <- function(x, ...) {
 #' @noRd
 #' @param psi Influence of each draw on the estimate; sums to 0.
 #' @param chain_id `NULL` or a valid `chain_id`.
+#' @param fallback The ESS for a failed ESS.
 #'
-.ij_variance <- function(psi, chain_id) {
-  sum(psi^2) * length(psi) / .n_eff_of_mean(psi, chain_id)
+.ij_variance <- function(psi, chain_id, fallback = length(psi)) {
+  sum(psi^2) * length(psi) / .n_eff_of_mean(psi, chain_id, fallback)
 }
