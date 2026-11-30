@@ -169,7 +169,7 @@ cv_bridge <- function(
   )
 
   list(
-    elpd = log_r, mcse = sqrt(log1p(rel_var)), gap = gap,
+    elpd = log_r, mcse = sqrt(rel_var), gap = gap,
     converged = converged, influence = influence
   )
 }
