@@ -119,7 +119,7 @@ library(loo)
 #> - As of v2.0.0 loo defaults to 1 core but we recommend using as many as possible. Use the 'cores' argument or set options(mc.cores = NUM_CORES) for an entire session.
 library(brms)
 #> Loading required package: Rcpp
-#> Loading 'brms' package (version 2.23.2). Useful instructions
+#> Loading 'brms' package (version 2.24.0). Useful instructions
 #> can be found by typing help('brms'). A more detailed introduction
 #> to the package is available through vignette('brms_overview').
 #> 

@@ -56,6 +56,11 @@
   changed the `loo` object and the measure is not `elpd`, `mlpd`, or
   `ic`, by [@florence-bockting](https://github.com/florence-bockting) in
   [\#380](https://github.com/stan-dev/loo/issues/380)
+- Use
+  [`posterior::is_constant()`](https://mc-stan.org/posterior/reference/is_constant.html)
+  instead of a copy in loo and require posterior \>= 1.8.0 by
+  [@soujasK](https://github.com/soujasK) in
+  [\#433](https://github.com/stan-dev/loo/issues/433)
 - Handle errors of the user functions in
   [`loo_moment_match()`](https://mc-stan.org/loo/pr/363/reference/loo_moment_match.md)
   by [@avehtari](https://github.com/avehtari) in
@@ -88,6 +93,28 @@
   [`pseudobma_weights()`](https://mc-stan.org/loo/pr/363/reference/loo_model_weights.md)
   by [@VisruthSK](https://github.com/VisruthSK) in
   [\#368](https://github.com/stan-dev/loo/issues/368)
+- All warnings now have the class `loo_warning` and a class for each
+  cause, and diagnostic warnings also have the class
+  `loo_warning_diagnostic`. The base warning class is now
+  `rlang_warning` instead of `simpleWarning`. By
+  [@florence-bockting](https://github.com/florence-bockting) in
+  [\#417](https://github.com/stan-dev/loo/issues/417)
+- Fix
+  [`loo_subsample()`](https://mc-stan.org/loo/pr/363/reference/loo_subsample.md)
+  with the Hansen-Hurwitz estimator setting the `elpd_loo` SE to `NaN`
+  instead of the `p_loo` SE when the `p_loo` variance estimate is
+  negative by [@florence-bockting](https://github.com/florence-bockting)
+  in [\#417](https://github.com/stan-dev/loo/issues/417)
+- Signal each class of posterior warning once per call in
+  [`relative_eff()`](https://mc-stan.org/loo/pr/363/reference/relative_eff.md),
+  [`E_loo()`](https://mc-stan.org/loo/pr/363/reference/E_loo.md), and
+  [`loo_moment_match()`](https://mc-stan.org/loo/pr/363/reference/loo_moment_match.md)
+  (requires posterior \>= 1.7.1) by
+  [@florence-bockting](https://github.com/florence-bockting) in
+  [\#416](https://github.com/stan-dev/loo/issues/416)
+- Use a tolerance relative to the magnitude of `x` in `is_constant()` by
+  [@avehtari](https://github.com/avehtari) in
+  [\#407](https://github.com/stan-dev/loo/issues/407)
 
 ## loo 2.10.1
 

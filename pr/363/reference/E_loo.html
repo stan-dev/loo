@@ -5,18 +5,18 @@ quantiles) using the importance weights obtained from the PSIS
 smoothing procedure. The expectations estimated by the E_loo() function
 assume that the PSIS approximation is working well.
 A small Pareto k estimate is necessary,
-but not sufficient, for E_loo() to give reliable estimates. If the
-log_ratios argument is provided, E_loo() also computes a function
-specific Pareto k diagnostic, which must also be small for a reliable
-estimate. See more details below."><meta property="og:description" content="The E_loo() function computes weighted expectations (means, variances,
+but not sufficient, for E_loo() to give reliable estimates. E_loo()
+also computes a function specific Pareto k diagnostic, which must also be
+small for a reliable estimate. This diagnostic is more accurate if the
+log_ratios argument is provided. See more details below."><meta property="og:description" content="The E_loo() function computes weighted expectations (means, variances,
 quantiles) using the importance weights obtained from the PSIS
 smoothing procedure. The expectations estimated by the E_loo() function
 assume that the PSIS approximation is working well.
 A small Pareto k estimate is necessary,
-but not sufficient, for E_loo() to give reliable estimates. If the
-log_ratios argument is provided, E_loo() also computes a function
-specific Pareto k diagnostic, which must also be small for a reliable
-estimate. See more details below."><meta property="og:image" content="https://mc-stan.org/loo/pr/363/logo.svg"><meta name="robots" content="noindex"></head><body>
+but not sufficient, for E_loo() to give reliable estimates. E_loo()
+also computes a function specific Pareto k diagnostic, which must also be
+small for a reliable estimate. This diagnostic is more accurate if the
+log_ratios argument is provided. See more details below."><meta property="og:image" content="https://mc-stan.org/loo/pr/363/logo.svg"><meta name="robots" content="noindex"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -86,10 +86,10 @@ quantiles) using the importance weights obtained from the <a href="psis.html">PS
 smoothing procedure. The expectations estimated by the <code>E_loo()</code> function
 assume that the PSIS approximation is working well.
 <strong>A small <a href="pareto-k-diagnostic.html">Pareto k</a> estimate is necessary,
-but not sufficient, for <code>E_loo()</code> to give reliable estimates</strong>. If the
-<code>log_ratios</code> argument is provided, <code>E_loo()</code> also computes a function
-specific Pareto k diagnostic, which must also be small for a reliable
-estimate. See more details below.</p>
+but not sufficient, for <code>E_loo()</code> to give reliable estimates</strong>. <code>E_loo()</code>
+also computes a function specific Pareto k diagnostic, which must also be
+small for a reliable estimate. This diagnostic is more accurate if the
+<code>log_ratios</code> argument is provided. See more details below.</p>
     </div>
 
     <div class="section level2">
@@ -144,10 +144,12 @@ estimate. See more details below.</p>
 
 <dt id="arg-log-ratios">log_ratios<a class="anchor" aria-label="anchor" href="#arg-log-ratios"></a></dt>
 <dd><p>Optionally, a vector or matrix (the same dimensions as <code>x</code>)
-of raw (not smoothed) log ratios. If working with log-likelihood values,
-the log ratios are the <strong>negative</strong> of those values. If <code>log_ratios</code> is
-specified we are able to compute more accurate <a href="pareto-k-diagnostic.html">Pareto k</a>
-diagnostics specific to <code>E_loo()</code>.</p></dd>
+of the raw (not smoothed) log ratios from which <code>psis_object</code> was computed.
+If working with log-likelihood values, the log ratios are the <strong>negative</strong>
+of those values. If <code>log_ratios</code> is specified we are able to compute more
+accurate <a href="pareto-k-diagnostic.html">Pareto k</a> diagnostics specific to <code>E_loo()</code>.
+<code>NA</code>, <code>NaN</code> and <code>Inf</code> values give an error. <code>-Inf</code> values (zero ratios)
+are allowed.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -168,15 +170,17 @@ are specified in <code>probs</code> the <code>value</code> component is a vector
 <p>For the matrix method it will be a vector of length <code>ncol(x)</code>
 containing estimates of the shape parameter \(k\) of the
 generalized Pareto distribution. For the default/vector method,
-the estimate is a scalar. If <code>log_ratios</code> is not specified when
-calling <code>E_loo()</code>, the smoothed log-weights are used to estimate
-Pareto-k's, which may produce optimistic estimates.</p>
+the estimate is a scalar.</p>
 <p>For <code>type="mean"</code>, <code>type="var"</code>, and <code>type="sd"</code>, the returned Pareto-k is
 usually the maximum of the Pareto-k's for the left and right tail of \(hr\)
 and the right tail of \(r\), where \(r\) is the importance ratio and
 \(h=x\) for <code>type="mean"</code> and \(h=x^2\) for <code>type="var"</code> and <code>type="sd"</code>.
 If \(h\) is binary, constant, or not finite, or if <code>type="quantile"</code>, the
-returned Pareto-k is the Pareto-k for the right tail of \(r\).</p></dd>
+returned Pareto-k is the Pareto-k for the right tail of \(r\).</p>
+<p>The Pareto-k for the right tail of \(r\) is the Pareto-k of
+<code>psis_object</code>. If <code>log_ratios</code> is not specified when calling <code>E_loo()</code>,
+the smoothed log-weights are used to estimate the Pareto-k's for the tails
+of \(hr\), which may produce optimistic estimates.</p></dd>
 
 
 </dl></div>

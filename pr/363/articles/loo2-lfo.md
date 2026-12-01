@@ -742,7 +742,7 @@ sessionInfo()
     [1] stats     graphics  grDevices utils     datasets  methods   base     
 
     other attached packages:
-    [1] ggplot2_4.0.4    bayesplot_1.17.0 loo_3.0.0        brms_2.23.2     
+    [1] ggplot2_4.0.4    bayesplot_1.17.0 loo_3.0.0        brms_2.24.0     
     [5] Rcpp_1.1.2       knitr_1.52      
 
     loaded via a namespace (and not attached):
@@ -760,7 +760,7 @@ sessionInfo()
     [34] sass_0.5.0           yaml_2.3.12          pillar_1.11.1       
     [37] pkgdown_2.2.1        jquerylib_0.1.4      cachem_1.1.0        
     [40] StanHeaders_2.39.1.1 bridgesampling_1.2-1 abind_1.4-8         
-    [43] nlme_3.1-171         posterior_1.8.0      rstan_2.32.7        
+    [43] nlme_3.1-171         posterior_1.8.1      rstan_2.32.7        
     [46] tidyselect_1.2.1     digest_0.6.39        mvtnorm_1.5-0       
     [49] stringi_1.8.9        dplyr_1.2.1          labeling_0.4.3      
     [52] fastmap_1.2.0        grid_4.6.2           cli_3.6.6           
