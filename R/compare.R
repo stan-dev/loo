@@ -60,7 +60,10 @@
 #' }
 #'
 compare <- function(..., x = list()) {
-  .Deprecated("model_compare")
+  .warn(
+    "'compare' is deprecated.\nUse 'model_compare' instead.\nSee help(\"Deprecated\")",
+    class = c("loo_warning_deprecated", "deprecatedWarning")
+  )
   dots <- list(...)
   if (length(dots)) {
     if (length(x)) {

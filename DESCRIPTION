@@ -40,7 +40,8 @@ Imports:
     lifecycle (>= 1.0.0),
     matrixStats (>= 0.52),
     parallel,
-    posterior (>= 1.7.0),
+    posterior (>= 1.8.0),
+    rlang (>= 1.0.6),
     stats
 Suggests:
     bayesplot (>= 1.7.0),
@@ -54,7 +55,7 @@ Suggests:
     rstanarm (>= 2.19.0),
     rstantools,
     spdep,
-    testthat (>= 3.0)
+    testthat (>= 3.1.7)
 VignetteBuilder: 
     knitr
 Config/testthat/edition: 3
@@ -64,4 +65,4 @@ Encoding: UTF-8
 LazyData: TRUE
 Roxygen: list(markdown = TRUE)
 SystemRequirements: pandoc (>= 1.12.3), pandoc-citeproc
-Config/roxygen2/version: 8.0.0
+Config/roxygen2/version: 8.1.0
