@@ -6,7 +6,7 @@
       Warning:
       Accessing elpd_loo using '$' is deprecated and will be removed in a future release. Please extract the elpd_loo estimate from the 'estimates' component instead.
     Output
-      [1] -83.58926
+      [1] -83.58963
 
 ---
 
@@ -16,7 +16,7 @@
       Warning:
       Accessing se_elpd_loo using '$' is deprecated and will be removed in a future release. Please extract the se_elpd_loo estimate from the 'estimates' component instead.
     Output
-      [1] 4.283835
+      [1] 4.284099
 
 ---
 
@@ -26,7 +26,7 @@
       Warning:
       Accessing p_loo using '$' is deprecated and will be removed in a future release. Please extract the p_loo estimate from the 'estimates' component instead.
     Output
-      [1] 3.328834
+      [1] 3.329201
 
 ---
 
@@ -36,7 +36,7 @@
       Warning:
       Accessing se_p_loo using '$' is deprecated and will be removed in a future release. Please extract the se_p_loo estimate from the 'estimates' component instead.
     Output
-      [1] 1.152103
+      [1] 1.152364
 
 ---
 
@@ -46,7 +46,7 @@
       Warning:
       Accessing looic using '$' is deprecated and will be removed in a future release. Please extract the looic estimate from the 'estimates' component instead.
     Output
-      [1] 167.1785
+      [1] 167.1793
 
 ---
 
@@ -56,7 +56,7 @@
       Warning:
       Accessing se_looic using '$' is deprecated and will be removed in a future release. Please extract the se_looic estimate from the 'estimates' component instead.
     Output
-      [1] 8.567671
+      [1] 8.568198
 
 ---
 
@@ -67,7 +67,7 @@
       Accessing elpd_loo using '[' is deprecated and will be removed in a future release. Please extract the elpd_loo estimate from the 'estimates' component instead.
     Output
       $elpd_loo
-      [1] -83.58926
+      [1] -83.58963
       
 
 ---
@@ -79,7 +79,7 @@
       Accessing se_elpd_loo using '[' is deprecated and will be removed in a future release. Please extract the se_elpd_loo estimate from the 'estimates' component instead.
     Output
       $se_elpd_loo
-      [1] 4.283835
+      [1] 4.284099
       
 
 ---
@@ -91,7 +91,7 @@
       Accessing p_loo using '[' is deprecated and will be removed in a future release. Please extract the p_loo estimate from the 'estimates' component instead.
     Output
       $p_loo
-      [1] 3.328834
+      [1] 3.329201
       
 
 ---
@@ -103,7 +103,7 @@
       Accessing se_p_loo using '[' is deprecated and will be removed in a future release. Please extract the se_p_loo estimate from the 'estimates' component instead.
     Output
       $se_p_loo
-      [1] 1.152103
+      [1] 1.152364
       
 
 ---
@@ -115,7 +115,7 @@
       Accessing looic using '[' is deprecated and will be removed in a future release. Please extract the looic estimate from the 'estimates' component instead.
     Output
       $looic
-      [1] 167.1785
+      [1] 167.1793
       
 
 ---
@@ -127,7 +127,7 @@
       Accessing se_looic using '[' is deprecated and will be removed in a future release. Please extract the se_looic estimate from the 'estimates' component instead.
     Output
       $se_looic
-      [1] 8.567671
+      [1] 8.568198
       
 
 ---
@@ -138,7 +138,7 @@
       Warning:
       Accessing elpd_loo using '[[' is deprecated and will be removed in a future release. Please extract the elpd_loo estimate from the 'estimates' component instead.
     Output
-      [1] -83.58926
+      [1] -83.58963
 
 ---
 
@@ -148,7 +148,7 @@
       Warning:
       Accessing se_elpd_loo using '[[' is deprecated and will be removed in a future release. Please extract the se_elpd_loo estimate from the 'estimates' component instead.
     Output
-      [1] 4.283835
+      [1] 4.284099
 
 ---
 
@@ -158,7 +158,7 @@
       Warning:
       Accessing p_loo using '[[' is deprecated and will be removed in a future release. Please extract the p_loo estimate from the 'estimates' component instead.
     Output
-      [1] 3.328834
+      [1] 3.329201
 
 ---
 
@@ -168,7 +168,7 @@
       Warning:
       Accessing se_p_loo using '[[' is deprecated and will be removed in a future release. Please extract the se_p_loo estimate from the 'estimates' component instead.
     Output
-      [1] 1.152103
+      [1] 1.152364
 
 ---
 
@@ -178,7 +178,7 @@
       Warning:
       Accessing looic using '[[' is deprecated and will be removed in a future release. Please extract the looic estimate from the 'estimates' component instead.
     Output
-      [1] 167.1785
+      [1] 167.1793
 
 ---
 
@@ -188,7 +188,7 @@
       Warning:
       Accessing se_looic using '[[' is deprecated and will be removed in a future release. Please extract the se_looic estimate from the 'estimates' component instead.
     Output
-      [1] 8.567671
+      [1] 8.568198
 
 # extracting estimates by name is deprecated for waic objects
 

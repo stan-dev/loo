@@ -283,8 +283,9 @@ psis_smooth_tail <- function(x, cutoff) {
 #' also adjusted based on the relative MCMC neff for `exp(log_lik)`. This will
 #' answer the questions about the asymptotic properties, works better for thick
 #' tailed proposal distributions, and is adjusted based on dependent Markov chain
-#' samples. Specifically, the tail length is now `3*sqrt(S)/r_eff` but capped at
-#' 20% of the total number of weights.
+#' samples. Specifically, the tail length is `3*sqrt(S/r_eff)` but capped at
+#' 20% of the total number of weights, rounded down as in the PSIS paper
+#' (Vehtari et al., Appendix H).
 #'
 #' @noRd
 #' @param r_eff A N-vector or scalar of relative MCMC effective sample sizes of
@@ -296,7 +297,7 @@ n_pareto <- function(r_eff, S) {
   if (isTRUE(is.null(r_eff) || all(is.na(r_eff)))) {
     r_eff <- 1
   }
-  ceiling(pmin(0.2 * S, 3 * sqrt(S / r_eff)))
+  floor(pmin(0.2 * S, 3 * sqrt(S / r_eff)))
 }
 
 #' Check for enough tail samples to fit GPD
