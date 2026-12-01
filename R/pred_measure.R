@@ -144,10 +144,8 @@ insample_pred_measure <- function(y = NULL, yrep = NULL, epred = NULL,
 #' @inheritParams pred_measure_params
 #'
 #' @return
-#' An object of class `"loo_pred_measure"`, `"pred_measure"`, and `"loo"`.
-#' When a `loo` object is supplied, additional classes from that object are
-#' inherited (e.g. `"psis_loo"`). In addition to `estimates` and
-#' `pointwise`, the list may contain:
+#' An object of class `"loo_pred_measure"` and `"pred_measure"`. In addition
+#' to `estimates` and `pointwise`, the list may contain:
 #' \describe{
 #'   \item{`diagnostics`}{PSIS diagnostics, including Pareto \eqn{\hat{k}} in
 #'     `diagnostics$pareto_k`. A value above the sample-size dependent

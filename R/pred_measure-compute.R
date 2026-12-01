@@ -782,22 +782,10 @@ do_pred_measure <- function(y = NULL, yrep = NULL, epred = NULL, log_lik = NULL,
   )
   attr(predperf_res, "dims") <- dims
 
-  classes <- c(
-    switch(
-      source,
-      loo = "loo_pred_measure",
-      insample = "insample_pred_measure",
-      kfold = "kfold_pred_measure",
-      test = "test_pred_measure",
-      "pred_measure"
-    ),
-    "pred_measure",
-    attr(predperf_res, "class")
+  attr(predperf_res, "class") <- c(
+    paste0(source, "_pred_measure"),
+    "pred_measure"
   )
-  if (source == "loo" && !"loo" %in% classes) {
-    classes <- c(classes, "loo")
-  }
-  attr(predperf_res, "class") <- classes
   attr(predperf_res, "source") <- source
   measure_info <- list(
     elpd = .measure_info("elpd")
