@@ -96,6 +96,17 @@ test_that(".log_mean_diags() uses a physical bound above the threshold", {
   expect_identical(.log_mean_diags(z, upper = below_threshold), unbounded)
 })
 
+test_that(".log_mean_diags() keeps the tail of a likelihood near 1", {
+  set.seed(1)
+  log_lik <- -log1p(exp(-rnorm(4000, 40, 1)))
+  for (log_z in list(log_lik, -log_lik)) {
+    diags <- .log_mean_diags(log_z, are_log = TRUE)
+    expect_true(is.finite(diags$pareto_k))
+    expect_gt(diags$mcse, 0)
+    expect_lt(diags$bias, 0)
+  }
+})
+
 test_that(".ij_variance() accounts for autocorrelation within chains", {
   set.seed(4)
   rho <- 0.8

@@ -25,27 +25,31 @@
     return(.log_mean_diags_na())
   }
 
-  log_max <- max(log_z)
-  z <- sort(exp(as.vector(log_z) - log_max))
-  fit <- .fit_right_tail(z, min(floor(0.2 * S), floor(3 * sqrt(S))))
+  log_z <- sort(as.vector(log_z))
+  log_max <- log_z[S]
+  tail_len <- min(floor(0.2 * S), floor(3 * sqrt(S)))
+  log_u <- log_z[max(S - tail_len, 1)]
+  y <- .exceed_log(log_z, log_u, log_max)
+  fit <- .fit_right_tail(y, tail_len)
   if (is.null(fit)) {
     return(.log_mean_diags_na())
   }
-  upper <- exp(log(upper) - log_max)
-  if (upper <= fit$threshold) {
+  upper <- .exceed_log(log(upper), log_u, log_max)
+  if (upper <= 0) {
     upper <- Inf
   }
   tail_moments <- .truncated_gpd_moments(
-    fit$k, fit$sigma, fit$threshold, upper, fit$tail_len
+    fit$k, fit$sigma, 0, upper, fit$tail_len
   )
 
   share <- fit$tail_len / S
-  bulk <- z[seq_len(S - fit$tail_len)] * exp(-tail_moments$log_scale)
+  bulk <- y[seq_len(S - fit$tail_len)] * exp(-tail_moments$log_scale)
   mean_bulk <- mean(bulk)
   var_bulk <- mean((bulk - mean_bulk)^2)
-  mean_z <- (1 - share) * mean_bulk + share * tail_moments$mean
+  mean_y <- (1 - share) * mean_bulk + share * tail_moments$mean
   var_z <- (1 - share) * var_bulk + share * tail_moments$var +
     share * (1 - share) * (mean_bulk - tail_moments$mean)^2
+  mean_z <- exp(log_u - log_max - tail_moments$log_scale) + mean_y
 
   mcse <- sqrt(var_z / (S * r_eff)) / mean_z
   if (!is.finite(mcse) || mean_z <= 0) {
@@ -56,10 +60,21 @@
     bias = -mcse^2 / 2,
     pareto_k = fit$k,
     sigma = fit$sigma,
-    threshold = fit$threshold,
+    threshold = exp(log_u - log_max),
     tau_eff = tail_moments$tau_eff,
     truncation = tail_moments$truncation
   )
+}
+
+#' Difference exp(l - l_max) - exp(l_u - l_max), computed from log values
+#' @noRd
+.exceed_log <- function(l, l_u, l_max) {
+  a <- exp(l_u - l_max)
+  d <- l - l_u
+  out <- exp(l - l_max) - a
+  near <- is.finite(d) & d < 1 & a > 0
+  out[near] <- a * expm1(d[near])
+  out
 }
 
 #' The `NA` result of `.log_mean_diags()`
