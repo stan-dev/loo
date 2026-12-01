@@ -107,6 +107,14 @@ test_that(".log_mean_diags() keeps the tail of a likelihood near 1", {
   }
 })
 
+test_that(".log_mean_diags() drops a bound below the largest draw", {
+  set.seed(3)
+  z <- (1 - runif(1000) * (1 - 30^(-1 / 0.7)))^(-0.7)
+  unbounded <- .log_mean_diags(z)
+  expect_identical(.log_mean_diags(z, upper = exp(-1) * max(z)), unbounded)
+  expect_identical(.log_mean_diags(z, upper = max(z))$truncation, "physical")
+})
+
 test_that(".ij_variance() accounts for autocorrelation within chains", {
   set.seed(4)
   rho <- 0.8

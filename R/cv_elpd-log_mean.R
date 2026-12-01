@@ -10,7 +10,7 @@
 #' @param x A vector of draws of \eqn{z^s}.
 #' @param are_log `TRUE` if `x` holds \eqn{\log z^s}.
 #' @param upper Upper bound of \eqn{z^s}, on the scale of \eqn{z}. `Inf`
-#'   leaves only \eqn{\tau_M}.
+#'   leaves only \eqn{\tau_M}. A bound below the largest draw is dropped.
 #' @param r_eff Relative ESS of \eqn{z}; divides \eqn{S} in the variance.
 #' @return A list with `mcse`, `bias` (\eqn{-\mathrm{mcse}^2/2}), `pareto_k`,
 #'   `sigma`, `threshold`, `tau_eff` and `truncation` (`"none"`,
@@ -34,10 +34,10 @@
   if (is.null(fit)) {
     return(.log_mean_diags_na())
   }
-  upper <- .exceed_log(log(upper), log_u, log_max)
-  if (upper <= 0) {
+  if (log(upper) < log_max - 1e-12 * max(1, abs(log_max))) {
     upper <- Inf
   }
+  upper <- .exceed_log(log(upper), log_u, log_max)
   tail_moments <- .truncated_gpd_moments(
     fit$k, fit$sigma, 0, upper, fit$tail_len
   )

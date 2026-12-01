@@ -13,7 +13,8 @@ log-likelihood of fold \eqn{i} at the draws of the fit without fold
 
 \item{log_lik_full}{An optional \eqn{S \times N} matrix of the
 log-likelihood at the full-data draws. Its largest density per fold
-bounds the tail of the truncated-GPD MCSE.}
+truncates the GPD tail in the MCSE, unless it is below the largest
+refit draw.}
 
 \item{chain_id}{The chain of each draw of a refit; the same for every
 refit. \code{NULL}: the draws are one chain.}
