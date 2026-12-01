@@ -158,6 +158,13 @@ test_that('Balanced accuracy computation is correct', {
     .balanced_accuracy(c(0, 0, 1, 1, 1, 1), c(0.9, 0.9, 0.9, 0.9, 0.9, 0.9))$estimate,
     0.5
   )
+  # sensitivity 5/10 and specificity 72/90, each a proportion in its own class
+  y_imb <- c(rep(0, 90), rep(1, 10))
+  yhat_imb <- c(rep(0.2, 72), rep(0.8, 18), rep(0.8, 5), rep(0.2, 5))
+  expect_equal(
+    .balanced_accuracy(y_imb, yhat_imb)$se,
+    sqrt((0.5 * 0.5 / 10 + 0.8 * 0.2 / 90) / 4)
+  )
   expect_error(
     .balanced_accuracy(c(1, 0), c(0.5)),
     'length(y) == length(yhat) is not TRUE',
