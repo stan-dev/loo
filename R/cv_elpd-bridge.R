@@ -22,6 +22,8 @@
 #'   * `mc_error`: a list with the 95% `interval` of the exact total elpd.
 #'   * `method`: `"cv_bridge"`.
 #'
+#'   The fold MCSE is the IJ of the fold influences, with the sample
+#'   derivative of the fixed-point equation.
 #'   The CV bridge has no bias predictor, so the bias is 0. The total MCSE
 #'   is the IJ over the shared full-data draws plus the variance of the
 #'   refit-draw terms.
@@ -29,8 +31,8 @@
 #' @details Trust rule: the estimate is reliable when every fold passes the
 #'   reliability checks. The function warns when the rule fails.
 #'
-#'   Reliability checks: the elpd of the fold is finite, its MCSE is below
-#'   0.3 and its cross-density gap is at most 50 nat. The gap is the
+#'   Reliability checks: the elpd of the fold is finite, its MCSE is finite
+#'   and below 0.3 and its cross-density gap is at most 50 nat. The gap is the
 #'   absolute difference of the medians of the fold log-likelihood at the
 #'   refit draws and at the full-data draws.
 #'
@@ -175,17 +177,22 @@ cv_bridge <- function(
   d_fold <- exp(terms$log_d_fold)
   s2 <- exp(log_s2)
 
-  rel_var <- .ij_variance((n - mean(n)) / (mean(n) * length(n)), NULL) +
-    .ij_variance((d - mean(d)) / (mean(d) * length(d)), NULL)
-
   d_check <- mean(d) + s2 * mean(n * d_fold) - s2 * mean(d^2)
+  if (!is.finite(d_check) || d_check <= 0) {
+    failed$elpd <- log_r
+    failed$converged <- TRUE
+    return(failed)
+  }
   influence <- list(
     full = -(d - mean(d)) / (d_check * length(d)),
     fold = (n - mean(n)) / (d_check * length(n))
   )
+  mcse <- sqrt(
+    .ij_variance(influence$full, NULL) + .ij_variance(influence$fold, NULL)
+  )
 
   list(
-    elpd = log_r, mcse = sqrt(rel_var), gap = gap,
+    elpd = log_r, mcse = mcse, gap = gap,
     converged = converged, influence = influence
   )
 }

@@ -253,6 +253,9 @@ test_that("cv_elpd trust rules fire at their thresholds", {
 
   # Finite elpd, MCSE < 0.3, gap <= 50 nat: cv_bridge only, no RMSE rule
   expect_silent(rules(fits$cv_bridge, mcse = 0.29, gap = 50, rmse = 2))
+  expect_warning(
+    rules(fits$cv_bridge, mcse = NA), "1 of 20 folds have a non-finite MCSE"
+  )
   expect_snapshot({
     rules(fits$cv_bridge, mcse = 0.3)
     rules(fits$cv_bridge, fold = 1:3, mcse = 0.5)

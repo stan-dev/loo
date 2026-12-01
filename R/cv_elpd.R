@@ -173,6 +173,10 @@ print.cv_elpd <- function(x, digits = 2, ...) {
     brute_force = rmse_msg,
     cv_bridge = c(
       n_of(!is.finite(pw[, "elpd"]), "a non-finite elpd"),
+      n_of(
+        is.finite(pw[, "elpd"]) & !is.finite(pw[, "mcse_elpd"]),
+        "a non-finite MCSE"
+      ),
       n_of(pw[, "mcse_elpd"] >= 0.3, "an MCSE >= 0.3"),
       n_of(x$diagnostics$gap > 50, "a cross-density gap > 50 nat")
     )

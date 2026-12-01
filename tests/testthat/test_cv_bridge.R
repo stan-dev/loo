@@ -28,6 +28,18 @@ test_that(".cv_bridge_i() returns the fixed point of the bridge iteration", {
   )
 })
 
+test_that(".cv_bridge_i() MCSE is the IJ of the fold influences", {
+  case <- normal_loo_case()
+  set.seed(3)
+  S <- 1000
+  log_rho_fold <- normal_log_lik_fold(case, S)[, case$N]
+  log_rho_full <- normal_log_lik(case, normal_draws_full(case, S))[, case$N]
+  fold <- .cv_bridge_i(log_rho_fold, log_rho_full, gap_na = Inf)
+  ij <- .ij_variance(fold$influence$full, NULL) +
+    .ij_variance(fold$influence$fold, NULL)
+  expect_equal(fold$mcse, sqrt(ij), tolerance = 1e-6)
+})
+
 test_that(".cv_bridge() gives NA for a fold with a wide gap", {
   case <- normal_loo_case(y_outlier = 8)
   set.seed(4)
