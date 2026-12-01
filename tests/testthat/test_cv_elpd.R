@@ -153,15 +153,36 @@ test_that("cv_psis() applies the Pareto k rule to a given psis_object", {
   ll_full <- normal_log_lik(case, normal_draws_full(case, 100))
   psis_object <- suppressWarnings(psis(-ll_full))
   expect_warning(
-    expect_warning(
-      cv_psis(ll_full, psis_object = psis_object),
-      "Pareto k diagnostic values are too high"
-    ),
+    cv_psis(ll_full, psis_object = psis_object),
     "1 of 20 folds have a Pareto k > 0.5"
   )
 
   LLmat <- example_loglik_matrix()
   expect_no_warning(cv_psis(LLmat, psis_object = psis(-LLmat)))
+})
+
+test_that("cv_psis() gives one warning for a high Pareto k", {
+  case <- normal_loo_case(y_outlier = 15)
+  set.seed(4)
+  ll <- normal_log_lik(case, normal_draws_full(case, 100))
+  psis_object <- suppressWarnings(psis(-ll, r_eff = 1))
+  expect_true(any(pareto_k_values(psis_object) > ps_khat_threshold(100)))
+  calls <- list(
+    function() cv_psis(ll),
+    function() cv_psis(ll, psis_object = psis_object)
+  )
+  classes <- c("loo_warning_pareto_k_high", "loo_warning_cv_elpd_untrusted")
+  for (call in calls) {
+    diag_warnings <- list()
+    withCallingHandlers(call(), loo_warning_diagnostic = function(w) {
+      diag_warnings[[length(diag_warnings) + 1]] <<- w
+      invokeRestart("muffleWarning")
+    })
+    expect_length(diag_warnings, 1)
+    for (cls in classes) {
+      expect_true(all(vapply(diag_warnings, inherits, logical(1), cls)))
+    }
+  }
 })
 
 test_that("print.cv_elpd() output is stable", {

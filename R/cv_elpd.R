@@ -119,14 +119,17 @@ print.cv_elpd <- function(x, digits = 2, ...) {
   }
   trust <- .cv_elpd_warning_msg(x, "trust")
   if (!is.null(trust)) {
-    .warn_diagnostic(trust, class = "loo_warning_cv_elpd_untrusted")
+    k_high <- identical(x$method, "psis") &&
+      isTRUE(any(x$diagnostics$pareto_k > ps_khat_threshold(dim(x)[1])))
+    .warn_diagnostic(trust, class = c(
+      "loo_warning_cv_elpd_untrusted",
+      if (k_high) "loo_warning_pareto_k_high"
+    ))
   }
   invisible(x)
 }
 
 #' The message for the failed reliability checks or trust rule, or `NULL`
-#'
-#' The PSIS reliability check is the warning of [psis()].
 #'
 #' @noRd
 #' @param rule `"check"` for the reliability checks that only warn,

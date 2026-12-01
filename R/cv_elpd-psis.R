@@ -29,8 +29,9 @@
 #'   warns when the rule fails.
 #'
 #'   Reliability check: no Pareto \eqn{k} is above the sample size
-#'   dependent threshold [ps_khat_threshold()]. The function gives the
-#'   Pareto \eqn{k} warning of [psis()], also when `psis_object` is given.
+#'   dependent threshold [ps_khat_threshold()]. The function gives one
+#'   warning. A high Pareto \eqn{k} adds the class
+#'   `loo_warning_pareto_k_high`.
 #'
 #' @examples
 #' LLmat <- example_loglik_matrix()
@@ -43,11 +44,12 @@ cv_psis <- function(x, chain_id = NULL, psis_object = NULL) {
   N <- ncol(ll)
   .assert_chain_id(chain_id, S)
   if (is.null(psis_object)) {
-    psis_object <- psis(-ll, r_eff = 1)
+    psis_object <- withCallingHandlers(
+      psis(-ll, r_eff = 1),
+      loo_warning_pareto_k_high = function(w) invokeRestart("muffleWarning")
+    )
   } else if (!identical(as.integer(dim(psis_object)), as.integer(dim(ll)))) {
     stop("'psis_object' must have the dimensions of 'x'.", call. = FALSE)
-  } else {
-    throw_pareto_warnings(pareto_k_values(psis_object), ps_khat_threshold(S))
   }
 
   lw <- weights(psis_object, log = TRUE)
