@@ -20,9 +20,10 @@ A list: \code{r_eff}, \code{n_eff_u}, \code{pareto_k} (above
 \code{ratio} (\code{r_eff} of \code{alpha} over that of \eqn{\alpha_j = 1}).
 }
 \description{
-The relative ESS of importance sampling from the posterior to the
-mixture is \eqn{1 / (E[m_\alpha]\, E[1 / m_\alpha])}, with both
-expectations over the posterior draws.
+The draws come from the mixture, and the weights \eqn{u = 1 / m_\alpha}
+target the posterior. The relative ESS of these weights is
+\eqn{1 / (E[m_\alpha]\, E[1 / m_\alpha])}, with both expectations over
+the posterior draws.
 }
 \examples{
 LLmat <- example_loglik_matrix()

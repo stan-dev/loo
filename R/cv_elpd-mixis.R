@@ -119,9 +119,10 @@ mixis_alpha <- function(x) {
 
 #' Predicted ESS of the MixIS weights
 #'
-#' The relative ESS of importance sampling from the posterior to the
-#' mixture is \eqn{1 / (E[m_\alpha]\, E[1 / m_\alpha])}, with both
-#' expectations over the posterior draws.
+#' The draws come from the mixture, and the weights \eqn{u = 1 / m_\alpha}
+#' target the posterior. The relative ESS of these weights is
+#' \eqn{1 / (E[m_\alpha]\, E[1 / m_\alpha])}, with both expectations over
+#' the posterior draws.
 #'
 #' @export
 #' @param x An \eqn{S \times N} matrix of the log-likelihood at the
