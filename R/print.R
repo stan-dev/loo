@@ -240,7 +240,15 @@ print_mcse_summary <- function(x, digits) {
 .fr <- function(x, digits) {
   format(round(x, digits), nsmall = digits, scientific = FALSE)
 }
-.warn <- function(..., call. = FALSE) warning(..., call. = call.)
+.warn <- function(..., class = NULL, immediate = FALSE) {
+  if (immediate && getOption("warn") < 1) {
+    rlang::local_options(warn = 1)
+  }
+  rlang::warn(paste(c(...), collapse = ""), class = c(class, "loo_warning"))
+}
+.warn_diagnostic <- function(..., class) {
+  .warn(..., class = c(class, "loo_warning_diagnostic"))
+}
 .k_help <- function() "See help('pareto-k-diagnostic') for details.\n"
 
 #' Decimal places for one measure

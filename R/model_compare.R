@@ -379,10 +379,10 @@ se_elpd_diff <- function(diffs) {
 throw_kfold_K_mismatch_warning <- function(loos) {
   Ks <- unlist(lapply(loos, attr, which = "K"))
   if (length(Ks) == length(loos) && !all(Ks == Ks[1])) {
-    warning(
+    .warn_diagnostic(
       "Not all kfold objects have the same K value. ",
       "For a more accurate comparison use the same number of folds. ",
-      call. = FALSE
+      class = "loo_warning_cv_mismatch"
     )
   }
   invisible(NULL)
@@ -409,8 +409,9 @@ throw_kfold_folds_mismatch_warning <- function(loos) {
     logical(1)
   )
   if (!all(same)) {
-    warning(
-      "Not all kfold objects use the same fold assignment.", call. = FALSE
+    .warn_diagnostic(
+      "Not all kfold objects use the same fold assignment.",
+      class = "loo_warning_cv_mismatch"
     )
   }
   invisible(NULL)
@@ -459,9 +460,9 @@ model_compare_checks <- function(
     isTRUE(all.equal(x, yhash[[1]]))
   }, logical(1))
   if (!all(yhash_ok)) {
-    warning(
+    .warn_diagnostic(
       "Not all models have the same y variable. ('yhash' attributes do not match)",
-      call. = FALSE
+      class = "loo_warning_y_mismatch"
     )
   }
 
@@ -474,11 +475,11 @@ model_compare_checks <- function(
     throw_kfold_folds_mismatch_warning(loos)
   } else if (any(vapply(loos, is.kfold, logical(1))) &&
       any(vapply(loos, is.psis_loo, logical(1)))) {
-    warning(
+    .warn_diagnostic(
       "Comparing LOO-CV to K-fold-CV. ",
       "For a more accurate comparison use the same number of folds ",
       "or loo for all models compared.",
-      call. = FALSE
+      class = "loo_warning_cv_mismatch"
     )
   }
 }
@@ -650,9 +651,9 @@ model_order_stat_check <- function(loos, ord, measure_diff = NULL, rank_col = NU
 
   if (max(measure_diff) <= order_stat) {
     # flag warning if we suspect no model is theoretically better than the baseline
-    warning("Difference in performance potentially due to chance. ",
-            "See McLatchie and Vehtari (2023) for details.",
-            call. = FALSE)
+    .warn_diagnostic("Difference in performance potentially due to chance. ",
+                     "See McLatchie and Vehtari (2023) for details.",
+                     class = "loo_warning_chance_difference")
   }
   invisible(NULL)
 }
