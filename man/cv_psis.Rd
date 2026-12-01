@@ -4,17 +4,17 @@
 \alias{cv_psis}
 \title{Monte Carlo diagnostics of PSIS-LOO}
 \usage{
-cv_psis(x, chain_id = NULL, psis_object = NULL)
+cv_psis(x, psis_object = NULL, chain_id = NULL)
 }
 \arguments{
 \item{x}{An \eqn{S \times N} matrix of the log-likelihood at the
 posterior draws. A column is a fold: one observation (LOO) or the sum
 over a group (LOGO).}
 
-\item{chain_id}{The chain of each draw. \code{NULL}: the draws are one chain.}
-
 \item{psis_object}{An existing \code{\link[=psis]{psis()}} result for \code{-x}, with
 \code{r_eff = 1}.}
+
+\item{chain_id}{The chain of each draw. \code{NULL}: the draws are one chain.}
 }
 \value{
 A \code{cv_elpd} object, a list with the elements:

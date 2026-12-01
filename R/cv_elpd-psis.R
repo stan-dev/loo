@@ -4,9 +4,9 @@
 #' @param x An \eqn{S \times N} matrix of the log-likelihood at the
 #'   posterior draws. A column is a fold: one observation (LOO) or the sum
 #'   over a group (LOGO).
-#' @param chain_id The chain of each draw. `NULL`: the draws are one chain.
 #' @param psis_object An existing [psis()] result for `-x`, with
 #'   `r_eff = 1`.
+#' @param chain_id The chain of each draw. `NULL`: the draws are one chain.
 #' @return A `cv_elpd` object, a list with the elements:
 #'   * `estimates`: a matrix with the rows `elpd`, `mcse`, `bias` and `rmse`
 #'     of the total.
@@ -38,7 +38,7 @@
 #' chain_id <- rep(1:2, each = nrow(LLmat) / 2)
 #' cv_psis(LLmat, chain_id = chain_id)
 #'
-cv_psis <- function(x, chain_id = NULL, psis_object = NULL) {
+cv_psis <- function(x, psis_object = NULL, chain_id = NULL) {
   ll <- .assert_log_lik(x)
   S <- nrow(ll)
   N <- ncol(ll)
