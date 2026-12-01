@@ -609,12 +609,12 @@ NULL
   if (is.character(i)) {
     needs_warning <- which(flags == i)
     if (length(needs_warning)) {
-      warning(
+      .warn(
         "Accessing ", flags[needs_warning], " using '[' is deprecated ",
         "and will be removed in a future release. ",
         "Please extract the ", flags[needs_warning],
         " estimate from the 'estimates' component instead.",
-        call. = FALSE
+        class = "loo_warning_deprecated"
       )
     }
   }
@@ -631,12 +631,12 @@ NULL
   if (is.character(i)) {
     needs_warning <- which(flags == i)
     if (length(needs_warning)) {
-      warning(
+      .warn(
         "Accessing ", flags[needs_warning], " using '[[' is deprecated ",
         "and will be removed in a future release. ",
         "Please extract the ", flags[needs_warning],
         " estimate from the 'estimates' component instead.",
-        call. = FALSE
+        class = "loo_warning_deprecated"
       )
     }
   }
@@ -652,12 +652,12 @@ NULL
              "elpd_waic", "se_elpd_waic", "p_waic", "se_p_waic", "waic", "se_waic")
   needs_warning <- which(flags == name)
   if (length(needs_warning)) {
-    warning(
+    .warn(
       "Accessing ", flags[needs_warning], " using '$' is deprecated ",
       "and will be removed in a future release. ",
       "Please extract the ", flags[needs_warning],
       " estimate from the 'estimates' component instead.",
-      call. = FALSE
+      class = "loo_warning_deprecated"
     )
   }
   NextMethod()
