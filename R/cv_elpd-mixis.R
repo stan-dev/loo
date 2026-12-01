@@ -26,8 +26,13 @@
 #'   with \eqn{d_{i,s} = u_s / \bar u - v_{i,s} / \bar v_i}. The per-fold
 #'   bias is \eqn{(\mathrm{mcse}_{v_i}^2 - \mathrm{mcse}_u^2) / 2}.
 #'   The total MCSE is the joint total of
-#'   \eqn{u} and all \eqn{v_i}. When the ESS of \eqn{u} or of the
-#'   influences cannot be computed, the MCSE and the bias are `NA`.
+#'   \eqn{u} and all \eqn{v_i}. When an ESS cannot be computed, the MCSE
+#'   or the bias that uses it is `NA`. The exception is the ESS of
+#'   \eqn{v_i}: the bias then uses \eqn{S}.
+#'
+#'   When \eqn{\max_s |\log u_s| > 10^{10}}, the mixture fit is degenerate.
+#'   The elpd then keeps less than \eqn{10^{-6}} nat of precision. All
+#'   values in `pointwise` and the total MCSE are then `NA`.
 #'
 #' @details Trust rule: the estimate is reliable when the predicted RMSE is
 #'   below 1 nat. The function warns when the rule fails.

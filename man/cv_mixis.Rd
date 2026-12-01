@@ -32,8 +32,13 @@ The per-fold MCSE is \eqn{\mathrm{sd}(d_i) / \sqrt{\mathrm{ESS}(d_i)}}
 with \eqn{d_{i,s} = u_s / \bar u - v_{i,s} / \bar v_i}. The per-fold
 bias is \eqn{(\mathrm{mcse}_{v_i}^2 - \mathrm{mcse}_u^2) / 2}.
 The total MCSE is the joint total of
-\eqn{u} and all \eqn{v_i}. When the ESS of \eqn{u} or of the
-influences cannot be computed, the MCSE and the bias are \code{NA}.
+\eqn{u} and all \eqn{v_i}. When an ESS cannot be computed, the MCSE
+or the bias that uses it is \code{NA}. The exception is the ESS of
+\eqn{v_i}: the bias then uses \eqn{S}.
+
+When \eqn{\max_s |\log u_s| > 10^{10}}, the mixture fit is degenerate.
+The elpd then keeps less than \eqn{10^{-6}} nat of precision. All
+values in \code{pointwise} and the total MCSE are then \code{NA}.
 }
 \description{
 The draws come from the mixture \eqn{q(\theta) \propto p(\theta \mid y)
