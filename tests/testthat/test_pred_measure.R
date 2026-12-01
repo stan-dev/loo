@@ -542,6 +542,14 @@ test_that("results have only the pred_measure classes", {
   )
 })
 
+test_that("loo_pred_measure() errors for subsampled loo objects", {
+  loo_ss <- as.psis_loo_ss(res$loo)
+  expect_error(
+    loo_pred_measure(loo = loo_ss, y = res$y, log_lik = res$log_lik),
+    "does not support subsampled"
+  )
+})
+
 test_that("kfold_pred_measure() requires kfold argument", {
   expect_error(
     kfold_pred_measure(

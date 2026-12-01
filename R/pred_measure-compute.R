@@ -102,6 +102,12 @@ do_pred_measure <- function(y = NULL, yrep = NULL, epred = NULL, log_lik = NULL,
   )
   needs_elpd <- .any_needs_elpd(measures)
   if (source == "loo") {
+    if (inherits(loo, "psis_loo_ss")) {
+      cli::cli_abort(c(
+        "{.fn loo_pred_measure} does not support subsampled {.cls loo} objects.",
+        "i" = "Use {.fn loo}, or compare the {.cls psis_loo_ss} objects with {.fn model_compare}."
+      ))
+    }
     if (is.null(predperf) && !is.null(loo) && is.null(loo$psis_object)) {
       cli::cli_abort(c(
         "No {.field psis_object} found in {.arg loo}.",
