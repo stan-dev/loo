@@ -59,3 +59,8 @@ log_lik_fold <- sapply(seq_len(N), function(i) {
 cv_brute_force(log_lik_fold, log_lik_full)
 
 }
+\references{
+Vehtari, A., and Bockting, F. (2026). When can we trust Bayesian
+cross-validation computation? Diagnostics and new methods.
+\emph{arXiv preprint} arXiv:2611.41286. \doi{10.48550/arXiv.2611.41286}.
+}

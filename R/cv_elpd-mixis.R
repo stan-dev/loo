@@ -6,6 +6,7 @@
 #' posterior and \eqn{v_{i,s} = u_s / p(y_i \mid \theta^s)} for fold \eqn{i}.
 #' The estimate is \eqn{\widehat{\mathrm{elpd}}_i = \log \bar u - \log \bar v_i}.
 #'
+#' @template cv-diagnostics-reference
 #' @export
 #' @param x An \eqn{S \times N} matrix of the log-likelihood at the
 #'   mixture draws.
@@ -98,6 +99,7 @@ cv_mixis <- function(x, alpha = NULL, chain_id = NULL) {
 #'
 #' \eqn{\alpha_j = \exp(e_j - \max_k e_k)} with the PSIS elpd \eqn{e_j}.
 #'
+#' @template cv-diagnostics-reference
 #' @export
 #' @param x A [cv_psis()] result, or a [loo()] result.
 #' @return A vector of \eqn{N} weights; the largest is 1.
@@ -124,6 +126,7 @@ mixis_alpha <- function(x) {
 #' \eqn{1 / (E[m_\alpha]\, E[1 / m_\alpha])}, with both expectations over
 #' the posterior draws.
 #'
+#' @template cv-diagnostics-reference
 #' @export
 #' @param x An \eqn{S \times N} matrix of the log-likelihood at the
 #'   posterior draws.

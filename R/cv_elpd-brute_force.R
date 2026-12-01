@@ -1,5 +1,6 @@
 #' Monte Carlo diagnostics of brute-force LOO
 #'
+#' @template cv-diagnostics-reference
 #' @export
 #' @param x An \eqn{S \times N} matrix. Column \eqn{i} is the
 #'   log-likelihood of fold \eqn{i} at the draws of the fit without fold

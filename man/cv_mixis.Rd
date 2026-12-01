@@ -64,3 +64,8 @@ chain_id <- rep(1:2, each = nrow(LLmat) / 2)
 cv_mixis(LLmat, chain_id = chain_id)
 
 }
+\references{
+Vehtari, A., and Bockting, F. (2026). When can we trust Bayesian
+cross-validation computation? Diagnostics and new methods.
+\emph{arXiv preprint} arXiv:2611.41286. \doi{10.48550/arXiv.2611.41286}.
+}

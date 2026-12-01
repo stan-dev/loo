@@ -1,5 +1,6 @@
 #' Monte Carlo diagnostics of PSIS-LOO
 #'
+#' @template cv-diagnostics-reference
 #' @export
 #' @param x An \eqn{S \times N} matrix of the log-likelihood at the
 #'   posterior draws. A column is a fold: one observation (LOO) or the sum

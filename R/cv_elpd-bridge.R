@@ -6,6 +6,7 @@
 #' the reliability checks has no moment-matching fallback: the inputs are
 #' log-likelihood values only.
 #'
+#' @template cv-diagnostics-reference
 #' @export
 #' @inheritParams cv_brute_force
 #' @param log_lik_full An \eqn{S \times N} matrix of the log-likelihood at
