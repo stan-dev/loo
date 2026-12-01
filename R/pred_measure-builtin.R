@@ -990,7 +990,7 @@ supported_measures_list <- names(.measure_spec)
 
   structure(
     out,
-    class = c("measure", "loo"),
+    class = "measure",
     measure = measure_name,
     dims = c(n_draws, n_obs)
   )

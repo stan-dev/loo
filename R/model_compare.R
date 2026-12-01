@@ -269,9 +269,6 @@ model_compare.default <- function(x, ...) {
     return(model_compare.psis_loo_ss_list(loos))
   }
 
-  # `pred_measure` objects must be tested before any `is.loo()` check: results
-  # from `loo_pred_measure()` and `kfold_pred_measure()` inherit the classes of
-  # the `loo`/`kfold` object they were built from.
   is_pm <- vapply(loos, is.pred_measure, logical(1))
 
   if (all(is_pm)) {
@@ -336,18 +333,22 @@ model_compare.default <- function(x, ...) {
 #' Normalize `model_compare()` inputs to a list of model results
 #' @noRd
 .model_compare_inputs <- function(x, ...) {
-  if (is.loo(x) || inherits(x, "pred_measure")) {
-    dots <- list(...)
-    return(c(list(x), dots))
-  }
-  if (!is.list(x) || !length(x)) {
+  if (is.loo(x) || inherits(x, c("pred_measure", "measure"))) {
+    x <- c(list(x), list(...))
+  } else if (!is.list(x) || !length(x)) {
     stop(
       "'x' must be a list if not a 'loo' or 'pred_measure' object.",
       call. = FALSE
     )
-  }
-  if (length(list(...))) {
+  } else if (length(list(...))) {
     stop("If 'x' is a list then '...' should not be specified.", call. = FALSE)
+  }
+  if (any(vapply(x, inherits, logical(1), "measure"))) {
+    stop(
+      "Cannot compare 'measure' objects. ",
+      "Use a *_pred_measure() function for each model.",
+      call. = FALSE
+    )
   }
   x
 }
