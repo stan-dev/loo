@@ -12,6 +12,16 @@ psis1 <- psis(log_ratios = -LLarr, r_eff = r_eff_arr)
 
 test_that("psis results haven't changed", {
   expect_snapshot_value(psis1, style = "serialize")
+  expect_equal(
+    psis1$diagnostics$pareto_k[1:3],
+    c(0.0489195936689104, -0.0592760045911115, 0.0686198088465529),
+    tolerance = 1e-6
+  )
+  expect_equal(
+    sort(psis1$log_weights[, 1], decreasing = TRUE)[2:4],
+    c(3.05583272698902, 3.00396927664329, 2.96902241954674),
+    tolerance = 1e-6
+  )
 })
 
 test_that("psis returns object with correct structure", {

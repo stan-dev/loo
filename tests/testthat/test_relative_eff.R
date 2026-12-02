@@ -6,6 +6,11 @@ LLmat <- example_loglik_matrix()
 
 test_that("relative_eff results haven't changed", {
   expect_snapshot_value(relative_eff(exp(LLarr)), style = "serialize")
+  expect_equal(
+    relative_eff(exp(LLarr))[1:3],
+    c(0.941667338097819, 0.953862320199880, 0.976911488785652),
+    tolerance = 1e-6
+  )
 })
 
 test_that("relative_eff handles zero likelihood values", {
@@ -68,7 +73,7 @@ test_that("relative_eff matrix and function methods return identical output", {
 })
 
 test_that("relative_eff with multiple cores runs", {
-  skip_on_cran()
+  if (!identical(Sys.getenv("NOT_CRAN"), "true")) skip_on_os("mac")
   source(test_path("data-for-tests/function_method_stuff.R"))
   dim(llmat_from_fn) <- c(nrow(llmat_from_fn), 1, ncol(llmat_from_fn))
   r_eff_arr <- relative_eff(llmat_from_fn, cores = 2)

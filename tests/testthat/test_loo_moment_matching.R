@@ -414,7 +414,7 @@ test_that("variance and covariance transformations work", {
 test_that("loo_moment_match.default works with multiple cores", {
   # forked processes can segfault on CRAN's macOS machines if R is linked to
   # Apple's Accelerate/vecLib BLAS, which is not fork-safe
-  skip_on_cran()
+  if (!identical(Sys.getenv("NOT_CRAN"), "true")) skip_on_os("mac")
   # loo object
   loo_manual <- suppressWarnings(loo(loglik))
 
@@ -856,7 +856,7 @@ test_that("errors in loo itself are not reported as failed observations", {
 })
 
 test_that("a parallel worker that dies gives failed observations", {
-  skip_on_cran()
+  if (!identical(Sys.getenv("NOT_CRAN"), "true")) skip_on_os("mac")
   skip_on_os("windows")  # the worker is a forked process
   loo_manual <- suppressWarnings(loo(loglik))
   parent <- Sys.getpid()
@@ -881,7 +881,7 @@ test_that("a parallel worker that dies gives failed observations", {
 })
 
 test_that("an error for one observation keeps its PSIS results", {
-  skip_on_cran()
+  if (!identical(Sys.getenv("NOT_CRAN"), "true")) skip_on_os("mac")
   loo_manual <- suppressWarnings(loo(loglik))
   failing_log_lik_i <- function(x, i, ...) {
     if (i == 1) stop("log_lik_i failed")
