@@ -321,7 +321,7 @@ enough_tail_samples <- function(tail_len, min_len = 5) {
 throw_pareto_warnings <- function(k, k_threshold) {
   if (isTRUE(any(k > k_threshold))) {
     .warn_diagnostic(
-      "Some Pareto k diagnostic values are too high. ",
+      "Some Pareto k diagnostic values are too high.\n",
       .k_help(),
       class = "loo_warning_pareto_k_high"
     )
@@ -392,18 +392,4 @@ prepare_psis_r_eff <- function(r_eff, len) {
     r_eff[is.na(r_eff)] <- 1
   }
   r_eff
-}
-
-#' Check if `psis()` was called from one of the loo methods
-#'
-#' @noRd
-#' @return `TRUE` if the `loo()` array, matrix, or function method is found in
-#'   the active call list, `FALSE` otherwise.
-#'
-called_from_loo <- function() {
-  calls <- sys.calls()
-  txt <- unlist(lapply(calls, deparse))
-  patts <- "loo.array\\(|loo.matrix\\(|loo.function\\("
-  check <- sapply(txt, function(x) grepl(patts, x))
-  isTRUE(any(check))
 }

@@ -27,7 +27,7 @@ test_that("user-facing functions signal loo warning classes", {
   w2 <- w1
   attr(w2, "yhash") <- "b"
   expect_warning(waic(LLarr), class = "loo_warning_p_waic_high")
-  expect_warning(loo_compare(w1, w2), class = "loo_warning_y_mismatch")
+  expect_warning(model_compare(w1, w2), class = "loo_warning_y_mismatch")
   expect_warning(compare(w1, w1), class = "deprecatedWarning")
   expect_warning(compare(w1, w1), class = "loo_warning_deprecated")
 })
