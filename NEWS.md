@@ -20,6 +20,8 @@
 * `loo_pred_measure()` warns when `loo_moment_match()` or `reloo()` changed the
   `loo` object and the measure is not `elpd`, `mlpd`, or `ic`, by
   @florence-bockting in #380
+* Fix the standard error of `balanced_acc` in `loo_predictive_metric()` to use
+the size of each class for its rate by @chenyangsu in #435
 * Use `posterior::is_constant()` instead of a copy in loo and require
 posterior >= 1.8.0 by @soujasK in #433
 * Handle errors of the user functions in `loo_moment_match()` by @avehtari in #410

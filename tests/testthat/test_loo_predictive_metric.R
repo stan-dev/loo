@@ -175,3 +175,18 @@ test_that('Balanced accuracy computation is correct', {
     fixed = TRUE
   )
 })
+
+test_that('balanced_acc SE uses the size of each class', {
+  # Se = 4/5, Sp = 16/20, so BA = (0.8 + 0.8) / 2 = 0.8 and
+  # SE = sqrt((Se * (1 - Se) / n1 + Sp * (1 - Sp) / n0) / 4)
+  #    = sqrt((0.16 / 5 + 0.16 / 20) / 4) = 0.1 (Youden, 1950)
+  y <- c(rep(0, 20), rep(1, 5))
+  p <- c(rep(0.2, 16), rep(0.8, 4), rep(0.8, 4), rep(0.2, 1))
+  S <- 1000
+  x <- matrix(p, nrow = S, ncol = length(y), byrow = TRUE)
+  set.seed(123)
+  log_lik <- matrix(rnorm(S * length(y), -1, 0.1), nrow = S)
+  res <- loo_predictive_metric(x, y, log_lik, metric = 'balanced_acc')
+  expect_equal(res$estimate, 0.8)
+  expect_equal(res$se, 0.1)
+})
