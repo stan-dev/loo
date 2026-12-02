@@ -28,7 +28,7 @@
 #'   `p_loo` / `p_kfold` for LOO and k-fold). Can be:
 #'   \itemize{
 #'     \item A **character vector** of built-in names; see
-#'       [supported_measures_list].
+#'       [supported_measures()].
 #'     \item A **function** built with [custom_measure()] for one custom
 #'       measure.
 #'     \item A **list** mixing character scalars (built-in names) and named
@@ -97,9 +97,7 @@ do_pred_measure <- function(y = NULL, yrep = NULL, epred = NULL, log_lik = NULL,
     kfold = kfold, predperf = predperf
   )
 
-  measures <- .prepare_measures(
-    measures, predperf, supported_measures_list, source
-  )
+  measures <- .prepare_measures(measures, predperf, source)
   needs_elpd <- .any_needs_elpd(measures)
   if (source == "loo") {
     if (is.null(predperf) && !is.null(loo) && is.null(loo$psis_object)) {

@@ -47,7 +47,7 @@ training fit) in \code{\link[=test_pred_measure]{test_pred_measure()}} to score 
 \code{p_loo} / \code{p_kfold} for LOO and k-fold). Can be:
 \itemize{
 \item A \strong{character vector} of built-in names; see
-\link{supported_measures_list}.
+\code{\link[=supported_measures]{supported_measures()}}.
 \item A \strong{function} built with \code{\link[=custom_measure]{custom_measure()}} for one custom
 measure.
 \item A \strong{list} mixing character scalars (built-in names) and named
