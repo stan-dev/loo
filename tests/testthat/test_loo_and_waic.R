@@ -24,6 +24,24 @@ test_that("loo, waic and elpd results haven't changed", {
   expect_snapshot_value(loo1, style = "serialize")
   expect_snapshot_value(waic1, style = "serialize")
   expect_snapshot_value(elpd1, style = "serialize")
+  expect_equal(
+    loo1$estimates[, "Estimate"],
+    c(
+      elpd_loo = -83.5892620050341,
+      p_loo = 3.32883387945492,
+      looic = 167.1785240100682
+    ),
+    tolerance = 1e-6
+  )
+  expect_equal(
+    waic1$estimates[, "Estimate"],
+    c(
+      elpd_waic = -83.5303263154432,
+      p_waic = 3.269898189864,
+      waic = 167.0606526308864
+    ),
+    tolerance = 1e-6
+  )
 })
 
 test_that("loo with cores=1 and cores=2 gives same results", {
