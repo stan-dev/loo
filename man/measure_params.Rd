@@ -7,9 +7,6 @@
 \item{log_weights}{Optional numeric matrix of unnormalized log-importance
 weights with dimensions \eqn{S \times n}. Weights are column-normalized
 before computing each per-observation contribution.}
-
-\item{pointwise}{Optional numeric vector of precomputed per-observation
-contributions. When supplied, \code{ylp} and \code{log_weights} are ignored.}
 }
 \value{
 An object of class \code{"measure"}: a list with:

@@ -101,7 +101,6 @@ reference:
       - custom_measure
       - supported_measures_list
       - starts_with("measure_")
-      - ptw_log_pred_density
   - title: Other functions
     contents:
       - waic

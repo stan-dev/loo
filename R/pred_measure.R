@@ -38,7 +38,7 @@
 #' **Input requirements by measure.** Supply only the inputs each measure
 #' needs:
 #'
-#' | Measure | `ylp` | `y` | `ypred` | `mupred` |
+#' | Measure | `log_lik` | `y` | `yrep` | `epred` |
 #' |:---|:---:|:---:|:---:|:---:|
 #' | `elpd`, `mlpd`, `ic` | ✓ | | | |
 #' | `rps`, `srps`, `brier` | | ✓ | ✓ | |
@@ -54,7 +54,7 @@
 #'
 #' **Custom measures.** Build a custom measure with [custom_measure()]. The
 #' function must return `estimate`, `se`, and `pointwise`. Only arguments
-#' declared in the function signature among `y`, `ypred`, `mupred`, `ylp`, and
+#' declared in the function signature among `y`, `yrep`, `epred`, `log_lik`, and
 #' `log_weights` are supplied automatically.
 #'
 #' Custom measures are assumed to be on a utility scale (higher is better) in
@@ -75,18 +75,18 @@
 #'     refresh = 0, chains = 2, iter = 1000
 #'   )
 #'   insample_pred_measure(
-#'     ylp = brms::log_lik(fit),
+#'     log_lik = brms::log_lik(fit),
 #'     y = fit$data$Reaction,
-#'     ypred = brms::posterior_predict(fit),
-#'     mupred = brms::posterior_epred(fit),
+#'     yrep = brms::posterior_predict(fit),
+#'     epred = brms::posterior_epred(fit),
 #'     measures = c("rmse", "r2")
 #'   )
 #' }
 #' }
 #' \dontrun{
 #' # Custom measure (same contract as built-in point-prediction metrics)
-#' my_abs_err <- function(y, mupred, log_weights = NULL) {
-#'   mu <- colMeans(mupred)
+#' my_abs_err <- function(y, epred, log_weights = NULL) {
+#'   mu <- colMeans(epred)
 #'   pw <- abs(y - mu)
 #'   list(
 #'     estimate = mean(pw),
@@ -96,7 +96,9 @@
 #' }
 #' # the estimate is the mean of the pointwise values, so declare "mean"
 #' my_abs_err <- custom_measure(my_abs_err, name = "my_abs_err", se_diff_fun = "mean")
-#' # insample_pred_measure(y = y, mupred = mupred, ylp = ylp, measures = my_abs_err)
+#' # insample_pred_measure(
+#' #   y = y, epred = epred, log_lik = log_lik, measures = my_abs_err
+#' # )
 #' }
 #'
 #' @seealso [pred_measure()] to add measures incrementally,
@@ -105,30 +107,20 @@
 #'   [Predictive model performance: Predictive schemes with `pred_measure()`](https://mc-stan.org/loo/articles/articles-online-only/pred-measure-workflow.html)
 #'
 #' @export
-insample_pred_measure <- function(
-  y = NULL,
-  ypred = NULL,
-  mupred = NULL,
-  ylp = NULL,
-  measures = NULL,
-  group_ids = NULL,
-  save_psis = FALSE,
-  control = list()
-) {
+insample_pred_measure <- function(y = NULL, yrep = NULL, epred = NULL,
+                                  log_lik = NULL, measures = NULL) {
   do_pred_measure(
     y = y,
-    ypred = ypred,
-    mupred = mupred,
-    ylp = ylp,
+    yrep = yrep,
+    epred = epred,
+    log_lik = log_lik,
     measures = measures,
     predperf = NULL,
-    loo = NULL, 
+    loo = NULL,
     kfold = NULL,
-    group_ids = group_ids,
     psis_object = NULL,
-    save_psis = save_psis,
-    source = "insample",
-    control = control
+    save_psis = FALSE,
+    source = "insample"
   )
 }
 
@@ -178,17 +170,17 @@ insample_pred_measure <- function(
 #' \describe{
 #'   \item{Precomputed `loo` object}{`loo_pred_measure(loo = loo_fit, ...)`.
 #'     Run [loo::loo()] with `save_psis = TRUE`.}
-#'   \item{`ylp` + `psis_object`}{Pass both when you have already computed
+#'   \item{`log_lik` + `psis_object`}{Pass both when you have already computed
 #'     PSIS weights separately.}
-#'   \item{`ylp` only}{PSIS weights are computed internally from `ylp`.}
+#'   \item{`log_lik` only}{PSIS weights are computed internally from `log_lik`.}
 #' }
 #'
 #' If you corrected the `loo` object after PSIS, pass it as `loo`.
 #' For example, `loo_moment_match()` or `brms::reloo()`.
 #'
 #' For distributional and point-prediction measures (`rps`, `r2`, etc.),
-#' supply `y`, `ypred`, and/or `mupred` as for [insample_pred_measure()]. When
-#' adding measures incrementally, call [pred_measure()] with `predperf` set to
+#' supply `y`, `yrep`, and/or `epred` as for [insample_pred_measure()]. When
+#' adding measures incrementally, call [pred_measure()] with `x` set to
 #' an existing result; use `save_psis = TRUE` on the initial call so weights
 #' are stored.
 #'
@@ -203,7 +195,7 @@ insample_pred_measure <- function(
 #'   loo_pred_measure(
 #'     loo = loo_fit,
 #'     y = fit$data$Reaction,
-#'     ypred = brms::posterior_predict(fit),
+#'     yrep = brms::posterior_predict(fit),
 #'     measures = c("rmse", "r2")
 #'   )
 #' }
@@ -214,34 +206,23 @@ insample_pred_measure <- function(
 #'   [Predictive model performance: Predictive schemes with `pred_measure()`](https://mc-stan.org/loo/articles/articles-online-only/pred-measure-workflow.html)
 #'
 #' @export
-loo_pred_measure <- function(
-  y = NULL,
-  ypred = NULL,
-  mupred = NULL,
-  ylp = NULL,
-  measures = NULL,
-  loo = NULL,
-  group_ids = NULL,
-  psis_object = NULL,
-  save_psis = FALSE,
-  control = list()
-) {
+loo_pred_measure <- function(y = NULL, yrep = NULL, epred = NULL,
+                             log_lik = NULL, measures = NULL, loo = NULL,
+                             psis_object = NULL, save_psis = FALSE) {
   .validate_psis_object(psis_object)
   do_pred_measure(
     y = y,
-    ypred = ypred,
-    mupred = mupred,
-    ylp = ylp,
-    ylp_test = NULL,
-    measures = measures, 
+    yrep = yrep,
+    epred = epred,
+    log_lik = log_lik,
+    log_lik_test = NULL,
+    measures = measures,
     predperf = NULL,
-    loo = loo, 
+    loo = loo,
     kfold = NULL,
-    group_ids = group_ids,
     psis_object = psis_object,
     save_psis = save_psis,
-    source = "loo",
-    control = control
+    source = "loo"
   )
 }
 
@@ -257,7 +238,8 @@ loo_pred_measure <- function(
 #' `p_kfold` come from the `kfold` object and are reported by default or when
 #' `measures` names "elpd";
 #' additional measures require the same optional inputs as
-#' [insample_pred_measure()].
+#' [insample_pred_measure()]. Pass training `log_lik` only for a custom measure
+#' with a `log_lik` argument.
 #'
 #' @inheritParams pred_measure_params
 #'
@@ -272,7 +254,7 @@ loo_pred_measure <- function(
 #' @details
 #' For distributional measures on held-out folds, obtain posterior predictions
 #' with `brms::kfold_predict()` and pass the resulting `yrep` matrices as
-#' `ypred` and/or `mupred`. See the sleep-study workflow in
+#' `yrep` and/or `epred`. See the sleep-study workflow in
 #' [Predictive model performance: Predictive schemes with `pred_measure()`](https://mc-stan.org/loo/articles/articles-online-only/pred-measure-workflow.html).
 #'
 #' @examples
@@ -283,12 +265,12 @@ loo_pred_measure <- function(
 #'     refresh = 0, chains = 2, iter = 1000
 #'   )
 #'   kf <- brms::kfold(fit, K = 5, save_fits = TRUE)
-#'   ypred_kf <- brms::kfold_predict(kf, method = "predict")$yrep
-#'   mupred_kf <- brms::kfold_predict(kf, method = "fitted")$yrep
+#'   yrep_kf <- brms::kfold_predict(kf, method = "predict")$yrep
+#'   epred_kf <- brms::kfold_predict(kf, method = "fitted")$yrep
 #'   kfold_pred_measure(
 #'     y = fit$data$Reaction,
-#'     ypred = ypred_kf,
-#'     mupred = mupred_kf,
+#'     yrep = yrep_kf,
+#'     epred = epred_kf,
 #'     kfold = kf,
 #'     measures = "rmse"
 #'   )
@@ -300,31 +282,21 @@ loo_pred_measure <- function(
 #'   [Predictive model performance: Predictive schemes with `pred_measure()`](https://mc-stan.org/loo/articles/articles-online-only/pred-measure-workflow.html)
 #'
 #' @export
-kfold_pred_measure <- function(
-  y = NULL,
-  ypred = NULL,
-  mupred = NULL,
-  ylp = NULL,
-  measures = NULL,
-  kfold = NULL,
-  group_ids = NULL,
-  control = list()
-) {
+kfold_pred_measure <- function(y = NULL, yrep = NULL, epred = NULL,
+                               log_lik = NULL, measures = NULL, kfold = NULL) {
   do_pred_measure(
     y = y,
-    ypred = ypred,
-    mupred = mupred,
-    ylp = ylp,
-    ylp_test = NULL,
+    yrep = yrep,
+    epred = epred,
+    log_lik = log_lik,
+    log_lik_test = NULL,
     measures = measures,
     predperf = NULL,
-    loo = NULL, 
+    loo = NULL,
     kfold = kfold,
-    group_ids = group_ids,
     psis_object = NULL,
     save_psis = FALSE,
-    source = "kfold",
-    control = control
+    source = "kfold"
   )
 }
 
@@ -336,12 +308,12 @@ kfold_pred_measure <- function(
 #' assessing how well a model predicts unseen observations, but with an
 #' explicit train/test split rather than LOO or k-fold reweighting.
 #'
-#' Supply `ylp_test` from log predictive densities evaluated on the holdout set
-#' (e.g. `brms::log_lik(fit, newdata = test_data)`). This is required for
+#' Supply `log_lik_test` from log predictive densities evaluated on the holdout
+#' set (e.g. `brms::log_lik(fit, newdata = test_data)`). This is required for
 #' `elpd_test`, `mlpd_test` and `ic_test`. Optional distributional and
 #' point-prediction measures use observed and predicted values on the test set
-#' only. Pass training `ylp` only when an additional measure needs log
-#' predictive densities from the training fit.
+#' only. Pass training `log_lik` only for a custom measure with a `log_lik`
+#' argument.
 #'
 #' @inheritParams pred_measure_params
 #'
@@ -349,12 +321,12 @@ kfold_pred_measure <- function(
 #' An object of class `"test_pred_measure"` and `"pred_measure"` with
 #' `estimates` and `pointwise`. Measure names carry a `_test` suffix (e.g.
 #' `elpd_test`, `rps_test`). Attribute `dims` reflects the test-set size
-#' (from `ylp_test`), not the training data.
+#' (from `log_lik_test`), not the training data.
 #'
 #' @template measure-info-attribute
 #'
 #' @details
-#' `elpd_test` is computed from `ylp_test` on the holdout
+#' `elpd_test` is computed from `log_lik_test` on the holdout
 #' observations only.
 #'
 #' @examples
@@ -369,10 +341,9 @@ kfold_pred_measure <- function(
 #'   )
 #'   test_pred_measure(
 #'     y = test$Reaction,
-#'     ypred = brms::posterior_predict(fit, newdata = test),
-#'     mupred = brms::posterior_epred(fit, newdata = test),
-#'     ylp = brms::log_lik(fit),
-#'     ylp_test = brms::log_lik(fit, newdata = test),
+#'     yrep = brms::posterior_predict(fit, newdata = test),
+#'     epred = brms::posterior_epred(fit, newdata = test),
+#'     log_lik_test = brms::log_lik(fit, newdata = test),
 #'     measures = c("rmse", "r2")
 #'   )
 #' }
@@ -383,31 +354,22 @@ kfold_pred_measure <- function(
 #'   [Predictive model performance: Predictive schemes with `pred_measure()`](https://mc-stan.org/loo/articles/articles-online-only/pred-measure-workflow.html)
 #'
 #' @export
-test_pred_measure <- function(
-  y = NULL,
-  ypred = NULL,
-  mupred = NULL,
-  ylp = NULL,
-  ylp_test = NULL,
-  measures = NULL,
-  group_ids = NULL,
-  control = list()
-) {
+test_pred_measure <- function(y = NULL, yrep = NULL, epred = NULL,
+                              log_lik = NULL, log_lik_test = NULL,
+                              measures = NULL) {
   do_pred_measure(
     y = y,
-    ypred = ypred,
-    mupred = mupred,
-    ylp = ylp,
-    ylp_test = ylp_test,
+    yrep = yrep,
+    epred = epred,
+    log_lik = log_lik,
+    log_lik_test = log_lik_test,
     measures = measures,
     predperf = NULL,
-    loo = NULL, 
+    loo = NULL,
     kfold = NULL,
-    group_ids = group_ids,
     psis_object = NULL,
     save_psis = FALSE,
-    source = "test",
-    control = control
+    source = "test"
   )
 }
 
@@ -419,19 +381,20 @@ test_pred_measure <- function(
 #' or when you first compute `elpd` and later add distributional
 #' or point-prediction metrics.
 #'
-#' Pass the existing object as `predperf` and supply any inputs newly required
+#' Pass the existing object as `x` and supply any inputs newly required
 #' by the requested measures (see the input table in
 #' [insample_pred_measure()]). The evaluation mode (`"insample"`, `"loo"`,
-#' `"kfold"`, or `"test"`) is taken from `predperf`; LOO paths reuse stored
+#' `"kfold"`, or `"test"`) is taken from `x`; LOO paths reuse stored
 #' PSIS weights when available.
 #'
+#' @param x An existing `"pred_measure"` object to update.
 #' @inheritParams pred_measure_params
 #'
 #' @return
-#' An updated object of the same class as `predperf`, with new rows in
+#' An updated object of the same class as `x`, with new rows in
 #' `estimates` and columns in `pointwise` for each requested measure. Rows
-#' already in `predperf` are not recomputed. If `mlpd` or `ic` needs `elpd` and
-#' `predperf` has no `elpd` column, `elpd` is recomputed from `ylp` for
+#' already in `x` are not recomputed. If `mlpd` or `ic` needs `elpd` and
+#' `x` has no `elpd` column, `elpd` is recomputed from `log_lik` for
 #' insample and LOO results. For k-fold and test results this is an error.
 #'
 #' @details
@@ -439,16 +402,11 @@ test_pred_measure <- function(
 #'
 #' \preformatted{
 #' result <- loo_pred_measure(loo = loo_fit, save_psis = TRUE)
-#' pred_measure(
-#'   y = y,
-#'   mupred = mupred,
-#'   predperf = result,
-#'   measures = c("rmse", "r2")
-#' )
+#' pred_measure(result, c("rmse", "r2"), y = y, epred = epred)
 #' }
 #'
 #' When extending a LOO result, ensure the initial call used `save_psis = TRUE`
-#' (or that `predperf` already contains a `psis_object`) so LOO weights are
+#' (or that `x` already contains a `psis_object`) so LOO weights are
 #' available for additional measures.
 #'
 #' @examples
@@ -459,15 +417,15 @@ test_pred_measure <- function(
 #'     refresh = 0, chains = 2, iter = 1000
 #'   )
 #'   result <- insample_pred_measure(
-#'     ylp = brms::log_lik(fit),
+#'     log_lik = brms::log_lik(fit),
 #'     y = fit$data$Reaction,
-#'     ypred = brms::posterior_predict(fit)
+#'     yrep = brms::posterior_predict(fit)
 #'   )
 #'   pred_measure(
+#'     result,
+#'     c("rmse", "r2"),
 #'     y = fit$data$Reaction,
-#'     mupred = brms::posterior_epred(fit),
-#'     predperf = result,
-#'     measures = c("rmse", "r2")
+#'     epred = brms::posterior_epred(fit)
 #'   )
 #' }
 #' }
@@ -477,41 +435,30 @@ test_pred_measure <- function(
 #'   [Predictive model performance: Predictive schemes with `pred_measure()`](https://mc-stan.org/loo/articles/articles-online-only/pred-measure-workflow.html)
 #'
 #' @export
-pred_measure <- function(
-  y = NULL,
-  ypred = NULL,
-  mupred = NULL,
-  ylp = NULL,
-  measures = NULL,
-  predperf,
-  group_ids = NULL,
-  psis_object = NULL,
-  save_psis = FALSE,
-  control = list()
-) {
-  if (!inherits(predperf, "pred_measure")) {
+pred_measure <- function(x, measures = NULL, y = NULL, yrep = NULL,
+                         epred = NULL, log_lik = NULL, psis_object = NULL,
+                         save_psis = FALSE) {
+  if (!inherits(x, "pred_measure")) {
     cli::cli_abort(c(
-      "{.arg predperf} must be a {.cls pred_measure} object.",
-      "i" = "Got an object of class {.cls {class(predperf)[1]}}."
+      "{.arg x} must be a {.cls pred_measure} object.",
+      "i" = "Got an object of class {.cls {class(x)[1]}}."
     ))
   }
   .validate_psis_object(psis_object)
 
   do_pred_measure(
     y = y,
-    ypred = ypred,
-    mupred = mupred,
-    ylp = ylp,
-    ylp_test = NULL,
+    yrep = yrep,
+    epred = epred,
+    log_lik = log_lik,
+    log_lik_test = NULL,
     measures = measures,
-    predperf = predperf,
+    predperf = x,
     loo = NULL,
     kfold = NULL,
-    group_ids = group_ids,
     psis_object = psis_object,
     save_psis = save_psis,
-    source = attr(predperf, "source"),
-    control = control
+    source = attr(x, "source")
   )
 }
 
@@ -528,8 +475,9 @@ dim.pred_measure <- function(x) {
 #' argument of the `*_pred_measure()` functions.
 #'
 #' @param fun A function that returns `estimate`, `se`, and `pointwise`. Only
-#'   the arguments `y`, `ypred`, `mupred`, `ylp`, and `log_weights` that are
-#'   in its signature are supplied.
+#'   the arguments `y`, `yrep`, `epred`, `log_lik`, and `log_weights` that are
+#'   in its signature are supplied. To use other arguments, build `fun` in a
+#'   closure (see the examples).
 #' @param name A character string. The measure is reported under this name.
 #' @param se_diff_fun How [model_compare()] computes the standard error of a
 #'   difference: a function `(ref, cmp)`, `"sum"`, `"mean"`, or `NULL`. With
@@ -542,18 +490,37 @@ dim.pred_measure <- function(x) {
 #'
 #' @examples
 #' my_abs_err <- custom_measure(
-#'   function(y, mupred) {
-#'     pw <- abs(y - colMeans(mupred))
-#'     list(estimate = mean(pw), se = sd(pw) / sqrt(length(pw)), pointwise = pw)
+#'   function(y, epred) {
+#'     pw <- abs(y - colMeans(epred))
+#'     list(
+#'       estimate = mean(pw),
+#'       se = sd(pw) / sqrt(length(pw)),
+#'       pointwise = pw
+#'     )
 #'   },
 #'   name = "my_abs_err", se_diff_fun = "mean", loss = TRUE
 #' )
 #'
+#' # Extra arguments: create the measure in a closure
+#' huber_loss <- function(delta) {
+#'   custom_measure(
+#'     function(y, epred) {
+#'       r <- abs(y - colMeans(epred))
+#'       pw <- ifelse(r <= delta, r^2 / 2, delta * (r - delta / 2))
+#'       list(
+#'         estimate = mean(pw),
+#'         se = sd(pw) / sqrt(length(pw)),
+#'         pointwise = pw
+#'       )
+#'     },
+#'     name = paste0("huber_", delta), se_diff_fun = "mean", loss = TRUE
+#'   )
+#' }
+#' huber_2 <- huber_loss(delta = 2)
+#'
 #' @seealso [pred_measure()], [model_compare()]
 #' @export
-custom_measure <- function(
-  fun, name, se_diff_fun = NULL, loss = FALSE
-) {
+custom_measure <- function(fun, name, se_diff_fun = NULL, loss = FALSE) {
   if (!is.function(fun)) {
     cli::cli_abort("{.arg fun} must be a function.")
   }

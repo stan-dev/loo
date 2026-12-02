@@ -4,10 +4,10 @@
 \alias{measure_ic}
 \title{Information Criteria (\code{ic})}
 \usage{
-measure_ic(ylp, log_weights = NULL, pointwise = NULL)
+measure_ic(log_lik = NULL, log_weights = NULL, pointwise = NULL)
 }
 \arguments{
-\item{ylp}{A numeric matrix or three-dimensional array of log predictive
+\item{log_lik}{A numeric matrix or three-dimensional array of log predictive
 densities or probabilities:
 \itemize{
 \item \strong{Matrix} (\eqn{S \times n}): \eqn{S} posterior draws (chains
@@ -23,7 +23,7 @@ before computing each per-observation contribution.}
 
 \item{pointwise}{Optional numeric vector of precomputed pointwise
 contributions \eqn{\mathrm{ic}_i = -2 \cdot \mathrm{lppd}_i}. If provided,
-\code{ylp} and \code{log_weights} are ignored.}
+\code{log_lik} and \code{log_weights} are ignored.}
 }
 \value{
 An object of class \code{"measure"}: a list with:
@@ -44,6 +44,6 @@ values. Inputs follow the same conventions as \code{\link[=measure_elpd]{measure
 \code{\link[=measure_mlpd]{measure_mlpd()}}.
 }
 \examples{
-ylp <- matrix(log(c(0.2, 0.4, 0.3, 0.8)), nrow = 2)
-measure_ic(ylp)
+log_lik <- matrix(log(c(0.2, 0.4, 0.3, 0.8)), nrow = 2)
+measure_ic(log_lik)
 }

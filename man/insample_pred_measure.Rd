@@ -6,28 +6,25 @@
 \usage{
 insample_pred_measure(
   y = NULL,
-  ypred = NULL,
-  mupred = NULL,
-  ylp = NULL,
-  measures = NULL,
-  group_ids = NULL,
-  save_psis = FALSE,
-  control = list()
+  yrep = NULL,
+  epred = NULL,
+  log_lik = NULL,
+  measures = NULL
 )
 }
 \arguments{
 \item{y}{Vector of observed values (\code{n}). Required for every measure except
 \code{elpd}, \code{mlpd}, and \code{ic}.}
 
-\item{ypred}{Matrix of posterior predictive draws (\code{S} draws × \code{n}
+\item{yrep}{Matrix of posterior predictive draws (\code{S} draws × \code{n}
 observations), typically from \code{\link[brms:posterior_predict]{brms::posterior_predict()}}. Required for
-\code{rps}, \code{srps}, and \code{brier}.}
+\code{rps} and \code{srps}.}
 
-\item{mupred}{Matrix of posterior expected values (\code{S} × \code{n}), typically from
+\item{epred}{Matrix of posterior expected values (\code{S} × \code{n}), typically from
 \code{\link[brms:posterior_epred]{brms::posterior_epred()}}. Required for \code{mae}, \code{mse},
-\code{rmse}, \code{r2}, \code{acc}, and \code{bacc}.}
+\code{rmse}, \code{r2}, \code{acc}, \code{bacc}, and \code{brier}.}
 
-\item{ylp}{Matrix of pointwise log predictive densities or probabilities
+\item{log_lik}{Matrix of pointwise log predictive densities or probabilities
 (\code{S} × \code{n}), typically from \code{\link[brms:log_lik]{brms::log_lik()}}, or a 3-D array
 (\code{I} × \code{C} × \code{n}: iterations, chains, observations). Required for
 density-based summaries (\code{elpd}, \code{mlpd}, \code{ic}).}
@@ -42,8 +39,9 @@ measure.
 \item A \strong{list} mixing character scalars (built-in names) and named
 functions (custom measures), e.g. \code{list("rps", my_metric = my_fun)}.
 }
-Custom functions are called with any of \code{y}, \code{ypred}, \code{mupred}, \code{ylp}, and
-\code{log_weights} that appear in their formals, plus arguments from \code{control}.
+Custom functions are called with any of \code{y}, \code{yrep}, \code{epred}, \code{log_lik},
+and \code{log_weights} that appear in their formals. For other arguments,
+build the function in a closure; see \code{\link[=custom_measure]{custom_measure()}}.
 They must return a list with \code{estimate}, \code{se}, and \code{pointwise}. A
 length-2 \code{estimates} (estimate and SE) can replace \code{estimate} and \code{se}.
 
@@ -68,17 +66,6 @@ do not carry. Return it as an additional list element \code{extra} from the
 measure function and it is stored alongside the estimates and passed on to
 its \code{measure_se_diff} function; the built-in \code{r2} uses it for the baseline
 \code{(y_i - mean(y))^2}, which cannot be recovered once \code{y} is out of scope.}
-
-\item{group_ids}{Optional vector of group identifiers for grouped summaries
-(reserved; not yet implemented).}
-
-\item{save_psis}{Logical. If \code{TRUE}, store the \code{psis} object in the result
-so that additional measures can be added later with \code{\link[=pred_measure]{pred_measure()}} without
-recomputing PSIS weights.}
-
-\item{control}{Named list of per-measure settings. Each name must match an
-element of \code{measures}; the value is a list of arguments passed to that
-measure's summary function (e.g. \code{list(new_measure = list(add_arg = 10))}).}
 }
 \value{
 An object of class \code{"insample_pred_measure"} and \code{"pred_measure"}: a list
@@ -113,7 +100,7 @@ instead; see Vehtari's
 \details{
 \strong{Input requirements by measure.} Supply only the inputs each measure
 needs:\tabular{lcccc}{
-   Measure \tab \code{ylp} \tab \code{y} \tab \code{ypred} \tab \code{mupred} \cr
+   Measure \tab \code{log_lik} \tab \code{y} \tab \code{yrep} \tab \code{epred} \cr
    \code{elpd}, \code{mlpd}, \code{ic} \tab ✓ \tab  \tab  \tab  \cr
    \code{rps}, \code{srps}, \code{brier} \tab  \tab ✓ \tab ✓ \tab  \cr
    \code{acc}, \code{bacc} \tab  \tab ✓ \tab  \tab ✓ \cr
@@ -130,7 +117,7 @@ article for definitions and orientation (higher vs lower is better).
 
 \strong{Custom measures.} Build a custom measure with \code{\link[=custom_measure]{custom_measure()}}. The
 function must return \code{estimate}, \code{se}, and \code{pointwise}. Only arguments
-declared in the function signature among \code{y}, \code{ypred}, \code{mupred}, \code{ylp}, and
+declared in the function signature among \code{y}, \code{yrep}, \code{epred}, \code{log_lik}, and
 \code{log_weights} are supplied automatically.
 
 Custom measures are assumed to be on a utility scale (higher is better) in
@@ -168,18 +155,18 @@ if (requireNamespace("brms", quietly = TRUE)) {
     refresh = 0, chains = 2, iter = 1000
   )
   insample_pred_measure(
-    ylp = brms::log_lik(fit),
+    log_lik = brms::log_lik(fit),
     y = fit$data$Reaction,
-    ypred = brms::posterior_predict(fit),
-    mupred = brms::posterior_epred(fit),
+    yrep = brms::posterior_predict(fit),
+    epred = brms::posterior_epred(fit),
     measures = c("rmse", "r2")
   )
 }
 }
 \dontrun{
 # Custom measure (same contract as built-in point-prediction metrics)
-my_abs_err <- function(y, mupred, log_weights = NULL) {
-  mu <- colMeans(mupred)
+my_abs_err <- function(y, epred, log_weights = NULL) {
+  mu <- colMeans(epred)
   pw <- abs(y - mu)
   list(
     estimate = mean(pw),
@@ -189,7 +176,9 @@ my_abs_err <- function(y, mupred, log_weights = NULL) {
 }
 # the estimate is the mean of the pointwise values, so declare "mean"
 my_abs_err <- custom_measure(my_abs_err, name = "my_abs_err", se_diff_fun = "mean")
-# insample_pred_measure(y = y, mupred = mupred, ylp = ylp, measures = my_abs_err)
+# insample_pred_measure(
+#   y = y, epred = epred, log_lik = log_lik, measures = my_abs_err
+# )
 }
 
 }

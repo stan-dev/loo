@@ -115,8 +115,8 @@ As **performance criteria** we select six predictive performance measures:
 `elpd`, `mae`, `mse`, `rmse`, `r2`, and `rps` computed by `loo_pred_measure`.
 
 Note that `rps` is the only one of these that needs the posterior *predictive*
-draws `ypred`; the error measures are computed from the posterior expectation
-`mupred` (see the input requirements table in `?loo_pred_measure`).
+draws `yrep`; the error measures are computed from the posterior expectation
+`epred` (see the input requirements table in `?loo_pred_measure`).
 
 ::: {.callout .callout-note}
 **Running example**
@@ -207,8 +207,8 @@ fit_measure <- function(fit, measure) {
   loo_pred_measure(
     loo = fit$criteria$loo,
     y = fit$data$y,
-    ypred = brms::posterior_predict(fit),
-    mupred = brms::posterior_epred(fit),
+    yrep = brms::posterior_predict(fit),
+    epred = brms::posterior_epred(fit),
     measures = measure
   )
 }
@@ -441,9 +441,9 @@ measures. The Huber loss is quadratic for small residuals and linear for
 large residuals. We define it as follows:
 
 ```{r huber-measure}
-huber_fn <- function(y, mupred) {
+huber_fn <- function(y, epred) {
   delta <- 10
-  r <- y - colMeans(mupred)
+  r <- y - colMeans(epred)
   l <- ifelse(abs(r) <= delta, 0.5 * r^2, delta * (abs(r) - 0.5 * delta))
   list(estimate = mean(l), se = sd(l) / sqrt(length(l)), pointwise = l)
 }
@@ -513,8 +513,8 @@ measure and show how this is implemented. As an additional custom measure we
 use RMSE normalized by the standard deviation of the outcome:
 
 ```{r extended-example-def}
-nrmse_fn <- function(y, mupred) {
-  sqe <- (y - colMeans(mupred))^2
+nrmse_fn <- function(y, epred) {
+  sqe <- (y - colMeans(epred))^2
   list(
     estimate = sqrt(mean(sqe)) / sd(y),
     se = sqrt(var(sqe) / length(sqe)) / (2 * sqrt(mean(sqe))) / sd(y),
@@ -590,8 +590,8 @@ kfold_measure <- function(fit, measure) {
 
   kfold_pred_measure(
     y = fit$data$y,
-    ypred = brms::kfold_predict(kf, method = "predict")$yrep,
-    mupred = brms::kfold_predict(kf, method = "fitted")$yrep,
+    yrep = brms::kfold_predict(kf, method = "predict")$yrep,
+    epred = brms::kfold_predict(kf, method = "fitted")$yrep,
     kfold = kf,
     measures = measure
   )
@@ -611,7 +611,7 @@ approximation only.
 ### Held-out test data
 
 Here we hold out 60 buildings, refit each model on the rest, and score the
-held-out ones. `ylp_test` supplies `elpd_test`; `ylp` stays the training
+held-out ones. `log_lik_test` supplies `elpd_test`; `log_lik` stays the training
 log-likelihood.
 
 ```{r test-compare}
@@ -624,10 +624,9 @@ test_measure <- function(fit, measure) {
   fit_train <- update(fit, newdata = roaches_train, refresh = 0)
   test_pred_measure(
     y = roaches_test$y,
-    ypred = brms::posterior_predict(fit_train, newdata = roaches_test),
-    mupred = brms::posterior_epred(fit_train, newdata = roaches_test),
-    ylp = brms::log_lik(fit_train),
-    ylp_test = brms::log_lik(fit_train, newdata = roaches_test),
+    yrep = brms::posterior_predict(fit_train, newdata = roaches_test),
+    epred = brms::posterior_epred(fit_train, newdata = roaches_test),
+    log_lik_test = brms::log_lik(fit_train, newdata = roaches_test),
     measures = measure
   )
 }
@@ -648,9 +647,9 @@ more complex model, so `model_compare()` warns:
 insample_measure <- function(fit, measure) {
   insample_pred_measure(
     y = fit$data$y,
-    ypred = brms::posterior_predict(fit),
-    mupred = brms::posterior_epred(fit),
-    ylp = brms::log_lik(fit),
+    yrep = brms::posterior_predict(fit),
+    epred = brms::posterior_epred(fit),
+    log_lik = brms::log_lik(fit),
     measures = measure
   )
 }

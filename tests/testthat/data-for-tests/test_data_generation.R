@@ -23,28 +23,28 @@ suppressPackageStartupMessages({
 SEED <- 42
 
 postprocess_res <- function(model, fit, chains = 2, draws = 200) {
-  ypred <- brms::posterior_predict(fit)
-  mupred <- brms::posterior_epred(fit)
-  ylp <- log_lik(fit)
-  log_ratios <- -1 * ylp
+  yrep <- brms::posterior_predict(fit)
+  epred <- brms::posterior_epred(fit)
+  log_lik <- log_lik(fit)
+  log_ratios <- -1 * log_lik
   r_eff <- relative_eff(exp(-log_ratios), chain_id = rep(1:chains, each = draws))
   psis_object <- psis(log_ratios, r_eff = r_eff, cores = 2)
   kfold2 <- brms::kfold(fit, save_fits = FALSE)
   if (model %in% c("roaches", "binary", "binomial", "sleep")) {
     kfold <- brms::kfold(fit, save_fits = TRUE)
-    mupred_kfold <- brms::kfold_predict(kfold, method = "fitted")$yrep
-    ypred_kfold <- brms::kfold_predict(kfold, method = "predict")$yrep
+    epred_kfold <- brms::kfold_predict(kfold, method = "fitted")$yrep
+    yrep_kfold <- brms::kfold_predict(kfold, method = "predict")$yrep
     loo <- brms::loo(fit, save_psis = TRUE)
-    predperf <- insample_pred_measure(y = fit$data$y, mupred = mupred, 
-      measures = "r2", ylp = ylp)
+    predperf <- insample_pred_measure(y = fit$data$y, epred = epred, 
+      measures = "r2", log_lik = log_lik)
   }
   
   if (model == "roaches") {
     list(
       y = fit$data$y,
-      ypred = ypred,
-      mupred = mupred,
-      ylp = ylp,
+      yrep = yrep,
+      epred = epred,
+      log_lik = log_lik,
       log_weights = psis_object$log_weights,
       kfold = kfold2,
       loo = loo,
@@ -53,31 +53,31 @@ postprocess_res <- function(model, fit, chains = 2, draws = 200) {
   } else if (model == "binomial") {
     list(
       y = fit$data$y,
-      ypred = ypred,
+      yrep = yrep,
       log_weights = psis_object$log_weights,
-      ypred_kfold = ypred_kfold
+      yrep_kfold = yrep_kfold
     )
   } else if (model == "binary") {
     list(
       y = fit$data$y,
-      ypred = ypred,
+      yrep = yrep,
       log_weights = psis_object$log_weights,
-      ypred_kfold = ypred_kfold
+      yrep_kfold = yrep_kfold
     )
   } else if (model == "categorical") {
     list(
       y = fit$data$y,
-      mupred = mupred,
+      epred = epred,
       log_weights = psis_object$log_weights
     )
   } else if (model == "sleep") {
     list(
       y = fit$data$y,
-      ypred = ypred,
+      yrep = yrep,
       log_weights = psis_object$log_weights,
-      ypred_kfold = ypred_kfold,
-      mupred = mupred,
-      mupred_kfold = mupred_kfold
+      yrep_kfold = yrep_kfold,
+      epred = epred,
+      epred_kfold = epred_kfold
     )
   }
 }
@@ -157,7 +157,7 @@ shrink_res <- function(model, res) {
   if (model == "sleep_test") {
     keep_test <- .keep_index(length(res$y_test), N_KEEP[["sleep_test"]])
     res$y_test <- res$y_test[keep_test]
-    for (nm in c("ypred_test", "mupred_test", "ylp_test")) {
+    for (nm in c("yrep_test", "epred_test", "log_lik_test")) {
       res[[nm]] <- res[[nm]][, keep_test, drop = FALSE]
     }
     return(res)
@@ -170,15 +170,15 @@ shrink_res <- function(model, res) {
   }
 
   res$y <- res$y[keep]
-  for (nm in c("ypred", "mupred", "ylp", "log_weights",
-               "ypred_kfold", "mupred_kfold")) {
+  for (nm in c("yrep", "epred", "log_lik", "log_weights",
+               "yrep_kfold", "epred_kfold")) {
     if (!is.null(res[[nm]]) && length(dim(res[[nm]])) == 2L) {
       res[[nm]] <- res[[nm]][, keep, drop = FALSE]
     }
   }
-  # A categorical mupred is draws x observations x categories.
-  if (!is.null(res$mupred) && length(dim(res$mupred)) == 3L) {
-    res$mupred <- res$mupred[, keep, , drop = FALSE]
+  # A categorical epred is draws x observations x categories.
+  if (!is.null(res$epred) && length(dim(res$epred)) == 3L) {
+    res$epred <- res$epred[, keep, , drop = FALSE]
   }
   if (!is.null(res$loo)) {
     res$loo <- .shrink_psis_loo(res$loo, keep)
@@ -188,7 +188,7 @@ shrink_res <- function(model, res) {
   }
   if (!is.null(res$predperf)) {
     res$predperf <- insample_pred_measure(
-      y = res$y, mupred = res$mupred, measures = "r2", ylp = res$ylp
+      y = res$y, epred = res$epred, measures = "r2", log_lik = res$log_lik
     )
   }
   res
@@ -200,7 +200,7 @@ shrink_res <- function(model, res) {
 shrink_roaches_compare <- function(res) {
   keep <- .keep_index(length(res$y), N_KEEP[["roaches_compare"]])
   res$y <- res$y[keep]
-  for (nm in grep("^(ypred|mupred|ylp)(_m[0-9]+)?$", names(res), value = TRUE)) {
+  for (nm in grep("^(yrep|epred|log_lik)(_m[0-9]+)?$", names(res), value = TRUE)) {
     res[[nm]] <- res[[nm]][, keep, drop = FALSE]
   }
   for (nm in grep("^loo_p(_m[0-9]+)?$", names(res), value = TRUE)) {
@@ -279,27 +279,27 @@ get_roaches_compare_res <- function() {
   fit_p_m3 <- update(fit_p, formula = y ~ sqrt_roach1 + treatment) |>
     add_criterion(criterion = "loo", moment_match = TRUE, save_psis = TRUE)
 
-  # `ypred` (posterior predictive draws) is needed by the sampling-based scores
-  # such as `rps`/`srps`; `mupred` (posterior_epred) is not enough for those.
+  # `yrep` (posterior predictive draws) is needed by the sampling-based scores
+  # such as `rps`/`srps`; `epred` (posterior_epred) is not enough for those.
   set.seed(SEED)
   return(list(
     y = fit_p$data$y,
     loo_p = fit_p$criteria$loo,
-    ypred = brms::posterior_predict(fit_p),
-    mupred = brms::posterior_epred(fit_p),
-    ylp = brms::log_lik(fit_p),
+    yrep = brms::posterior_predict(fit_p),
+    epred = brms::posterior_epred(fit_p),
+    log_lik = brms::log_lik(fit_p),
     loo_p_m1 = fit_p_m1$criteria$loo,
-    ypred_m1 = brms::posterior_predict(fit_p_m1),
-    mupred_m1 = brms::posterior_epred(fit_p_m1),
-    ylp_m1 = brms::log_lik(fit_p_m1),
+    yrep_m1 = brms::posterior_predict(fit_p_m1),
+    epred_m1 = brms::posterior_epred(fit_p_m1),
+    log_lik_m1 = brms::log_lik(fit_p_m1),
     loo_p_m2 = fit_p_m2$criteria$loo,
-    ypred_m2 = brms::posterior_predict(fit_p_m2),
-    mupred_m2 = brms::posterior_epred(fit_p_m2),
-    ylp_m2 = brms::log_lik(fit_p_m2),
+    yrep_m2 = brms::posterior_predict(fit_p_m2),
+    epred_m2 = brms::posterior_epred(fit_p_m2),
+    log_lik_m2 = brms::log_lik(fit_p_m2),
     loo_p_m3 = fit_p_m3$criteria$loo,
-    ypred_m3 = brms::posterior_predict(fit_p_m3),
-    mupred_m3 = brms::posterior_epred(fit_p_m3),
-    ylp_m3 = brms::log_lik(fit_p_m3)
+    yrep_m3 = brms::posterior_predict(fit_p_m3),
+    epred_m3 = brms::posterior_epred(fit_p_m3),
+    log_lik_m3 = brms::log_lik(fit_p_m3)
   ))
 }
 
@@ -338,9 +338,9 @@ get_sleep_test_train_res <- function() {
     fit = fit_sleep_train,
     res = list(
       y_test = test_data$y,
-      ypred_test = brms::posterior_predict(fit_sleep_train, newdata = test_data),
-      mupred_test = brms::posterior_epred(fit_sleep_train, newdata = test_data),
-      ylp_test = brms::log_lik(fit_sleep_train, newdata = test_data)
+      yrep_test = brms::posterior_predict(fit_sleep_train, newdata = test_data),
+      epred_test = brms::posterior_epred(fit_sleep_train, newdata = test_data),
+      log_lik_test = brms::log_lik(fit_sleep_train, newdata = test_data)
     )
   )
 }

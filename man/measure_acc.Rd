@@ -4,22 +4,19 @@
 \alias{measure_acc}
 \title{Classification accuracy (\code{acc})}
 \usage{
-measure_acc(y, mupred, log_weights = NULL, pointwise = NULL)
+measure_acc(y, epred, log_weights = NULL)
 }
 \arguments{
 \item{y}{An integer vector of observed class labels. Code it 0 or 1 when
-\code{mupred} is a matrix, and 1 to K when \code{mupred} is a 3-D array.}
+\code{epred} is a matrix, and 1 to K when \code{epred} is a 3-D array.}
 
-\item{mupred}{A numeric array of posterior predictive means. For binary
+\item{epred}{A numeric array of posterior predictive means. For binary
 outcomes use a draws x observations matrix. For multiclass outcomes use a
 draws x observations x categories array.}
 
 \item{log_weights}{Optional numeric matrix of unnormalized log-importance
 weights with dimensions \eqn{S \times n}. Weights are column-normalized
 before computing each per-observation contribution.}
-
-\item{pointwise}{Optional numeric vector of precomputed pointwise accuracy
-contributions. If provided, \code{y}, \code{mupred}, and \code{log_weights} are ignored.}
 }
 \value{
 An object of class \code{"measure"}: a list with:
@@ -44,6 +41,6 @@ class is the most likely category of the averaged probabilities, via
 }
 \examples{
 y <- c(1L, 0L, 1L)
-mupred <- matrix(c(0.8, 0.3, 0.7, 0.6, 0.4, 0.9), nrow = 2)
-measure_acc(y, mupred)
+epred <- matrix(c(0.8, 0.3, 0.7, 0.6, 0.4, 0.9), nrow = 2)
+measure_acc(y, epred)
 }

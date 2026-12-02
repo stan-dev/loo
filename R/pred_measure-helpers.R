@@ -156,9 +156,8 @@
 #' @return A list of normalized measure entries ready for computation.
 #'
 #' @noRd
-.prepare_measures <- function(
-  measure, predperf, supported_measures_list, source
-) {
+.prepare_measures <- function(measure, predperf, supported_measures_list,
+                              source) {
   if (length(measure) == 0L) {
     if (!is.null(predperf)) return(list())
     measure <- "elpd"
@@ -194,7 +193,7 @@
     if (length(dups) > 0L) {
       cli::cli_warn(c(
         "!" = "{cli::qty(length(dups))} Measure{?s} {.val {dups}} {?is/are}",
-        "already present in {.arg predperf} and will be skipped."
+        "already present in {.arg x} and will be skipped."
       ))
     }
     keep <- !(entry_names %in% existing_measures)
@@ -224,18 +223,18 @@
 #' Infer number of observations from measure inputs
 #'
 #' @noRd
-.measure_n_obs <- function(y, ypred, mupred, ylp) {
+.measure_n_obs <- function(y, yrep, epred, log_lik) {
   if (!is.null(y)) {
     return(length(y))
   }
-  if (!is.null(ypred)) {
-    return(ncol(ypred))
+  if (!is.null(yrep)) {
+    return(ncol(yrep))
   }
-  if (!is.null(mupred)) {
-    return(if (length(dim(mupred)) == 3L) dim(mupred)[2L] else ncol(mupred))
+  if (!is.null(epred)) {
+    return(if (length(dim(epred)) == 3L) dim(epred)[2L] else ncol(epred))
   }
-  if (!is.null(ylp)) {
-    return(ncol(ylp))
+  if (!is.null(log_lik)) {
+    return(ncol(log_lik))
   }
   NULL
 }
@@ -335,21 +334,20 @@
 #' Number of draws and observations of the inputs
 #'
 #' Reads `S` and `N` from every input and from the stored `dims` of
-#' `predperf`. For `source = "test"`, the training `ylp` has another `N` and
+#' `predperf`. For `source = "test"`, the training `log_lik` has another `N` and
 #' is not read.
 #'
 #' @inheritParams pred_measure_params
 #'
 #' @return Integer vector `c(S, N)`. `S` is `NA` when no input has draws.
 #' @noRd
-.pred_measure_dims <- function(
-  source, y, ypred, mupred, ylp, ylp_test, psis_object, loo, kfold, predperf
-) {
+.pred_measure_dims <- function(source, y, yrep, epred, log_lik, log_lik_test,
+                               psis_object, loo, kfold, predperf) {
   draws <- list(
-    ypred = ypred,
-    mupred = mupred,
-    ylp = if (source != "test") ylp,
-    ylp_test = ylp_test,
+    yrep = yrep,
+    epred = epred,
+    log_lik = if (source != "test") log_lik,
+    log_lik_test = log_lik_test,
     psis_object = psis_object$log_weights
   )
   draws <- Filter(function(x) length(dim(x)) >= 2L, draws)
@@ -481,7 +479,7 @@
 #' @param pointwise Optional precomputed pointwise contributions. When
 #'   `NULL`, no message is emitted.
 #' @param ignored_args Named list of arguments that may be ignored (e.g.
-#'   `ylp`, `log_weights`).
+#'   `log_lik`, `log_weights`).
 #' @param fun_name Name of the calling function (shown in the message).
 #'
 #' @return `NULL`, invisibly.
@@ -522,11 +520,11 @@
 #'
 #' @description
 #' `measure_elpd()`, `measure_mlpd()` and `measure_ic()` take the same inputs:
-#' precomputed `pointwise` values, or an `ylp` matrix with optional
+#' precomputed `pointwise` values, or an `log_lik` matrix with optional
 #' `log_weights`. This helper holds their shared validation.
 #'
-#' @param ylp A draws x observations matrix of log predictive densities, or a
-#'   3-D array.
+#' @param log_lik A draws x observations matrix of log predictive densities,
+#'   or a 3-D array.
 #' @param log_weights Optional log weights, normalized before use.
 #' @param pointwise Optional numeric vector of precomputed pointwise values.
 #' @param fun_name Name of the calling measure. Used in the message that
@@ -536,32 +534,32 @@
 #'   supplied) and `n_obs`.
 #'
 #' @noRd
-.lppd_from_inputs <- function(ylp, log_weights, pointwise, fun_name) {
+.lppd_from_inputs <- function(log_lik, log_weights, pointwise, fun_name) {
   if (!is.null(pointwise)) {
     .validate_numeric_vector(pointwise, arg = "pointwise")
     .inform_ignored_inputs(
       pointwise,
-      ignored_args = list(ylp = ylp, log_weights = log_weights),
+      ignored_args = list(log_lik = log_lik, log_weights = log_weights),
       fun_name = fun_name
     )
     return(list(lppd_i = pointwise, n_draws = NULL, n_obs = length(pointwise)))
   }
 
-  .validate_numeric_matrix(ylp, arg = "ylp")
-  ylp <- if (is.array(ylp) && length(dim(ylp)) == 3) {
-    llarray_to_matrix(ylp)
+  .validate_numeric_matrix(log_lik, arg = "log_lik")
+  log_lik <- if (is.array(log_lik) && length(dim(log_lik)) == 3) {
+    llarray_to_matrix(log_lik)
   } else {
-    ylp
+    log_lik
   }
-  n_draws <- nrow(ylp)
-  n_obs <- ncol(ylp)
+  n_draws <- nrow(log_lik)
+  n_obs <- ncol(log_lik)
   if (!is.null(log_weights)) {
     log_weights <- .normalize_and_validate_log_weights(
       log_weights = log_weights, n_draws = n_draws, n_obs = n_obs
     )
   }
   list(
-    lppd_i = ptw_log_pred_density(ylp, log_weights),
+    lppd_i = .pointwise_log_pred_density(log_lik, log_weights),
     n_draws = n_draws,
     n_obs = n_obs
   )
@@ -571,11 +569,11 @@
 #'
 #' @description
 #' Shared by `measure_acc()` and `measure_bacc()`. Maps each observation to a
-#' predicted class, then compares it with `y`. Binary `mupred` is thresholded
-#' at 0.5. A 3-D `mupred` takes the argmax over categories.
+#' predicted class, then compares it with `y`. Binary `epred` is thresholded
+#' at 0.5. A 3-D `epred` takes the argmax over categories.
 #'
 #' @param y An integer vector of observed class labels.
-#' @param mupred A draws x observations matrix, or a draws x observations x
+#' @param epred A draws x observations matrix, or a draws x observations x
 #'   categories array, of predicted probabilities.
 #' @param log_weights Optional log weights. Draws are equally weighted when
 #'   `NULL`.
@@ -583,19 +581,20 @@
 #' @return An integer vector of 0/1 accuracy contributions.
 #'
 #' @noRd
-.acc_pointwise <- function(y, mupred, log_weights) {
-  if (!is.numeric(mupred) || (length(dim(mupred)) != 2 && length(dim(mupred)) != 3)) {
+.acc_pointwise <- function(y, epred, log_weights) {
+  n_dim <- length(dim(epred))
+  if (!is.numeric(epred) || !(n_dim %in% c(2, 3))) {
     cli::cli_abort(
-      "{.arg mupred} must be a numeric matrix or 3D numeric array."
+      "{.arg epred} must be a numeric matrix or 3D numeric array."
     )
   }
-  .validate_numeric_matrix(mupred, arg = "mupred", ncol = length(y))
-  .validate_probs(mupred, arg = "mupred")
+  .validate_numeric_matrix(epred, arg = "epred", ncol = length(y))
+  .validate_probs(epred, arg = "epred")
 
-  valid_y_labels <- if (length(dim(mupred)) == 3) seq_len(dim(mupred)[3]) else c(0, 1)
+  valid_y_labels <- if (n_dim == 3) seq_len(dim(epred)[3]) else c(0, 1)
   if (!all(y %in% valid_y_labels)) {
     cli::cli_abort(c(
-      "{.arg y} does not match the coding of {.arg mupred}.",
+      "{.arg y} does not match the coding of {.arg epred}.",
       "i" = "Observed values: {.val {sort(unique(y))}}",
       "x" = "All elements of {.arg y} must be in {.val {valid_y_labels}}."
     ))
@@ -604,24 +603,24 @@
   if (!is.null(log_weights)) {
     weights <- exp(.normalize_and_validate_log_weights(
       log_weights = log_weights,
-      n_draws = nrow(mupred),
-      n_obs = dim(mupred)[2]
+      n_draws = nrow(epred),
+      n_obs = dim(epred)[2]
     ))
   } else {
-    weights <- rep(1 / nrow(mupred), nrow(mupred))
+    weights <- rep(1 / nrow(epred), nrow(epred))
   }
 
-  if (length(dim(mupred)) == 3) {
+  if (n_dim == 3) {
     # Multiclass: (draws × obs × categories) > argmax over categories
-    weighted_mupred <- apply(array(weights, dim(mupred)) * mupred, c(2, 3), sum)
-    mupred_hat <- apply(weighted_mupred, 1, which.max)
+    weighted_epred <- apply(array(weights, dim(epred)) * epred, c(2, 3), sum)
+    epred_hat <- apply(weighted_epred, 1, which.max)
   } else {
-    .validate_numeric_matrix(mupred, arg = "mupred")
-    weighted_mupred <- colSums(mupred * weights)
-    mupred_hat <- (weighted_mupred > 0.5) * 1L
+    .validate_numeric_matrix(epred, arg = "epred")
+    weighted_epred <- colSums(epred * weights)
+    epred_hat <- (weighted_epred > 0.5) * 1L
   }
 
-  (mupred_hat == y) * 1L
+  (epred_hat == y) * 1L
 }
 
 #' Pointwise prediction error from measure inputs
@@ -629,53 +628,47 @@
 #' @description
 #' Shared by `measure_mae()` and `measure_mse()`. Forms a point prediction for
 #' each observation, then applies `transform` to the residual. The point
-#' prediction is the mean of the `mupred` draws, or their weighted mean when
+#' prediction is the mean of the `epred` draws, or their weighted mean when
 #' `log_weights` is supplied.
 #'
 #' @param y A numeric vector of observed outcomes.
-#' @param mupred A draws x observations matrix of point predictions. A vector
+#' @param epred A draws x observations matrix of point predictions. A vector
 #'   is coerced to a 1 x n matrix.
 #' @param log_weights Optional log weights, normalized before use.
-#' @param pointwise Optional numeric vector of precomputed pointwise errors.
-#' @param fun_name Name of the calling measure. Used in the messages that
-#'   report ignored inputs and the coercion of `mupred`.
+#' @param fun_name Name of the calling measure. Used in the message that
+#'   reports the coercion of `epred`.
 #' @param transform Function applied to the residual `y - yhat`.
 #'
-#' @return A list with `err_i`, `n_draws` (`NULL` when `pointwise` is
-#'   supplied) and `n_obs`.
+#' @return A list with `err_i`, `n_draws` and `n_obs`.
 #'
 #' @noRd
-.point_error_from_inputs <- function(y, mupred, log_weights, pointwise,
-                                     fun_name, transform) {
-  if (!is.null(pointwise)) {
-    .inform_ignored_inputs(
-      pointwise,
-      ignored_args = list(mupred = mupred, log_weights = log_weights),
-      fun_name = fun_name
-    )
-    return(list(err_i = pointwise, n_draws = NULL, n_obs = length(pointwise)))
-  }
-
+.point_error_from_inputs <- function(y, epred, log_weights, fun_name,
+                                     transform) {
   .validate_numeric_vector(y, arg = "y")
-  if (!is.null(mupred) && !is.matrix(mupred)) {
-    .validate_numeric_vector(mupred, arg = "mupred", len = length(y))
+  if (!is.null(epred) && !is.matrix(epred)) {
+    .validate_numeric_vector(epred, arg = "epred", len = length(y))
     cli::cli_inform(
-      "Coercing {.arg mupred} from vector to 1 x n matrix for {.fn {fun_name}}."
+      "Coercing {.arg epred} from vector to 1 x n matrix for {.fn {fun_name}}."
     )
-    mupred <- matrix(mupred, nrow = 1, ncol = length(mupred))
+    epred <- matrix(epred, nrow = 1, ncol = length(epred))
   }
-  .validate_numeric_matrix(mupred, arg = "mupred", ncol = length(y))
-  n_draws <- nrow(mupred)
-  n_obs <- ncol(mupred)
-  if (is.null(log_weights)) {
-    yhat <- colMeans(mupred)
-  } else {
-    weights <- exp(.normalize_and_validate_log_weights(
-      log_weights = log_weights, n_draws = n_draws, n_obs = n_obs
-    ))
-    yhat <- colSums(weights * mupred)
-  }
+  .validate_numeric_matrix(epred, arg = "epred", ncol = length(y))
+  n_draws <- nrow(epred)
+  n_obs <- ncol(epred)
+  yhat <- .weighted_col_means(epred, log_weights)
   list(err_i = transform(y - yhat), n_draws = n_draws, n_obs = n_obs)
+}
+
+#' Column means of draws, weighted when log weights are given
+#' @noRd
+.weighted_col_means <- function(x, log_weights) {
+  if (is.null(log_weights)) {
+    return(colMeans(x))
+  }
+  weights <- exp(.normalize_and_validate_log_weights(
+    log_weights = log_weights, n_draws = nrow(x), n_obs = ncol(x)
+  ))
+  colSums(weights * x)
 }
 
 #' Copy selected attributes between objects
@@ -729,11 +722,11 @@
 #' gap between sorted draws k and k + 1, and `C_k` is the sum of the first k
 #' sorted weights. If `w` is `NULL`, all weights are `1/S`.
 #' @noRd
-.exx_pwm <- function(ypred, w = NULL) {
-  S <- nrow(ypred)
+.exx_pwm <- function(yrep, w = NULL) {
+  S <- nrow(yrep)
   if (S < 2) {
     stop(
-      "`ypred` must have at least 2 draws (rows) to estimate E|X - X'|, ",
+      "`yrep` must have at least 2 draws (rows) to estimate E|X - X'|, ",
       "which the RPS/CRPS measures require.",
       call. = FALSE
     )
@@ -742,13 +735,13 @@
   if (is.null(w)) {
     k <- seq_len(S - 1)
     coefs <- 2 * k * (S - k) / (S * (S - 1))
-    return(colSums(diff(apply(ypred, 2, sort)) * coefs))
+    return(colSums(diff(apply(yrep, 2, sort)) * coefs))
   }
 
   vapply(
-    seq_len(ncol(ypred)),
+    seq_len(ncol(yrep)),
     function(j) {
-      ord <- order(ypred[, j])
+      ord <- order(yrep[, j])
       w_sorted <- w[ord, j]
       denominator <- 1 - sum(w_sorted^2)
       if (denominator <= 0) {
@@ -756,87 +749,23 @@
       }
       lower <- cumsum(w_sorted)[-S]
       upper <- rev(cumsum(rev(w_sorted)))[-1]
-      2 * sum(diff(ypred[ord, j]) * lower * upper) / denominator
+      2 * sum(diff(yrep[ord, j]) * lower * upper) / denominator
     },
     numeric(1)
   )
 }
 
-#' Validate control argument
-#'
-#' @description
-#' Validates that the arguments passed to the control list are valid
-#' arguments for the corresponding function. If not, a warning is issued that
-#' corresponding invalid argument is ignored.
-#'
-#' @param control Named list of per-measure settings.
-#' @param measures Optional list of normalized measure entries from
-#'   `.prepare_measures()`. When supplied, control names are resolved against
-#'   the requested measures, so custom measures are validated against their own
-#'   formals; without it only built-in names can be checked.
-#'
-#' @keywords internal
-#' @noRd
-.validate_control <- function(control, measures = NULL) {
-  res <- checkmate::check_list(control, types = "list", names = "named")
-  if (!isTRUE(res)) {
-    cli::cli_abort(c(
-      "{.arg control} must be a named list of named lists.",
-      "i" = "Expected format: {.code list(fun_name = list(arg1 = val1, arg2 = val2))}"
-    ))
-  }
-
-  # without `measures` the requested measures are unknown, so a control name is
-  # only checked against the built-in registry
-  known_measures <- !is.null(measures)
-  if (is.null(measures)) {
-    measures <- list()
-  }
-  entries <- stats::setNames(
-    measures,
-    vapply(measures, function(e) e$name, character(1L))
-  )
-
-  for (func_name in names(control)) {
-    entry <- if (func_name %in% names(entries)) entries[[func_name]] else NULL
-    # custom measures are validated against their own formals, built-ins
-    # against the registry; a name matching neither accepts nothing
-    valid_args <- if (!is.null(entry) && identical(entry$type, "custom")) {
-      names(formals(entry$key))
-    } else if (is.null(entry) && known_measures) {
-      NULL
-    } else {
-      spec <- .measure_spec[[if (is.null(entry)) func_name else entry$key]]
-      if (is.null(spec)) NULL else names(formals(spec$fun))
-    }
-    if (is.null(valid_args)) {
-      cli::cli_warn(c(
-        "Ignoring {.arg control} entry {.val {func_name}}, which matches no",
-        "measure being computed."
-      ))
-      next
-    }
-    invalid_args <- setdiff(names(control[[func_name]]), valid_args)
-    if (length(invalid_args) > 0) {
-      cli::cli_warn(
-        "Ignoring {.arg {invalid_args}} as it is not a valid argument of {.fn {func_name}}."
-      )
-    }
-  }
-  invisible(NULL)
-}
-
 #' Subset measure results
-#' 
+#'
 #' @description
 #' Subsets the measure results to the specified measures and components.
-#' 
+#'
 #' @param x Measure results object.
 #' @param measures Character vector of measures to subset.
 #' @param components Character vector of components to subset.
-#' 
+#'
 #' @return Subsetted measure results object.
-#' 
+#'
 #' @noRd
 subset_measures <- function(x, measures, components) {
   invalid_components <- setdiff(components, names(x))
@@ -847,7 +776,7 @@ subset_measures <- function(x, measures, components) {
     ))
   }
   components <- intersect(components, names(x))
-  
+
   available_measures <- if ("estimates" %in% components) {
     rownames(x$estimates)
   } else if ("pointwise" %in% components) {
@@ -863,7 +792,7 @@ subset_measures <- function(x, measures, components) {
       ))
     }
   }
-  
+
   result <- x[components]
 
   if ("estimates" %in% components) {

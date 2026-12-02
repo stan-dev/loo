@@ -4,20 +4,18 @@
 \alias{measure_brier}
 \title{Brier score (\code{brier})}
 \usage{
-measure_brier(y, ypred, log_weights = NULL, pointwise = NULL)
+measure_brier(y, epred, log_weights = NULL)
 }
 \arguments{
 \item{y}{A numeric vector of binary outcomes coded as 0 or 1.}
 
-\item{ypred}{A numeric matrix of posterior predictive probabilities with
-dimensions draws x observations.}
+\item{epred}{A numeric matrix of posterior expected event probabilities
+\eqn{P(y = 1)}, typically from \code{\link[brms:posterior_epred]{brms::posterior_epred()}}, with dimensions
+draws x observations.}
 
 \item{log_weights}{Optional numeric matrix of unnormalized log-importance
 weights with dimensions \eqn{S \times n}. Weights are column-normalized
 before computing each per-observation contribution.}
-
-\item{pointwise}{Optional numeric vector of precomputed pointwise Brier
-scores. If provided, \code{y}, \code{ypred}, and \code{log_weights} are ignored.}
 }
 \value{
 An object of class \code{"measure"}: a list with:
@@ -38,6 +36,6 @@ observed label and predicted event probability.
 }
 \examples{
 y <- c(1, 0, 1)
-ypred <- matrix(c(0.8, 0.2, 0.7, 0.9, 0.4, 0.6), nrow = 2)
-measure_brier(y, ypred)
+epred <- matrix(c(0.8, 0.2, 0.7, 0.9, 0.4, 0.6), nrow = 2)
+measure_brier(y, epred)
 }

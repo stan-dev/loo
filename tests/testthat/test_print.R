@@ -3,13 +3,13 @@ temp <- readRDS("data-for-tests/test_data_roaches.Rds")
 
 measure_specs <- function(temp) {
   list(
-    list(measure = "r2", args = list(y = temp$y, mupred = temp$mupred)),
-    list(measure = "rmse", args = list(y = temp$y, mupred = temp$mupred)),
-    list(measure = "mse", args = list(y = temp$y, mupred = temp$mupred)),
-    list(measure = "mae", args = list(y = temp$y, mupred = temp$mupred)),
-    list(measure = "rps", args = list(y = temp$y, ypred = temp$ypred)),
-    list(measure = "srps", args = list(y = temp$y, ypred = temp$ypred)),
-    list(measure = "mlpd", args = list(ylp = temp$ylp))
+    list(measure = "r2", args = list(y = temp$y, epred = temp$epred)),
+    list(measure = "rmse", args = list(y = temp$y, epred = temp$epred)),
+    list(measure = "mse", args = list(y = temp$y, epred = temp$epred)),
+    list(measure = "mae", args = list(y = temp$y, epred = temp$epred)),
+    list(measure = "rps", args = list(y = temp$y, yrep = temp$yrep)),
+    list(measure = "srps", args = list(y = temp$y, yrep = temp$yrep)),
+    list(measure = "mlpd", args = list(log_lik = temp$log_lik))
   )
 }
 
@@ -32,7 +32,7 @@ run_measure_snapshots <- function(loo_start, measures) {
       call_args$loo <- loo_iter
       loo_iter <- do.call(loo_pred_measure, call_args)
     } else {
-      call_args$predperf <- loo_iter
+      call_args$x <- loo_iter
       loo_iter <- do.call(pred_measure, call_args)
     }
     common_rows <- intersect(
@@ -78,7 +78,7 @@ test_that("loo_pred_measure print output with elpd", {
   x <- loo_pred_measure(
     loo = temp$loo,
     y = temp$y,
-    mupred = temp$mupred,
+    epred = temp$epred,
     measures = c("elpd", "r2")
   )
   expect_snapshot_output(print(x))
@@ -88,9 +88,9 @@ test_that("test_pred_measure print output", {
   res <- readRDS("data-for-tests/test_data_sleep_cv.Rds")
   x <- test_pred_measure(
     y = res$y_test,
-    ypred = res$ypred_test,
-    mupred = res$mupred_test,
-    ylp_test = res$ylp_test,
+    yrep = res$yrep_test,
+    epred = res$epred_test,
+    log_lik_test = res$log_lik_test,
     measures = c("rmse", "r2")
   )
   expect_s3_class(x, "test_pred_measure")

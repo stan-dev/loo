@@ -6,30 +6,28 @@
 \usage{
 loo_pred_measure(
   y = NULL,
-  ypred = NULL,
-  mupred = NULL,
-  ylp = NULL,
+  yrep = NULL,
+  epred = NULL,
+  log_lik = NULL,
   measures = NULL,
   loo = NULL,
-  group_ids = NULL,
   psis_object = NULL,
-  save_psis = FALSE,
-  control = list()
+  save_psis = FALSE
 )
 }
 \arguments{
 \item{y}{Vector of observed values (\code{n}). Required for every measure except
 \code{elpd}, \code{mlpd}, and \code{ic}.}
 
-\item{ypred}{Matrix of posterior predictive draws (\code{S} draws × \code{n}
+\item{yrep}{Matrix of posterior predictive draws (\code{S} draws × \code{n}
 observations), typically from \code{\link[brms:posterior_predict]{brms::posterior_predict()}}. Required for
-\code{rps}, \code{srps}, and \code{brier}.}
+\code{rps} and \code{srps}.}
 
-\item{mupred}{Matrix of posterior expected values (\code{S} × \code{n}), typically from
+\item{epred}{Matrix of posterior expected values (\code{S} × \code{n}), typically from
 \code{\link[brms:posterior_epred]{brms::posterior_epred()}}. Required for \code{mae}, \code{mse},
-\code{rmse}, \code{r2}, \code{acc}, and \code{bacc}.}
+\code{rmse}, \code{r2}, \code{acc}, \code{bacc}, and \code{brier}.}
 
-\item{ylp}{Matrix of pointwise log predictive densities or probabilities
+\item{log_lik}{Matrix of pointwise log predictive densities or probabilities
 (\code{S} × \code{n}), typically from \code{\link[brms:log_lik]{brms::log_lik()}}, or a 3-D array
 (\code{I} × \code{C} × \code{n}: iterations, chains, observations). Required for
 density-based summaries (\code{elpd}, \code{mlpd}, \code{ic}).}
@@ -44,8 +42,9 @@ measure.
 \item A \strong{list} mixing character scalars (built-in names) and named
 functions (custom measures), e.g. \code{list("rps", my_metric = my_fun)}.
 }
-Custom functions are called with any of \code{y}, \code{ypred}, \code{mupred}, \code{ylp}, and
-\code{log_weights} that appear in their formals, plus arguments from \code{control}.
+Custom functions are called with any of \code{y}, \code{yrep}, \code{epred}, \code{log_lik},
+and \code{log_weights} that appear in their formals. For other arguments,
+build the function in a closure; see \code{\link[=custom_measure]{custom_measure()}}.
 They must return a list with \code{estimate}, \code{se}, and \code{pointwise}. A
 length-2 \code{estimates} (estimate and SE) can replace \code{estimate} and \code{se}.
 
@@ -75,20 +74,13 @@ its \code{measure_se_diff} function; the built-in \code{r2} uses it for the base
 \code{save_psis = TRUE} so that PSIS weights are available for additional
 measures. See \code{\link[=loo_pred_measure]{loo_pred_measure()}}.}
 
-\item{group_ids}{Optional vector of group identifiers for grouped summaries
-(reserved; not yet implemented).}
-
 \item{psis_object}{A \code{psis} object with LOO importance weights. An
 alternative to passing a full \code{loo} object; must be supplied together with
-\code{ylp} when computing \code{elpd}.}
+\code{log_lik} when computing \code{elpd}.}
 
 \item{save_psis}{Logical. If \code{TRUE}, store the \code{psis} object in the result
 so that additional measures can be added later with \code{\link[=pred_measure]{pred_measure()}} without
 recomputing PSIS weights.}
-
-\item{control}{Named list of per-measure settings. Each name must match an
-element of \code{measures}; the value is a list of arguments passed to that
-measure's summary function (e.g. \code{list(new_measure = list(add_arg = 10))}).}
 }
 \value{
 An object of class \code{"loo_pred_measure"}, \code{"pred_measure"}, and \code{"loo"}.
@@ -130,17 +122,17 @@ interpretation.
 \describe{
 \item{Precomputed \code{loo} object}{\code{loo_pred_measure(loo = loo_fit, ...)}.
 Run \code{\link[=loo]{loo()}} with \code{save_psis = TRUE}.}
-\item{\code{ylp} + \code{psis_object}}{Pass both when you have already computed
+\item{\code{log_lik} + \code{psis_object}}{Pass both when you have already computed
 PSIS weights separately.}
-\item{\code{ylp} only}{PSIS weights are computed internally from \code{ylp}.}
+\item{\code{log_lik} only}{PSIS weights are computed internally from \code{log_lik}.}
 }
 
 If you corrected the \code{loo} object after PSIS, pass it as \code{loo}.
 For example, \code{loo_moment_match()} or \code{brms::reloo()}.
 
 For distributional and point-prediction measures (\code{rps}, \code{r2}, etc.),
-supply \code{y}, \code{ypred}, and/or \code{mupred} as for \code{\link[=insample_pred_measure]{insample_pred_measure()}}. When
-adding measures incrementally, call \code{\link[=pred_measure]{pred_measure()}} with \code{predperf} set to
+supply \code{y}, \code{yrep}, and/or \code{epred} as for \code{\link[=insample_pred_measure]{insample_pred_measure()}}. When
+adding measures incrementally, call \code{\link[=pred_measure]{pred_measure()}} with \code{x} set to
 an existing result; use \code{save_psis = TRUE} on the initial call so weights
 are stored.
 }
@@ -172,7 +164,7 @@ if (requireNamespace("brms", quietly = TRUE)) {
   loo_pred_measure(
     loo = loo_fit,
     y = fit$data$Reaction,
-    ypred = brms::posterior_predict(fit),
+    yrep = brms::posterior_predict(fit),
     measures = c("rmse", "r2")
   )
 }

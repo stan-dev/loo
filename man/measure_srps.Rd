@@ -4,25 +4,18 @@
 \alias{measure_srps}
 \title{Scaled Ranked Probability Score (SRPS, SCRPS)}
 \usage{
-measure_srps(y, ypred, log_weights = NULL, pointwise = NULL)
+measure_srps(y, yrep, log_weights = NULL)
 }
 \arguments{
 \item{y}{A numeric vector of \eqn{n} observed outcomes. May be integer-valued
 (for RPS/SRPS) or continuous (for CRPS/SCRPS).}
 
-\item{ypred}{A numeric matrix of posterior predictive draws with dimensions
+\item{yrep}{A numeric matrix of posterior predictive draws with dimensions
 \eqn{S \times n} (draws × observations).}
 
 \item{log_weights}{Optional numeric matrix of unnormalized log-importance
 weights with dimensions \eqn{S \times n}. Weights are column-normalized
 before computing each per-observation contribution.}
-
-\item{pointwise}{Optional numeric vector of precomputed pointwise values, on
-the scale of the measure that is returned: RPS/CRPS when \code{scaled = FALSE}
-and SRPS/SCRPS when \code{scaled = TRUE}. The values are used as they are, with
-no further transformation; in particular, unscaled values are not converted
-to the scaled variant. If provided, \code{y}, \code{ypred}, and \code{log_weights} are
-ignored.}
 }
 \value{
 An object of class \code{"measure"}: a list with:
@@ -38,7 +31,7 @@ Attributes \code{measure} (i.e., measure name) and \code{dims} (draws \eqn{\time
 observations) are also set. Use \code{\link[=print]{print()}} for a readable summary.
 }
 \description{
-A convenience wrapper around \code{\link[=measure_rps]{measure_rps()}} with \code{scaled = TRUE}. Computes the
+The scaled variant of \code{\link[=measure_rps]{measure_rps()}}. Computes the
 scaled ranked probability score (SRPS) for discrete outcomes or the scaled
 continuously ranked probability score (SCRPS) for continuous outcomes.
 Scaling makes the score invariant to the spread of the predictive
@@ -50,7 +43,7 @@ See \code{\link[=measure_rps]{measure_rps()}} for full details on arguments, est
 }
 \examples{
 y <- c(2L, 1L, 3L)
-ypred <- matrix(c(2, 1, 2, 3, 1, 3), nrow = 2)
-measure_srps(y, ypred)
+yrep <- matrix(c(2, 1, 2, 3, 1, 3), nrow = 2)
+measure_srps(y, yrep)
 
 }

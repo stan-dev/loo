@@ -6,28 +6,26 @@
 \usage{
 kfold_pred_measure(
   y = NULL,
-  ypred = NULL,
-  mupred = NULL,
-  ylp = NULL,
+  yrep = NULL,
+  epred = NULL,
+  log_lik = NULL,
   measures = NULL,
-  kfold = NULL,
-  group_ids = NULL,
-  control = list()
+  kfold = NULL
 )
 }
 \arguments{
 \item{y}{Vector of observed values (\code{n}). Required for every measure except
 \code{elpd}, \code{mlpd}, and \code{ic}.}
 
-\item{ypred}{Matrix of posterior predictive draws (\code{S} draws × \code{n}
+\item{yrep}{Matrix of posterior predictive draws (\code{S} draws × \code{n}
 observations), typically from \code{\link[brms:posterior_predict]{brms::posterior_predict()}}. Required for
-\code{rps}, \code{srps}, and \code{brier}.}
+\code{rps} and \code{srps}.}
 
-\item{mupred}{Matrix of posterior expected values (\code{S} × \code{n}), typically from
+\item{epred}{Matrix of posterior expected values (\code{S} × \code{n}), typically from
 \code{\link[brms:posterior_epred]{brms::posterior_epred()}}. Required for \code{mae}, \code{mse},
-\code{rmse}, \code{r2}, \code{acc}, and \code{bacc}.}
+\code{rmse}, \code{r2}, \code{acc}, \code{bacc}, and \code{brier}.}
 
-\item{ylp}{Matrix of pointwise log predictive densities or probabilities
+\item{log_lik}{Matrix of pointwise log predictive densities or probabilities
 (\code{S} × \code{n}), typically from \code{\link[brms:log_lik]{brms::log_lik()}}, or a 3-D array
 (\code{I} × \code{C} × \code{n}: iterations, chains, observations). Required for
 density-based summaries (\code{elpd}, \code{mlpd}, \code{ic}).}
@@ -42,8 +40,9 @@ measure.
 \item A \strong{list} mixing character scalars (built-in names) and named
 functions (custom measures), e.g. \code{list("rps", my_metric = my_fun)}.
 }
-Custom functions are called with any of \code{y}, \code{ypred}, \code{mupred}, \code{ylp}, and
-\code{log_weights} that appear in their formals, plus arguments from \code{control}.
+Custom functions are called with any of \code{y}, \code{yrep}, \code{epred}, \code{log_lik},
+and \code{log_weights} that appear in their formals. For other arguments,
+build the function in a closure; see \code{\link[=custom_measure]{custom_measure()}}.
 They must return a list with \code{estimate}, \code{se}, and \code{pointwise}. A
 length-2 \code{estimates} (estimate and SE) can replace \code{estimate} and \code{se}.
 
@@ -70,15 +69,8 @@ its \code{measure_se_diff} function; the built-in \code{r2} uses it for the base
 \code{(y_i - mean(y))^2}, which cannot be recovered once \code{y} is out of scope.}
 
 \item{kfold}{A \code{kfold} object from \code{\link[brms:kfold]{brms::kfold()}}. Supplies ELPD summaries
-and fold structure for \code{\link[=kfold_pred_measure]{kfold_pred_measure()}}; pass \code{y}, \code{ypred}, and/or
-\code{mupred} when requesting additional measures.}
-
-\item{group_ids}{Optional vector of group identifiers for grouped summaries
-(reserved; not yet implemented).}
-
-\item{control}{Named list of per-measure settings. Each name must match an
-element of \code{measures}; the value is a list of arguments passed to that
-measure's summary function (e.g. \code{list(new_measure = list(add_arg = 10))}).}
+and fold structure for \code{\link[=kfold_pred_measure]{kfold_pred_measure()}}; pass \code{y}, \code{yrep}, and/or
+\code{epred} when requesting additional measures.}
 }
 \value{
 An object of class \code{"kfold_pred_measure"} and \code{"pred_measure"}, inheriting
@@ -96,12 +88,13 @@ you need posterior predictions on held-out folds). \code{elpd_kfold} and
 \code{p_kfold} come from the \code{kfold} object and are reported by default or when
 \code{measures} names "elpd";
 additional measures require the same optional inputs as
-\code{\link[=insample_pred_measure]{insample_pred_measure()}}.
+\code{\link[=insample_pred_measure]{insample_pred_measure()}}. Pass training \code{log_lik} only for a custom measure
+with a \code{log_lik} argument.
 }
 \details{
 For distributional measures on held-out folds, obtain posterior predictions
 with \code{brms::kfold_predict()} and pass the resulting \code{yrep} matrices as
-\code{ypred} and/or \code{mupred}. See the sleep-study workflow in
+\code{yrep} and/or \code{epred}. See the sleep-study workflow in
 \href{https://mc-stan.org/loo/articles/articles-online-only/pred-measure-workflow.html}{Predictive model performance: Predictive schemes with \code{pred_measure()}}.
 }
 \section{\code{measure_info} attribute}{
@@ -129,12 +122,12 @@ if (requireNamespace("brms", quietly = TRUE)) {
     refresh = 0, chains = 2, iter = 1000
   )
   kf <- brms::kfold(fit, K = 5, save_fits = TRUE)
-  ypred_kf <- brms::kfold_predict(kf, method = "predict")$yrep
-  mupred_kf <- brms::kfold_predict(kf, method = "fitted")$yrep
+  yrep_kf <- brms::kfold_predict(kf, method = "predict")$yrep
+  epred_kf <- brms::kfold_predict(kf, method = "fitted")$yrep
   kfold_pred_measure(
     y = fit$data$Reaction,
-    ypred = ypred_kf,
-    mupred = mupred_kf,
+    yrep = yrep_kf,
+    epred = epred_kf,
     kfold = kf,
     measures = "rmse"
   )

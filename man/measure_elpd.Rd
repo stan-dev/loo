@@ -4,10 +4,10 @@
 \alias{measure_elpd}
 \title{Expected log pointwise predictive density (\code{elpd})}
 \usage{
-measure_elpd(ylp, log_weights = NULL, pointwise = NULL)
+measure_elpd(log_lik = NULL, log_weights = NULL, pointwise = NULL)
 }
 \arguments{
-\item{ylp}{A numeric matrix or three-dimensional array of log predictive
+\item{log_lik}{A numeric matrix or three-dimensional array of log predictive
 densities or probabilities:
 \itemize{
 \item \strong{Matrix} (\eqn{S \times n}): \eqn{S} posterior draws (chains
@@ -22,7 +22,7 @@ weights with dimensions \eqn{S \times n}. Weights are column-normalized
 before computing each per-observation contribution.}
 
 \item{pointwise}{Optional numeric vector of precomputed \eqn{\mathrm{lppd}_i}
-values. When supplied, \code{ylp} and \code{log_weights} are ignored.}
+values. When supplied, \code{log_lik} and \code{log_weights} are ignored.}
 }
 \value{
 An object of class \code{"measure"}: a list with:
@@ -39,27 +39,27 @@ observations) are also set. Use \code{\link[=print]{print()}} for a readable sum
 }
 \description{
 Computes the expected log pointwise predictive density (ELPD) as the sum of
-pointwise log predictive density contributions (\eqn{\mathrm{lppd}_i}), using
-\code{\link[=ptw_log_pred_density]{ptw_log_pred_density()}}. ELPD is returned on the utility scale (higher is
-better), consistent with the sign convention used throughout this package.
+pointwise log predictive density contributions (\eqn{\mathrm{lppd}_i}). With
+\code{log_weights}, each \eqn{\mathrm{lppd}_i} uses the PSIS weights. ELPD is
+returned on the utility scale (higher is better), consistent with the sign
+convention used throughout this package.
 }
 \details{
-\deqn{\mathrm{elpd} = \sum_{i=1}^{n} \mathrm{lppd}_i,}
-where each \eqn{\mathrm{lppd}_i} is computed by \code{\link[=ptw_log_pred_density]{ptw_log_pred_density()}}.
+\deqn{\mathrm{elpd} = \sum_{i=1}^{n} \mathrm{lppd}_i.}
 The standard error is \eqn{\sqrt{n}\,\mathrm{sd}(\mathrm{lppd}_i)}.
 }
 \examples{
-ylp <- matrix(log(c(0.2, 0.4, 0.3, 0.8)), nrow = 2)
-measure_elpd(ylp)
+log_lik <- matrix(log(c(0.2, 0.4, 0.3, 0.8)), nrow = 2)
+measure_elpd(log_lik)
 
 # With unnormalized importance weights (e.g., PSIS-LOO)
 lw <- matrix(log(c(0.7, 0.3, 0.6, 0.4)), nrow = 2)
-measure_elpd(ylp, log_weights = lw)
+measure_elpd(log_lik, log_weights = lw)
 
 # From a draws x chains x observations array
 LLarr <- example_loglik_array()
 measure_elpd(LLarr)
 }
 \seealso{
-\code{\link[=ptw_log_pred_density]{ptw_log_pred_density()}}, \code{\link[=measure_mlpd]{measure_mlpd()}}, \code{\link[=measure_ic]{measure_ic()}}
+\code{\link[=measure_mlpd]{measure_mlpd()}}, \code{\link[=measure_ic]{measure_ic()}}
 }

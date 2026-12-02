@@ -6,94 +6,74 @@ res_binom <- readRDS(paste0(path, "data-for-tests/test_data_binomial.Rds"))
 res_binary <- readRDS(paste0(path, "data-for-tests/test_data_binary.Rds"))
 res_cat <- readRDS(paste0(path, "data-for-tests/test_data_penguins.Rds"))
 
-# ptw_log_pred_density ------------------------
-testthat::test_that("ptw_log_pred_density() works as expected", {
-  res <- ptw_log_pred_density(ylp = res_roaches$ylp, psis_log_weights = NULL)
-
-  expect_equal(length(res), dim(res_roaches$ylp)[2])
-  expect_equal(res, matrixStats::colLogSumExps(res_roaches$ylp) - log(dim(res_roaches$ylp)[1]))
-})
-
-testthat::test_that("ptw_log_pred_density() with psis_log_weights works as expected", {
-  norm_log_weights <- .normalize_log_weights(res_roaches$log_weights)
-  res <- ptw_log_pred_density(
-    ylp = res_roaches$ylp,
-    psis_log_weights = norm_log_weights
-  )
-
-  expect_equal(length(res), dim(res_roaches$ylp)[2])
-  expect_equal(res, matrixStats::colLogSumExps(res_roaches$ylp + norm_log_weights)
-  )
-})
-
-testthat::test_that("ptw_log_pred_density() returns error when weights are not normalized", {
-  expect_error(
-    ptw_log_pred_density(
-      ylp = res_roaches$ylp,
-      psis_log_weights = res_roaches$log_weights
-    ),
-    regexp = "Range of current column sums"
-  )
-})
-
 # measure_elpd() -----------------------------------
 
 testthat::test_that("measure_elpd() works as expected", {
-  res <- measure_elpd(ylp = res_roaches$ylp, log_weights = NULL)
+  res <- measure_elpd(log_lik = res_roaches$log_lik, log_weights = NULL)
 
   expect_equal(names(res), c("estimates", "pointwise"))
   expect_equal(length(res$estimates[1]), 1)
   expect_equal(length(res$estimates[2]), 1)
-  expect_equal(length(res$pointwise), dim(res_roaches$ylp)[2])
-  
+  expect_equal(length(res$pointwise), dim(res_roaches$log_lik)[2])
+  expect_equal(
+    res$pointwise[, "elpd"],
+    matrixStats::colLogSumExps(res_roaches$log_lik) - log(nrow(res_roaches$log_lik))
+  )
+
   expect_snapshot_output(
-    measure_elpd(ylp = res_roaches$ylp, log_weights = NULL)
+    measure_elpd(log_lik = res_roaches$log_lik, log_weights = NULL)
   )
 })
 
 testthat::test_that("measure_elpd() with unnormalized log-weights works as expected", {
   log_weights <- res_roaches$log_weights
-  res <- measure_elpd(ylp = res_roaches$ylp, log_weights = log_weights)
+  res <- measure_elpd(log_lik = res_roaches$log_lik, log_weights = log_weights)
 
   expect_false(all(.normalize_log_weights(log_weights) == log_weights))
   expect_equal(names(res), c("estimates", "pointwise"))
   expect_equal(length(res$estimates[1]), 1)
   expect_equal(length(res$estimates[2]), 1)
-  expect_equal(length(res$pointwise), dim(res_roaches$ylp)[2])
+  expect_equal(length(res$pointwise), dim(res_roaches$log_lik)[2])
+  expect_equal(
+    res$pointwise[, "elpd"],
+    matrixStats::colLogSumExps(
+      res_roaches$log_lik + .normalize_log_weights(log_weights)
+    )
+  )
 })
 
 testthat::test_that("measure_elpd() with normalized log-weights works as expected", {
   log_weights <- .normalize_log_weights(res_roaches$log_weights)
-  res <- measure_elpd(ylp = res_roaches$ylp, log_weights = log_weights)
+  res <- measure_elpd(log_lik = res_roaches$log_lik, log_weights = log_weights)
 
   expect_equal(.normalize_log_weights(log_weights), log_weights)
   expect_equal(names(res), c("estimates", "pointwise"))
   expect_equal(length(res$estimates[1]), 1)
   expect_equal(length(res$estimates[2]), 1)
-  expect_equal(length(res$pointwise), dim(res_roaches$ylp)[2])
+  expect_equal(length(res$pointwise), dim(res_roaches$log_lik)[2])
   # measure_elpd() normalizes internally, so the result must not change
   expect_equal(
     res,
-    measure_elpd(ylp = res_roaches$ylp, log_weights = res_roaches$log_weights)
+    measure_elpd(log_lik = res_roaches$log_lik, log_weights = res_roaches$log_weights)
   )
 })
 
 # measure_ic() -----------------------------------
 
 testthat::test_that("measure_ic() works as expected", {
-  res <- measure_ic(ylp = res_roaches$ylp)
-  n_obs <- dim(res_roaches$ylp)[2]
+  res <- measure_ic(log_lik = res_roaches$log_lik)
+  n_obs <- dim(res_roaches$log_lik)[2]
 
   expect_equal(names(res), c("estimates", "pointwise"))
-  expect_snapshot_output(measure_ic(ylp = res_roaches$ylp))
+  expect_snapshot_output(measure_ic(log_lik = res_roaches$log_lik))
 })
 
 # measure_mlpd() -----------------------------------
 
 testthat::test_that("measure_mlpd() works as expected", {
-  res <- measure_mlpd(ylp = res_roaches$ylp, log_weights = NULL)
-  res_elpd <- measure_elpd(ylp = res_roaches$ylp, log_weights = NULL)
-  n_obs <- dim(res_roaches$ylp)[2]
+  res <- measure_mlpd(log_lik = res_roaches$log_lik, log_weights = NULL)
+  res_elpd <- measure_elpd(log_lik = res_roaches$log_lik, log_weights = NULL)
+  n_obs <- dim(res_roaches$log_lik)[2]
 
   expect_equal(names(res), c("estimates", "pointwise"))
   expect_equal(length(res$estimates[1]), 1)
@@ -102,14 +82,14 @@ testthat::test_that("measure_mlpd() works as expected", {
   expect_equal(unname(res$estimates), unname(res_elpd$estimates) / n_obs)
   expect_equal(unname(res$pointwise), unname(res_elpd$pointwise))
   
-  expect_snapshot_output(measure_mlpd(ylp = res_roaches$ylp, log_weights = NULL))
+  expect_snapshot_output(measure_mlpd(log_lik = res_roaches$log_lik, log_weights = NULL))
 })
 
 testthat::test_that("measure_mlpd() with pointwise works as expected", {
-  res_elpd <- measure_elpd(ylp = res_roaches$ylp, log_weights = NULL)
-  res <- measure_mlpd(ylp = NULL, pointwise = res_elpd$pointwise[ ,"elpd"])
+  res_elpd <- measure_elpd(log_lik = res_roaches$log_lik, log_weights = NULL)
+  res <- measure_mlpd(log_lik = NULL, pointwise = res_elpd$pointwise[ ,"elpd"])
   
-  n_obs <- dim(res_roaches$ylp)[2]
+  n_obs <- dim(res_roaches$log_lik)[2]
 
   expect_equal(names(res), c("estimates", "pointwise"))
   expect_equal(length(res$estimates[1]), 1)
@@ -118,7 +98,7 @@ testthat::test_that("measure_mlpd() with pointwise works as expected", {
   expect_equal(unname(res$estimates), unname(res_elpd$estimates) / n_obs)
   expect_equal(unname(res$pointwise), unname(res_elpd$pointwise))
   
-  expect_snapshot_output(measure_mlpd(ylp = NULL, pointwise = res_elpd$pointwise[ ,"elpd"]))
+  expect_snapshot_output(measure_mlpd(log_lik = NULL, pointwise = res_elpd$pointwise[ ,"elpd"]))
 })
 
 # measure_rps() -------------------------------------
@@ -126,21 +106,20 @@ testthat::test_that("measure_mlpd() with pointwise works as expected", {
 testthat::test_that("measure_rps() with ordered categorial data works as expected", {
   res <- measure_rps(
     y = res_binom$y,
-    ypred = res_binom$ypred
+    yrep = res_binom$yrep
   )
 
   expect_equal(names(res), c("estimates", "pointwise"))
   expect_equal(length(res$estimates), 2)
   expect_equal(length(res$pointwise), length(res_binom$y))
   
-  expect_snapshot_output(measure_rps(y = res_binom$y, ypred = res_binom$ypred))
+  expect_snapshot_output(measure_rps(y = res_binom$y, yrep = res_binom$yrep))
 })
 
-testthat::test_that("measure_rps() scaled version with categorical data works as expected", {
-  res <- measure_rps(
+testthat::test_that("measure_srps() with categorical data works as expected", {
+  res <- measure_srps(
     y = res_binom$y,
-    ypred = res_binom$ypred,
-    scaled = TRUE
+    yrep = res_binom$yrep
   )
 
   expect_equal(names(res), c("estimates", "pointwise"))
@@ -148,13 +127,13 @@ testthat::test_that("measure_rps() scaled version with categorical data works as
   expect_equal(length(res$pointwise), length(res_binom$y))
   expect_true(all(res$pointwise < 0))
   
-  expect_snapshot_output(measure_srps(y = res_binom$y, ypred = res_binom$ypred))
+  expect_snapshot_output(measure_srps(y = res_binom$y, yrep = res_binom$yrep))
 })
 
 testthat::test_that("measure_rps() for categorical data with log-weights works as expected", {
   res <- measure_rps(
     y = res_binom$y,
-    ypred = res_binom$ypred,
+    yrep = res_binom$yrep,
     log_weights = res_binom$log_weights
   )
 
@@ -169,7 +148,7 @@ testthat::test_that("measure_rps() validates the shape of log_weights", {
   expect_error(
     measure_rps(
       y = res_binom$y,
-      ypred = res_binom$ypred,
+      yrep = res_binom$yrep,
       log_weights = bad_log_weights
     ),
     regexp = "`log_weights` must have"
@@ -177,19 +156,19 @@ testthat::test_that("measure_rps() validates the shape of log_weights", {
 })
 
 testthat::test_that("measure_rps() with continuous data works as expected", {
-  res <- measure_rps(res_sleep$y, res_sleep$ypred)
+  res <- measure_rps(res_sleep$y, res_sleep$yrep)
 
   expect_equal(names(res), c("estimates", "pointwise"))
   expect_equal(length(res$estimates), 2)
   expect_equal(length(res$pointwise), length(res_sleep$y))
   
-  expect_snapshot_output(measure_rps(res_sleep$y, res_sleep$ypred))
+  expect_snapshot_output(measure_rps(res_sleep$y, res_sleep$yrep))
 })
 
 testthat::test_that("measure_rps() with continuous data and log-weights works as expected", {
   res <- measure_rps(
     res_sleep$y, 
-    res_sleep$ypred, 
+    res_sleep$yrep, 
     log_weights = res_sleep$log_weights
   )
 
@@ -198,8 +177,8 @@ testthat::test_that("measure_rps() with continuous data and log-weights works as
   expect_equal(length(res$pointwise), length(res_sleep$y))
 })
 
-testthat::test_that("measure_rps() with continuous data and scaled version works as expected", {
-  res <- measure_rps(res_sleep$y, res_sleep$ypred, scaled = TRUE)
+testthat::test_that("measure_srps() with continuous data works as expected", {
+  res <- measure_srps(res_sleep$y, res_sleep$yrep)
 
   expect_equal(names(res), c("estimates", "pointwise"))
   expect_equal(length(res$estimates), 2)
@@ -210,18 +189,18 @@ testthat::test_that("measure_rps() with continuous data and scaled version works
 # Properties of the E|X - X'| estimator behind RPS/CRPS. The estimator is a
 # weighted average over all pairs of draws, so it must reproduce the
 # brute-force pairwise computation exactly, stay non-negative, and be invariant
-# to shifting `y` and `ypred` by the same constant.
+# to shifting `y` and `yrep` by the same constant.
 
 # brute-force reference for E|X - X'|, over all pairs of draws
-.exx_brute <- function(ypred, w = NULL) {
-  n_draws <- nrow(ypred)
+.exx_brute <- function(yrep, w = NULL) {
+  n_draws <- nrow(yrep)
   if (is.null(w)) {
-    w <- matrix(1 / n_draws, n_draws, ncol(ypred))
+    w <- matrix(1 / n_draws, n_draws, ncol(yrep))
   }
   vapply(
-    seq_len(ncol(ypred)),
+    seq_len(ncol(yrep)),
     function(j) {
-      x <- ypred[, j]
+      x <- yrep[, j]
       wj <- w[, j]
       sum(outer(wj, wj) * abs(outer(x, x, "-"))) / (1 - sum(wj^2))
     },
@@ -233,11 +212,11 @@ testthat::test_that(".exx_pwm() matches the brute-force pairwise estimator", {
   set.seed(4321)
   for (n_draws in c(2L, 5L, 50L)) {
     # a location far from zero: a biased estimator of E|X - X'| shows up here
-    ypred <- matrix(rnorm(n_draws * 4L, mean = 250, sd = 30), nrow = n_draws)
-    expect_equal(.exx_pwm(ypred), .exx_brute(ypred))
+    yrep <- matrix(rnorm(n_draws * 4L, mean = 250, sd = 30), nrow = n_draws)
+    expect_equal(.exx_pwm(yrep), .exx_brute(yrep))
 
     w <- exp(.normalize_log_weights(matrix(rnorm(n_draws * 4L), nrow = n_draws)))
-    expect_equal(.exx_pwm(ypred, w), .exx_brute(ypred, w))
+    expect_equal(.exx_pwm(yrep, w), .exx_brute(yrep, w))
   }
 })
 
@@ -247,53 +226,51 @@ testthat::test_that(".exx_pwm() errors with fewer than two draws", {
     "at least 2 draws"
   )
   expect_error(
-    measure_rps(y = 1, ypred = matrix(1, nrow = 1L, ncol = 1L)),
+    measure_rps(y = 1, yrep = matrix(1, nrow = 1L, ncol = 1L)),
     "at least 2 draws"
   )
 })
 
-testthat::test_that("measure_rps() errors when `ypred` is missing or misshaped", {
+testthat::test_that("measure_rps() errors when `yrep` is missing or misshaped", {
   expect_error(
-    measure_rps(y = res_sleep$y, ypred = NULL),
-    "`ypred` must be a numeric matrix or array"
+    measure_rps(y = res_sleep$y, yrep = NULL),
+    "`yrep` must be a numeric matrix or array"
   )
   expect_error(
-    measure_rps(y = res_sleep$y, ypred = res_sleep$ypred[, -1L, drop = FALSE]),
-    "`ypred` must have"
+    measure_rps(y = res_sleep$y, yrep = res_sleep$yrep[, -1L, drop = FALSE]),
+    "`yrep` must have"
   )
 })
 
-testthat::test_that("measure_rps() is invariant to shifting y and ypred", {
+testthat::test_that("measure_rps() and measure_srps() are invariant to shifting y and yrep", {
   shift <- 1e4
-  for (scaled in c(FALSE, TRUE)) {
+  for (score in list(measure_rps, measure_srps)) {
     expect_equal(
-      measure_rps(res_sleep$y + shift, res_sleep$ypred + shift, scaled = scaled)$pointwise,
-      measure_rps(res_sleep$y, res_sleep$ypred, scaled = scaled)$pointwise
+      score(res_sleep$y + shift, res_sleep$yrep + shift)$pointwise,
+      score(res_sleep$y, res_sleep$yrep)$pointwise
     )
     expect_equal(
-      measure_rps(
+      score(
         res_sleep$y + shift,
-        res_sleep$ypred + shift,
-        log_weights = res_sleep$log_weights,
-        scaled = scaled
+        res_sleep$yrep + shift,
+        log_weights = res_sleep$log_weights
       )$pointwise,
-      measure_rps(
+      score(
         res_sleep$y,
-        res_sleep$ypred,
-        log_weights = res_sleep$log_weights,
-        scaled = scaled
+        res_sleep$yrep,
+        log_weights = res_sleep$log_weights
       )$pointwise
     )
   }
 })
 
 testthat::test_that("measure_rps() is non-negative as an unscaled loss", {
-  expect_true(all(measure_rps(res_sleep$y, res_sleep$ypred)$pointwise >= 0))
-  expect_true(all(measure_rps(res_binom$y, res_binom$ypred)$pointwise >= 0))
+  expect_true(all(measure_rps(res_sleep$y, res_sleep$yrep)$pointwise >= 0))
+  expect_true(all(measure_rps(res_binom$y, res_binom$yrep)$pointwise >= 0))
   expect_true(all(
     measure_rps(
       res_roaches$y,
-      res_roaches$ypred,
+      res_roaches$yrep,
       log_weights = res_roaches$log_weights
     )$pointwise >= 0
   ))
@@ -305,7 +282,7 @@ testthat::test_that("measure_srps() is finite under concentrated weights", {
   # `log(EXX)` return NaN.
   res <- measure_srps(
     res_roaches$y,
-    res_roaches$ypred,
+    res_roaches$yrep,
     log_weights = res_roaches$log_weights
   )
 
@@ -313,70 +290,60 @@ testthat::test_that("measure_srps() is finite under concentrated weights", {
   expect_true(all(is.finite(res$estimates)))
 })
 
-testthat::test_that("uniform log-weights reproduce the unweighted measure_rps()", {
-  uniform_lw <- matrix(0, nrow(res_sleep$ypred), ncol(res_sleep$ypred))
+testthat::test_that("uniform log-weights reproduce the unweighted measure_rps() and measure_srps()", {
+  uniform_lw <- matrix(0, nrow(res_sleep$yrep), ncol(res_sleep$yrep))
 
-  for (scaled in c(FALSE, TRUE)) {
+  for (score in list(measure_rps, measure_srps)) {
     expect_equal(
-      measure_rps(res_sleep$y, res_sleep$ypred, log_weights = uniform_lw,
-                  scaled = scaled)$pointwise,
-      measure_rps(res_sleep$y, res_sleep$ypred, scaled = scaled)$pointwise
+      score(res_sleep$y, res_sleep$yrep, log_weights = uniform_lw)$pointwise,
+      score(res_sleep$y, res_sleep$yrep)$pointwise
     )
   }
 })
 
 testthat::test_that("measure_rps() and measure_srps() handle constant draws", {
-  ypred <- matrix(3, nrow = 4000, ncol = 2)
+  yrep <- matrix(3, nrow = 4000, ncol = 2)
   log_weights <- matrix(0, nrow = 4000, ncol = 2)
 
-  expect_identical(as.vector(measure_rps(c(0, 1), ypred)$pointwise), c(3, 2))
+  expect_identical(as.vector(measure_rps(c(0, 1), yrep)$pointwise), c(3, 2))
   expect_equal(
-    as.vector(measure_rps(c(0, 1), ypred, log_weights = log_weights)$pointwise),
+    as.vector(measure_rps(c(0, 1), yrep, log_weights = log_weights)$pointwise),
     c(3, 2)
   )
-  expect_error(measure_srps(c(0, 1), ypred), "point mass")
+  expect_error(measure_srps(c(0, 1), yrep), "point mass")
   expect_error(
-    measure_srps(c(0, 1), ypred, log_weights = log_weights),
+    measure_srps(c(0, 1), yrep, log_weights = log_weights),
     "PSIS diagnostics"
   )
-})
-
-testthat::test_that("measure_srps() passes precomputed pointwise values through", {
-  pw <- c(-1.5, -2.5, -3.5)
-  res <- measure_srps(pointwise = pw)
-
-  expect_equal(as.vector(res$pointwise), pw)
-  expect_equal(rownames(res$estimates), "srps")
-  expect_equal(res$estimates[1L, "Estimate"], mean(pw), ignore_attr = TRUE)
 })
 
 
 # measure_brier() ---------------------------------------
 
 testthat::test_that("measure_brier() works as expected", {
-  res_brier <- measure_brier(y = res_binary$y, ypred = res_binary$ypred, log_weights = NULL)
+  res_brier <- measure_brier(y = res_binary$y, epred = res_binary$yrep, log_weights = NULL)
 
   expect_equal(names(res_brier), c("estimates", "pointwise"))
   expect_equal(length(res_brier$estimates), 2)
   expect_equal(length(res_brier$pointwise), length(res_binary$y))
   expect_true(all(res_brier$pointwise >= 0 & res_brier$pointwise <= 1))
   
-  expect_snapshot_output(measure_brier(y = res_binary$y, ypred = res_binary$ypred))
+  expect_snapshot_output(measure_brier(y = res_binary$y, epred = res_binary$yrep))
 })
 
-testthat::test_that("measure_brier() rejects out-of-range ypred", {
-  bad_ypred <- res_binary$ypred
-  bad_ypred[1, 1] <- 1.5
+testthat::test_that("measure_brier() rejects out-of-range epred", {
+  bad_epred <- res_binary$yrep
+  bad_epred[1, 1] <- 1.5
   expect_error(
-    measure_brier(y = res_binary$y, ypred = bad_ypred),
-    regexp = "`ypred` must contain values in \\[0, 1\\]"
+    measure_brier(y = res_binary$y, epred = bad_epred),
+    regexp = "`epred` must contain values in \\[0, 1\\]"
   )
 })
 
 testthat::test_that("measure_brier() with log-weights works as expected", {
   res_brier <- measure_brier(
     y = res_binary$y,
-    ypred = res_binary$ypred,
+    epred = res_binary$yrep,
     log_weights = res_binary$log_weights
   )
 
@@ -387,7 +354,7 @@ testthat::test_that("measure_brier() with log-weights works as expected", {
 
   res_brier2 <- measure_brier(
     y = res_binary$y,
-    ypred = res_binary$ypred,
+    epred = res_binary$yrep,
     log_weights = .normalize_log_weights(res_binary$log_weights)
   )
   expect_equal(res_brier2$pointwise, res_brier$pointwise)
@@ -397,7 +364,7 @@ testthat::test_that("measure_brier() errors when y not binary", {
   expect_error(
     measure_brier(
       y = res_binom$y,
-      ypred = res_binary$ypred,
+      epred = res_binary$yrep,
       log_weights = res_binary$log_weights
     ),
     regexp = "The brier score expects binary data 'y'."
@@ -406,18 +373,18 @@ testthat::test_that("measure_brier() errors when y not binary", {
 
 # measure_mae() ------------------------------------------------
 testthat::test_that("measure_mae() works as expected", {
-  res <- measure_mae(y = res_roaches$y, mupred = res_roaches$mupred,
+  res <- measure_mae(y = res_roaches$y, epred = res_roaches$epred,
     log_weights = NULL)
 
   expect_equal(names(res), c("estimates", "pointwise"))
   expect_equal(length(res$estimates), 2)
   expect_equal(length(res$pointwise), length(res_roaches$y))
   
-  expect_snapshot_output(measure_mae(y = res_roaches$y, mupred = res_roaches$mupred))
+  expect_snapshot_output(measure_mae(y = res_roaches$y, epred = res_roaches$epred))
 })
 
 testthat::test_that("measure_mae() with log_weights works as expected", {
-  res <- measure_mae(y = res_roaches$y, mupred = res_roaches$mupred,
+  res <- measure_mae(y = res_roaches$y, epred = res_roaches$epred,
     log_weights = res_roaches$log_weights)
 
   expect_equal(names(res), c("estimates", "pointwise"))
@@ -425,11 +392,11 @@ testthat::test_that("measure_mae() with log_weights works as expected", {
   expect_equal(length(res$pointwise), length(res_roaches$y))
 })
 
-testthat::test_that("measure_mae() checks log_weights size for vector mupred", {
+testthat::test_that("measure_mae() checks log_weights size for vector epred", {
   expect_error(
     suppressMessages(measure_mae(
       y = res_roaches$y,
-      mupred = colMeans(res_roaches$mupred),
+      epred = colMeans(res_roaches$epred),
       log_weights = res_roaches$log_weights
     )),
     "must have 1 row"
@@ -438,10 +405,10 @@ testthat::test_that("measure_mae() checks log_weights size for vector mupred", {
 
 # measure_rmse() / measure_mse() -----------------------------------------
 testthat::test_that("measure_mse() and measure_rmse() work as expected", {
-  res_mse <- measure_mse(y = res_roaches$y, mupred = res_roaches$mupred,
+  res_mse <- measure_mse(y = res_roaches$y, epred = res_roaches$epred,
     log_weights = NULL)
 
-  res_rmse <- measure_rmse(y = res_roaches$y, mupred = res_roaches$mupred,
+  res_rmse <- measure_rmse(y = res_roaches$y, epred = res_roaches$epred,
     log_weights = NULL)
 
   expect_equal(names(res_mse), c("estimates", "pointwise"))
@@ -452,8 +419,8 @@ testthat::test_that("measure_mse() and measure_rmse() work as expected", {
   expect_equal(res_mse$estimates[2]/(2*sqrt(abs(res_mse$estimates[1]))), 
   res_rmse$estimates[2])
   
-  expect_snapshot_output(measure_mse(y = res_roaches$y, mupred = res_roaches$mupred))
-  expect_snapshot_output(measure_rmse(y = res_roaches$y, mupred = res_roaches$mupred))
+  expect_snapshot_output(measure_mse(y = res_roaches$y, epred = res_roaches$epred))
+  expect_snapshot_output(measure_rmse(y = res_roaches$y, epred = res_roaches$epred))
 })
 
 testthat::test_that("rps is a loss and srps a utility", {
@@ -478,14 +445,14 @@ testthat::test_that("rps is a loss and srps a utility", {
 })
 
 testthat::test_that("the raw rps score is a non-negative loss", {
-  raw <- measure_rps(res_sleep$y, res_sleep$ypred)
+  raw <- measure_rps(res_sleep$y, res_sleep$yrep)
   expect_true(all(raw$pointwise >= 0))
 })
 
 testthat::test_that("measure_rmse() works with se=0", {
-  mupred0 <- t(replicate(4000, res_roaches$y))
+  epred0 <- t(replicate(4000, res_roaches$y))
 
-  res_rmse <- measure_rmse(y = res_roaches$y, mupred = mupred0,
+  res_rmse <- measure_rmse(y = res_roaches$y, epred = epred0,
     log_weights = NULL)
 
   expect_equal(names(res_rmse), c("estimates", "pointwise"))
@@ -496,34 +463,34 @@ testthat::test_that("measure_rmse() works with se=0", {
 
 testthat::test_that(".se_diff_rmse() uses the other model's SE when one MSE is 0", {
   y <- c(1, 2, 3, 4)
-  mupred <- matrix(c(1.5, 1.8, 3.4, 3.7, 0.9, 2.3, 2.6, 4.2), nrow = 2)
+  epred <- matrix(c(1.5, 1.8, 3.4, 3.7, 0.9, 2.3, 2.6, 4.2), nrow = 2)
   sqe <- function(pred) {
     list(pointwise = as.vector(measure_mse(y, pred)$pointwise))
   }
   perfect <- sqe(matrix(y, nrow = 1))
-  other <- sqe(mupred)
+  other <- sqe(epred)
 
   expect_equal(
     .se_diff_rmse(perfect, other),
-    unname(measure_rmse(y, mupred)$estimates[2])
+    unname(measure_rmse(y, epred)$estimates[2])
   )
   expect_equal(.se_diff_rmse(perfect, perfect), 0)
 })
 
 # measure_r2() ---------------------------------------------------
 testthat::test_that("measure_r2() works as expected", {
-  res <- measure_r2(y = res_roaches$y, mupred = res_roaches$mupred, log_weights = NULL)
+  res <- measure_r2(y = res_roaches$y, epred = res_roaches$epred, log_weights = NULL)
 
   expect_equal(names(res), c("estimates", "pointwise", "extra"))
   expect_equal(length(res$estimates), 2)
   expect_equal(length(res$pointwise), length(res_roaches$y))
   expect_true(all(res$estimates[1] >= 0 & res$estimates[1] <= 1))
   
-  expect_snapshot_output(measure_r2(y = res_roaches$y, mupred = res_roaches$mupred))
+  expect_snapshot_output(measure_r2(y = res_roaches$y, epred = res_roaches$epred))
 })
 
 testthat::test_that("measure_r2() with log_weights works as expected", {
-  res <- measure_r2(y = res_roaches$y, mupred = res_roaches$mupred,
+  res <- measure_r2(y = res_roaches$y, epred = res_roaches$epred,
     log_weights = res_roaches$log_weights)
 
   expect_equal(names(res), c("estimates", "pointwise", "extra"))
@@ -534,46 +501,46 @@ testthat::test_that("measure_r2() with log_weights works as expected", {
 
 # measure_acc() / measure_bacc() -----------------------------------------------------
 testthat::test_that("measure_acc() and measure_bacc() reject y of the wrong length", {
-  mupred <- matrix(c(0.8, 0.3, 0.6, 0.2), nrow = 1)
-  expect_error(measure_acc(c(1, 0, 1), mupred), "must have 3 columns")
-  expect_error(measure_bacc(c(1, 0, 1), mupred), "must have 3 columns")
+  epred <- matrix(c(0.8, 0.3, 0.6, 0.2), nrow = 1)
+  expect_error(measure_acc(c(1, 0, 1), epred), "must have 3 columns")
+  expect_error(measure_bacc(c(1, 0, 1), epred), "must have 3 columns")
 })
 
 testthat::skip_if_not_installed("brms")
 
 testthat::test_that("measure_acc() works as expected", {
-  res <- measure_acc(y = as.integer(res_cat$y), mupred = res_cat$mupred, log_weights = NULL)
+  res <- measure_acc(y = as.integer(res_cat$y), epred = res_cat$epred, log_weights = NULL)
 
   expect_equal(names(res), c("estimates", "pointwise"))
   expect_equal(length(res$estimates), 2)
   expect_equal(length(res$pointwise), length(res_cat$y))
   expect_true(all(res$pointwise >= 0 & res$pointwise <= 1))
   
-  expect_snapshot_output(measure_acc(y = as.integer(res_cat$y), mupred = res_cat$mupred))
+  expect_snapshot_output(measure_acc(y = as.integer(res_cat$y), epred = res_cat$epred))
 })
 
-testthat::test_that("measure_acc() rejects out-of-range mupred", {
-  bad_mupred <- res_cat$mupred
-  bad_mupred[1, 1, 1] <- -0.1
+testthat::test_that("measure_acc() rejects out-of-range epred", {
+  bad_epred <- res_cat$epred
+  bad_epred[1, 1, 1] <- -0.1
   expect_error(
-    measure_acc(y = as.integer(res_cat$y), mupred = bad_mupred),
-    regexp = "`mupred` must contain values in \\[0, 1\\]"
+    measure_acc(y = as.integer(res_cat$y), epred = bad_epred),
+    regexp = "`epred` must contain values in \\[0, 1\\]"
   )
 })
 
-testthat::test_that("measure_acc() and measure_bacc() reject y coded unlike mupred", {
-  mupred <- matrix(c(0.8, 0.3, 0.7, 0.6, 0.4, 0.9), nrow = 2)
+testthat::test_that("measure_acc() and measure_bacc() reject y coded unlike epred", {
+  epred <- matrix(c(0.8, 0.3, 0.7, 0.6, 0.4, 0.9), nrow = 2)
   expect_error(
-    measure_acc(y = c(2L, 1L, 2L), mupred = mupred),
+    measure_acc(y = c(2L, 1L, 2L), epred = epred),
     regexp = "does not match the coding"
   )
   y0 <- as.integer(res_cat$y) - 1L
   expect_error(
-    measure_acc(y = y0, mupred = res_cat$mupred),
+    measure_acc(y = y0, epred = res_cat$epred),
     regexp = "does not match the coding"
   )
   expect_error(
-    measure_bacc(y = y0, mupred = res_cat$mupred),
+    measure_bacc(y = y0, epred = res_cat$epred),
     regexp = "does not match the coding"
   )
 })
@@ -582,7 +549,7 @@ testthat::test_that("measure_acc() and measure_bacc() reject y coded unlike mupr
 testthat::test_that("measure_acc() with log-weights works as expected", {
   res <- measure_acc(
     y = as.integer(res_cat$y),
-    mupred = res_cat$mupred,
+    epred = res_cat$epred,
     log_weights = res_cat$log_weights
   )
 
@@ -597,17 +564,17 @@ testthat::test_that("measure_acc() broadcasts weights over categories without wa
   lw <- res_cat$log_weights
 
   expect_no_warning(res <- measure_acc(
-    y = y, mupred = res_cat$mupred, log_weights = lw
+    y = y, epred = res_cat$epred, log_weights = lw
   ))
   expect_no_warning(measure_bacc(
-    y = y, mupred = res_cat$mupred, log_weights = lw
+    y = y, epred = res_cat$epred, log_weights = lw
   ))
 
   w <- exp(.normalize_log_weights(lw))
-  n_cat <- dim(res_cat$mupred)[3]
+  n_cat <- dim(res_cat$epred)[3]
   manual <- vapply(
     seq_len(n_cat),
-    function(k) colSums(w * res_cat$mupred[, , k]),
+    function(k) colSums(w * res_cat$epred[, , k]),
     numeric(length(y))
   )
   expect_equal(as.numeric(res$pointwise), (apply(manual, 1, which.max) == y) * 1)
@@ -615,18 +582,18 @@ testthat::test_that("measure_acc() broadcasts weights over categories without wa
 
 testthat::test_that("measure_bacc() pointwise contributions sum to estimate", {
   y <- c(1L, 1L, 2L, 2L)
-  mupred <- array(
+  epred <- array(
     c(0.8, 0.2, 0.7, 0.3, 0.3, 0.7, 0.2, 0.8),
     dim = c(1, 4, 2)
   )
-  res <- measure_bacc(y, mupred)
+  res <- measure_bacc(y, epred)
 
   classes <- sort(unique(y))
   K <- length(classes)
-  weights <- rep(1 / nrow(mupred), nrow(mupred))
-  weighted_mupred <- apply(sweep(mupred, 1, weights, `*`), c(2, 3), sum)
-  mupred_hat <- apply(weighted_mupred, 1, which.max)
-  acc_i <- (mupred_hat == y) * 1L
+  weights <- rep(1 / nrow(epred), nrow(epred))
+  weighted_epred <- apply(sweep(epred, 1, weights, `*`), c(2, 3), sum)
+  epred_hat <- apply(weighted_epred, 1, which.max)
+  acc_i <- (epred_hat == y) * 1L
   n_c <- tabulate(match(y, classes))
   expected_bacc_i <- acc_i / (K * n_c[match(y, classes)])
 
@@ -635,27 +602,14 @@ testthat::test_that("measure_bacc() pointwise contributions sum to estimate", {
 })
 
 testthat::test_that("measure_bacc() works as expected", {
-  res <- measure_bacc(y = as.integer(res_cat$y), mupred = res_cat$mupred, log_weights = NULL)
+  res <- measure_bacc(y = as.integer(res_cat$y), epred = res_cat$epred, log_weights = NULL)
 
   expect_equal(names(res), c("estimates", "pointwise", "extra"))
   expect_equal(length(res$estimates), 2)
   expect_equal(length(res$pointwise), length(res_cat$y))
   expect_true(!all(res$pointwise < 0 | res$pointwise > 1))
   
-  expect_snapshot_output(measure_bacc(y = as.integer(res_cat$y), mupred = res_cat$mupred))
-})
-
-testthat::test_that("measure_bacc() accepts precomputed pointwise values", {
-  y <- c(1L, 1L, 2L, 2L)
-  acc_i <- c(1L, 0L, 1L, 1L)
-  res <- measure_bacc(y = y, mupred = NULL, pointwise = acc_i / 4)
-
-  expect_equal(unname(res$estimates[1, "Estimate"]), 0.75)
-  expect_equal(as.numeric(res$pointwise), acc_i / 4)
-  expect_error(
-    measure_bacc(y = y, mupred = NULL, pointwise = acc_i[-1]),
-    regexp = "must have the same length"
-  )
+  expect_snapshot_output(measure_bacc(y = as.integer(res_cat$y), epred = res_cat$epred))
 })
 
 testthat::test_that("mlpd and ic count draws after the 3-D conversion", {
@@ -666,19 +620,19 @@ testthat::test_that("mlpd and ic count draws after the 3-D conversion", {
   expect_equal(attr(measure_ic(LLarr), "dims"), dims_elpd)
 })
 
-testthat::test_that("measure_bacc() rejects out-of-range mupred", {
-  bad_mupred <- res_cat$mupred
-  bad_mupred[1, 1, 1] <- 1.2
+testthat::test_that("measure_bacc() rejects out-of-range epred", {
+  bad_epred <- res_cat$epred
+  bad_epred[1, 1, 1] <- 1.2
   expect_error(
-    measure_bacc(y = as.integer(res_cat$y), mupred = bad_mupred),
-    regexp = "`mupred` must contain values in \\[0, 1\\]"
+    measure_bacc(y = as.integer(res_cat$y), epred = bad_epred),
+    regexp = "`epred` must contain values in \\[0, 1\\]"
   )
 })
 
 testthat::test_that("measure_bacc() with log-weights works as expected", {
   res <- measure_bacc(
     y = as.integer(res_cat$y),
-    mupred = res_cat$mupred,
+    epred = res_cat$epred,
     log_weights = res_cat$log_weights
   )
 
@@ -689,6 +643,13 @@ testthat::test_that("measure_bacc() with log-weights works as expected", {
 })
 
 # mlpd / ic derived from elpd ------------------------
+testthat::test_that("elpd, mlpd and ic accept pointwise without log_lik", {
+  pw <- c(-1.5, -2.5, -3.5)
+  expect_equal(measure_elpd(pointwise = pw)$estimates[1, "Estimate"], sum(pw))
+  expect_equal(measure_mlpd(pointwise = pw)$estimates[1, "Estimate"], mean(pw))
+  expect_equal(measure_ic(pointwise = pw)$estimates[1, "Estimate"], sum(pw))
+})
+
 testthat::test_that("mlpd and ic keep the sign of a positive pointwise lppd", {
   # lppd_i is a log density and is positive for concentrated predictions.
   set.seed(1)
@@ -696,14 +657,14 @@ testthat::test_that("mlpd and ic keep the sign of a positive pointwise lppd", {
   n <- 30
   y <- rnorm(n, 0, 0.05)
   mu <- matrix(rnorm(S * n, 0, 0.01), S, n)
-  ylp <- t(sapply(1:S, function(s) dnorm(y, mu[s, ], 0.05, log = TRUE)))
-  lppd <- matrixStats::colLogSumExps(ylp) - log(S)
+  log_lik <- t(sapply(1:S, function(s) dnorm(y, mu[s, ], 0.05, log = TRUE)))
+  lppd <- matrixStats::colLogSumExps(log_lik) - log(S)
 
   # the removed heuristic negated every entry as soon as one was positive
   expect_true(any(lppd > 0))
   expect_true(any(lppd < 0))
 
-  res <- insample_pred_measure(ylp = ylp, measures = c("elpd", "mlpd", "ic"))
+  res <- insample_pred_measure(log_lik = log_lik, measures = c("elpd", "mlpd", "ic"))
 
   expect_equal(unname(res$estimates["mlpd", 1]), mean(lppd))
   expect_equal(unname(res$estimates["ic", 1]), sum(-2 * lppd))
@@ -712,14 +673,14 @@ testthat::test_that("mlpd and ic keep the sign of a positive pointwise lppd", {
   expect_equal(cor(res$pointwise[, "elpd"], res$pointwise[, "mlpd"]), 1)
 })
 
-testthat::test_that("mlpd on the test source uses ylp_test, not ylp", {
+testthat::test_that("mlpd on the test source uses log_lik_test, not log_lik", {
   set.seed(2)
   S <- 100
-  ylp <- matrix(rnorm(S * 20, -1, 0.1), S, 20)
-  ylp_test <- matrix(rnorm(S * 8, -5, 0.1), S, 8)
-  lppd_test <- matrixStats::colLogSumExps(ylp_test) - log(S)
+  log_lik <- matrix(rnorm(S * 20, -1, 0.1), S, 20)
+  log_lik_test <- matrix(rnorm(S * 8, -5, 0.1), S, 8)
+  lppd_test <- matrixStats::colLogSumExps(log_lik_test) - log(S)
 
-  res <- test_pred_measure(ylp = ylp, ylp_test = ylp_test, measures = "mlpd")
+  res <- test_pred_measure(log_lik = log_lik, log_lik_test = log_lik_test, measures = "mlpd")
 
   expect_equal(unname(res$estimates["mlpd_test", 1]), mean(lppd_test))
   expect_equal(unname(res$pointwise[, "mlpd_test"]), unname(lppd_test))
@@ -765,7 +726,7 @@ testthat::test_that(".exx_pwm() stays non-negative under concentrated weights", 
   expect_true(all(EXX > 0))
   expect_true(all(is.finite(EXX)))
 
-  srps <- measure_rps(y = colMeans(x), ypred = x, log_weights = lw, scaled = TRUE)
+  srps <- measure_srps(y = colMeans(x), yrep = x, log_weights = lw)
   expect_true(all(is.finite(srps$pointwise)))
 })
 
@@ -781,11 +742,11 @@ testthat::test_that("the scaled score aborts on a point-mass predictive", {
 
   expect_equal(.exx_pwm(x, exp(.normalize_log_weights(lw))), rep(0, 3))
   expect_error(
-    measure_rps(y = y, ypred = x, log_weights = lw, scaled = TRUE),
+    measure_srps(y = y, yrep = x, log_weights = lw),
     "point mass"
   )
   expect_true(all(is.finite(
-    measure_rps(y = y, ypred = x, log_weights = lw)$pointwise
+    measure_rps(y = y, yrep = x, log_weights = lw)$pointwise
   )))
 })
 

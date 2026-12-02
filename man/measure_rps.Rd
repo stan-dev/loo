@@ -4,28 +4,18 @@
 \alias{measure_rps}
 \title{Ranked Probability Score (RPS, SRPS, CRPS, SCRPS)}
 \usage{
-measure_rps(y, ypred, log_weights = NULL, pointwise = NULL, scaled = FALSE)
+measure_rps(y, yrep, log_weights = NULL)
 }
 \arguments{
 \item{y}{A numeric vector of \eqn{n} observed outcomes. May be integer-valued
 (for RPS/SRPS) or continuous (for CRPS/SCRPS).}
 
-\item{ypred}{A numeric matrix of posterior predictive draws with dimensions
+\item{yrep}{A numeric matrix of posterior predictive draws with dimensions
 \eqn{S \times n} (draws × observations).}
 
 \item{log_weights}{Optional numeric matrix of unnormalized log-importance
 weights with dimensions \eqn{S \times n}. Weights are column-normalized
 before computing each per-observation contribution.}
-
-\item{pointwise}{Optional numeric vector of precomputed pointwise values, on
-the scale of the measure that is returned: RPS/CRPS when \code{scaled = FALSE}
-and SRPS/SCRPS when \code{scaled = TRUE}. The values are used as they are, with
-no further transformation; in particular, unscaled values are not converted
-to the scaled variant. If provided, \code{y}, \code{ypred}, and \code{log_weights} are
-ignored.}
-
-\item{scaled}{Logical; if \code{TRUE}, computes the scaled variant (SRPS for
-discrete outcomes, SCRPS for continuous outcomes). Default is \code{FALSE}.}
 }
 \value{
 An object of class \code{"measure"}: a list with:
@@ -43,12 +33,12 @@ observations) are also set. Use \code{\link[=print]{print()}} for a readable sum
 \description{
 Computes proper scoring rules based on the ranked probability score family,
 covering both discrete and continuous outcomes, with optional scaling.
-The specific score computed depends on the type of \code{y} and \code{ypred} and the
-value of \code{scaled}:
+The specific score depends on the type of \code{y} and \code{yrep} and on the
+function:
 }
 \details{
 \tabular{lll}{
-   \code{y}/\code{ypred} type \tab \code{scaled = FALSE} \tab \code{scaled = TRUE} \cr
+   \code{y}/\code{yrep} type \tab \code{measure_rps()} \tab \code{measure_srps()} \cr
    Discrete \tab RPS \tab SRPS \cr
    Continuous \tab CRPS \tab SCRPS \cr
 }
@@ -90,7 +80,7 @@ mean. Otherwise the weights are equal, \eqn{w_i = 1/S}, and the expression
 reduces to the usual unbiased PWM estimator with the \eqn{1 / (S (S - 1))}
 normalization. Because the estimate is a convex combination of
 \eqn{|x_i - x_j|}, it is always non-negative and invariant to shifts of
-\code{ypred}.
+\code{yrep}.
 
 \strong{Sign convention:}
 
@@ -104,20 +94,20 @@ negated unscaled score; \code{-measure_rps(...)$pointwise} reproduces it.
 \examples{
 # Discrete outcomes: RPS
 y <- c(2L, 1L, 3L)
-ypred <- matrix(c(2, 1, 2, 3, 1, 3), nrow = 2)
-measure_rps(y, ypred)
+yrep <- matrix(c(2, 1, 2, 3, 1, 3), nrow = 2)
+measure_rps(y, yrep)
 
 # Discrete outcomes: SRPS (scaled)
-measure_rps(y, ypred, scaled = TRUE)
+measure_srps(y, yrep)
 
 # Continuous outcomes: CRPS
 y_cont <- c(0.5, -1.2, 2.3)
-ypred_cont <- matrix(rnorm(200), nrow = 100, ncol = 3)
-measure_rps(y_cont, ypred_cont)
+yrep_cont <- matrix(rnorm(200), nrow = 100, ncol = 3)
+measure_rps(y_cont, yrep_cont)
 
 # With importance weights: LOO-CRPS
 log_weights <- matrix(rnorm(200), nrow = 100, ncol = 3)
-measure_rps(y_cont, ypred_cont, log_weights = log_weights)
+measure_rps(y_cont, yrep_cont, log_weights = log_weights)
 
 }
 \references{

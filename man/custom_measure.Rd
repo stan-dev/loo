@@ -8,8 +8,9 @@ custom_measure(fun, name, se_diff_fun = NULL, loss = FALSE)
 }
 \arguments{
 \item{fun}{A function that returns \code{estimate}, \code{se}, and \code{pointwise}. Only
-the arguments \code{y}, \code{ypred}, \code{mupred}, \code{ylp}, and \code{log_weights} that are
-in its signature are supplied.}
+the arguments \code{y}, \code{yrep}, \code{epred}, \code{log_lik}, and \code{log_weights} that are
+in its signature are supplied. To use other arguments, build \code{fun} in a
+closure (see the examples).}
 
 \item{name}{A character string. The measure is reported under this name.}
 
@@ -31,12 +32,33 @@ argument of the \verb{*_pred_measure()} functions.
 }
 \examples{
 my_abs_err <- custom_measure(
-  function(y, mupred) {
-    pw <- abs(y - colMeans(mupred))
-    list(estimate = mean(pw), se = sd(pw) / sqrt(length(pw)), pointwise = pw)
+  function(y, epred) {
+    pw <- abs(y - colMeans(epred))
+    list(
+      estimate = mean(pw),
+      se = sd(pw) / sqrt(length(pw)),
+      pointwise = pw
+    )
   },
   name = "my_abs_err", se_diff_fun = "mean", loss = TRUE
 )
+
+# Extra arguments: create the measure in a closure
+huber_loss <- function(delta) {
+  custom_measure(
+    function(y, epred) {
+      r <- abs(y - colMeans(epred))
+      pw <- ifelse(r <= delta, r^2 / 2, delta * (r - delta / 2))
+      list(
+        estimate = mean(pw),
+        se = sd(pw) / sqrt(length(pw)),
+        pointwise = pw
+      )
+    },
+    name = paste0("huber_", delta), se_diff_fun = "mean", loss = TRUE
+  )
+}
+huber_2 <- huber_loss(delta = 2)
 
 }
 \seealso{

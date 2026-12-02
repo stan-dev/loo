@@ -170,11 +170,11 @@ See the vignette [Predictive model performance: Overview of measures](overview-m
 for a discussion of the measures.
 
 Each measure requires one or more of the following inputs: the observed
-values (`y`), the pointwise log predictive densities (`ylp`), the predicted
-means (`mupred`), or draws from the predictive distribution (`ypred`). The
+values (`y`), the pointwise log predictive densities (`log_lik`), the predicted
+means (`epred`), or draws from the predictive distribution (`yrep`). The
 following table shows the required inputs for each measure.
 
-| Measure | `y` | `ylp` | `mupred` | `ypred` |
+| Measure | `y` | `log_lik` | `epred` | `yrep` |
 | :--- | :---: | :---: | :---: | :---: |
 | `elpd` | | ✓ | | |
 | `mlpd` | | ✓ | | |
@@ -188,9 +188,9 @@ To compute the corresponding inputs we use functions from `brms`.
 measures <- c("elpd", "mlpd", "rps", "rmse", "r2")
 
 y <- fit_full$data$y
-ylp <- brms::log_lik(fit_full)
-ypred <- brms::posterior_predict(fit_full)
-mupred <- brms::posterior_epred(fit_full)
+log_lik <- brms::log_lik(fit_full)
+yrep <- brms::posterior_predict(fit_full)
+epred <- brms::posterior_epred(fit_full)
 ```
 
 ## Predictive schemes
@@ -206,9 +206,9 @@ relative to a cross-validation or test-data estimate can itself be informative.
 ```{r insample}
 insample_sleep <- insample_pred_measure(
   y = y,
-  ypred = ypred,
-  mupred = mupred,
-  ylp = ylp,
+  yrep = yrep,
+  epred = epred,
+  log_lik = log_lik,
   measures = measures
 )
 str(insample_sleep)
@@ -250,8 +250,8 @@ loo_sleep <- brms::loo(fit_full, save_psis = TRUE)
 loo_sleep_measure <- loo_pred_measure(
   loo = loo_sleep,
   y = y,
-  ypred = ypred,
-  mupred = mupred,
+  yrep = yrep,
+  epred = epred,
   measures = measures
 )
 loo_sleep_measure
@@ -323,13 +323,13 @@ This needs $K$ fits, not $n$.
 The **loo** package does not refit the model but this can be done with
 `brms::kfold()`. Set `save_fits = TRUE`. Without the fits,
 `brms::kfold_predict()` cannot compute the held-out draws:
-`method = "predict"` gives `ypred`, and `method = "fitted"` gives `mupred`.
+`method = "predict"` gives `yrep`, and `method = "fitted"` gives `epred`.
 
 ```{r kfold, results="hide"}
 set.seed(SEED)
 kfold_sleep <- brms::kfold(fit_full, K = 5, save_fits = TRUE)
-ypred_kfold <- brms::kfold_predict(kfold_sleep, method = "predict")$yrep
-mupred_kfold <- brms::kfold_predict(kfold_sleep, method = "fitted")$yrep
+yrep_kfold <- brms::kfold_predict(kfold_sleep, method = "predict")$yrep
+epred_kfold <- brms::kfold_predict(kfold_sleep, method = "fitted")$yrep
 ```
 
 We then pass the K-fold object to `kfold_pred_measure()`. Otherwise, the input
@@ -338,8 +338,8 @@ structure is the same as for the previous examples.
 ```{r kfold-measures}
 kfold_sleep_measure <- kfold_pred_measure(
   y = y,
-  ypred = ypred_kfold,
-  mupred = mupred_kfold,
+  yrep = yrep_kfold,
+  epred = epred_kfold,
   kfold = kfold_sleep,
   measures = measures
 )
@@ -401,19 +401,19 @@ current example, we hold out five subjects. This gives 40 test observations.
 
 **Implementation**
 We compute the draws of `fit_train` at `test_data` with `newdata`. Pass the log
-densities of the test observations as `ylp_test`, not as `ylp`. The measures
-`elpd`, `mlpd`, and `ic` need `ylp_test`.
+densities of the test observations as `log_lik_test`, not as `log_lik`. The measures
+`elpd`, `mlpd`, and `ic` need `log_lik_test`.
 
 ```{r test}
-ypred_test <- brms::posterior_predict(fit_train, newdata = test_data)
-mupred_test <- brms::posterior_epred(fit_train, newdata = test_data)
-ylp_test <- brms::log_lik(fit_train, newdata = test_data)
+yrep_test <- brms::posterior_predict(fit_train, newdata = test_data)
+epred_test <- brms::posterior_epred(fit_train, newdata = test_data)
+log_lik_test <- brms::log_lik(fit_train, newdata = test_data)
 
 test_sleep_measure <- test_pred_measure(
   y = test_data$y,
-  ypred = ypred_test,
-  mupred = mupred_test,
-  ylp_test = ylp_test,
+  yrep = yrep_test,
+  epred = epred_test,
+  log_lik_test = log_lik_test,
   measures = measures
 )
 test_sleep_measure
@@ -536,12 +536,7 @@ We can do that using `pred_measure()` and provide the additional measures with
 their required input:
 
 ```{r add-measures}
-pred_measure(
-  y = y,
-  mupred = mupred,
-  predperf = loo_elpd,
-  measures = c("mae", "rmse")
-)
+pred_measure(loo_elpd, c("mae", "rmse"), y = y, epred = epred)
 ```
 
 ## Custom measures {#custom-measures}
@@ -549,7 +544,7 @@ pred_measure(
 The argument `measures` also accepts functions. Use them to define custom
 measures. A custom function must follow three rules:
 
-+ **Arguments.** Name the arguments from `y`, `ypred`, `mupred`, `ylp`, and
++ **Arguments.** Name the arguments from `y`, `yrep`, `epred`, `log_lik`, and
   `log_weights`. **loo** maps the inputs by these names.
 + **Weights.** `log_weights` holds the PSIS weights for PSIS-LOO. In the other
   schemes it is `NULL`. A function that ignores `log_weights` gives in-sample
@@ -574,12 +569,12 @@ $$
 $$
 
 ```{r custom-function}
-coverage <- function(y, ypred, log_weights = NULL, prob = 0.9) {
+coverage <- function(y, yrep, log_weights = NULL, prob = 0.9) {
   if (is.null(log_weights)) {
-    log_weights <- matrix(-log(nrow(ypred)), nrow(ypred), ncol(ypred))
+    log_weights <- matrix(-log(nrow(yrep)), nrow(yrep), ncol(yrep))
   }
   w <- exp(sweep(log_weights, 2, matrixStats::colLogSumExps(log_weights)))
-  pit <- colSums(w * sweep(ypred, 2, y, "<="))
+  pit <- colSums(w * sweep(yrep, 2, y, "<="))
   alpha <- 1 - prob
   cover_i <- as.numeric(pit > alpha / 2 & pit <= 1 - alpha / 2)
   list(
@@ -597,14 +592,14 @@ cover90 <- custom_measure(coverage, name = "cover90", se_diff_fun = "mean")
 
 insample_pred_measure(
   y = y,
-  ypred = ypred,
+  yrep = yrep,
   measures = list("rps", cover90 = cover90)
 )
 
 loo_pred_measure(
   loo = loo_sleep,
   y = y,
-  ypred = ypred,
+  yrep = yrep,
   measures = list("rps", cover90 = cover90)
 )
 ```
