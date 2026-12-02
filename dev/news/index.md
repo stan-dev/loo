@@ -2,6 +2,11 @@
 
 ## loo (development version)
 
+- Fix the standard error of `balanced_acc` in
+  [`loo_predictive_metric()`](https://mc-stan.org/loo/dev/reference/loo_predictive_metric.md)
+  to use the size of each class for its rate by
+  [@chenyangsu](https://github.com/chenyangsu) in
+  [\#435](https://github.com/stan-dev/loo/issues/435)
 - Use
   [`posterior::is_constant()`](https://mc-stan.org/posterior/reference/is_constant.html)
   instead of a copy in loo and require posterior \>= 1.8.0 by

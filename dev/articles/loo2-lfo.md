@@ -742,11 +742,11 @@ sessionInfo()
     [1] stats     graphics  grDevices utils     datasets  methods   base     
 
     other attached packages:
-    [1] ggplot2_4.0.4    bayesplot_1.17.0 loo_2.10.1.9000  brms_2.23.0     
+    [1] ggplot2_4.0.4    bayesplot_1.17.0 loo_2.10.1.9000  brms_2.24.0     
     [5] Rcpp_1.1.2       knitr_1.52      
 
     loaded via a namespace (and not attached):
-     [1] gtable_0.3.6         tensorA_0.36.2.1     xfun_0.62           
+     [1] gtable_0.3.6         tensorA_0.36.2.1     xfun_0.63           
      [4] bslib_0.12.0         QuickJSR_1.11.0      htmlwidgets_1.6.4   
      [7] processx_3.10.0      inline_0.3.21        lattice_0.23-1      
     [10] callr_3.8.0          ps_1.9.3             vctrs_0.7.3         
