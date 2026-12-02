@@ -170,6 +170,16 @@ print_dims.importance_sampling_loo <- function(x, ...) {
 
 #' @rdname print_dims
 #' @export
+print_dims.cv_elpd <- function(x, ...) {
+  dims <- dim(x)
+  cat(
+    "Computed from", dims[1], "posterior draws and",
+    dims[2], "folds using", paste0(x$method, ".\n")
+  )
+}
+
+#' @rdname print_dims
+#' @export
 print_dims.waic <- function(x, ...) {
   dims <- dim(x)
   cat(

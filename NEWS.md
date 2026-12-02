@@ -23,9 +23,15 @@ warning class is now `rlang_warning` instead of `simpleWarning`. By
 `elpd_loo` SE to `NaN` instead of the `p_loo` SE when the `p_loo` variance
 estimate is negative by @florence-bockting in #417
 * Signal each class of posterior warning once per call in `relative_eff()`,
-`E_loo()`, and `loo_moment_match()` (requires posterior >= 1.7.1) by @florence-bockting in #416
+`E_loo()`, and `loo_moment_match()` (requires posterior >= 1.7.1) by 
+@florence-bockting in #416
 * Use a tolerance relative to the magnitude of `x` in `is_constant()` by
 @avehtari in #407
+* Add `cv_psis()`, `cv_mixis()`, `cv_brute_force()` and `cv_bridge()`, which
+estimate the elpd of LOO-CV with its Monte Carlo SE, bias and predicted RMSE,
+and warn when the estimate fails its trust rule. Add `mixis_alpha()` and
+`mixis_n_eff()` to choose and check the mixture weights of MixIS. By
+@florence-bockting, @avehtari in #432
 
 # loo 2.10.1
 
