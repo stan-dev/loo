@@ -514,27 +514,40 @@ test_that("loo_pred_measure() computes expected measures", {
     c("r2_loo", "mse_loo")
   )
   expect_equal(dim(predperf1$estimates), c(2, 2))
-  expect_true(is.loo(predperf1))
 })
 
-test_that("loo_pred_measure() has class 'loo' for all input patterns", {
-  predperf_loo <- loo_pred_measure(
-    loo = res$loo,
-    y = res$y,
-    log_lik = res$log_lik
-  )
-  predperf_log_lik_psis <- suppressMessages(loo_pred_measure(
+test_that("results have only the pred_measure classes", {
+  loo_res <- loo_pred_measure(loo = res$loo, y = res$y, log_lik = res$log_lik)
+  psis_res <- suppressMessages(loo_pred_measure(
     log_lik = res$log_lik,
     psis_object = res$loo$psis_object
   ))
-  predperf_log_lik <- suppressMessages(loo_pred_measure(log_lik = res$log_lik))
+  log_lik_res <- suppressMessages(loo_pred_measure(log_lik = res$log_lik))
+  kfold_res <- kfold_pred_measure(kfold = res$kfold)
+  insample_res <- insample_pred_measure(log_lik = res$log_lik)
 
-  expect_true(is.loo(predperf_loo))
-  expect_true(is.loo(predperf_log_lik_psis))
-  expect_true(is.loo(predperf_log_lik))
-  expect_true(is.psis_loo(predperf_loo))
-  expect_false(is.psis_loo(predperf_log_lik_psis))
-  expect_false(is.psis_loo(predperf_log_lik))
+  loo_classes <- c("loo_pred_measure", "pred_measure")
+  expect_s3_class(loo_res, loo_classes, exact = TRUE)
+  expect_s3_class(psis_res, loo_classes, exact = TRUE)
+  expect_s3_class(log_lik_res, loo_classes, exact = TRUE)
+  expect_s3_class(
+    kfold_res,
+    c("kfold_pred_measure", "pred_measure"),
+    exact = TRUE
+  )
+  expect_s3_class(
+    insample_res,
+    c("insample_pred_measure", "pred_measure"),
+    exact = TRUE
+  )
+})
+
+test_that("loo_pred_measure() errors for subsampled loo objects", {
+  loo_ss <- as.psis_loo_ss(res$loo)
+  expect_error(
+    loo_pred_measure(loo = loo_ss, y = res$y, log_lik = res$log_lik),
+    "does not support subsampled"
+  )
 })
 
 test_that("kfold_pred_measure() requires kfold argument", {

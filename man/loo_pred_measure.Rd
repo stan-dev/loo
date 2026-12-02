@@ -83,10 +83,8 @@ so that additional measures can be added later with \code{\link[=pred_measure]{p
 recomputing PSIS weights.}
 }
 \value{
-An object of class \code{"loo_pred_measure"}, \code{"pred_measure"}, and \code{"loo"}.
-When a \code{loo} object is supplied, additional classes from that object are
-inherited (e.g. \code{"psis_loo"}). In addition to \code{estimates} and
-\code{pointwise}, the list may contain:
+An object of class \code{"loo_pred_measure"} and \code{"pred_measure"}. In addition
+to \code{estimates} and \code{pointwise}, the list may contain:
 \describe{
 \item{\code{diagnostics}}{PSIS diagnostics, including Pareto \eqn{\hat{k}} in
 \code{diagnostics$pareto_k}. A value above the sample-size dependent

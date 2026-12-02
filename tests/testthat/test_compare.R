@@ -44,6 +44,17 @@ test_that("model_compare throws appropriate errors", {
   )
 })
 
+test_that("model_compare errors for measure_*() results", {
+  y <- rnorm(32)
+  ypred <- matrix(rnorm(640), 20, 32)
+  m1 <- measure_rmse(y, ypred)
+  m2 <- measure_rmse(y, ypred + 0.1)
+
+  expect_error(model_compare(m1, m2), "Cannot compare 'measure' objects")
+  expect_error(model_compare(list(m1, m2)), "Cannot compare 'measure' objects")
+  expect_error(model_compare(w1, m1), "Cannot compare 'measure' objects")
+})
+
 test_that("model_compare dispatches loo_pred_measure inputs", {
   res <- readRDS("data-for-tests/test_data_roaches_compare.Rds")
   pm1 <- loo_pred_measure(

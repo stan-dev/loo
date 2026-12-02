@@ -102,6 +102,12 @@ do_pred_measure <- function(y = NULL, yrep = NULL, epred = NULL, log_lik = NULL,
   )
   needs_elpd <- .any_needs_elpd(measures)
   if (source == "loo") {
+    if (inherits(loo, "psis_loo_ss")) {
+      cli::cli_abort(c(
+        "{.fn loo_pred_measure} does not support subsampled {.cls loo} objects.",
+        "i" = "Use {.fn loo}, or compare the {.cls psis_loo_ss} objects with {.fn model_compare}."
+      ))
+    }
     if (is.null(predperf) && !is.null(loo) && is.null(loo$psis_object)) {
       cli::cli_abort(c(
         "No {.field psis_object} found in {.arg loo}.",
@@ -782,22 +788,10 @@ do_pred_measure <- function(y = NULL, yrep = NULL, epred = NULL, log_lik = NULL,
   )
   attr(predperf_res, "dims") <- dims
 
-  classes <- c(
-    switch(
-      source,
-      loo = "loo_pred_measure",
-      insample = "insample_pred_measure",
-      kfold = "kfold_pred_measure",
-      test = "test_pred_measure",
-      "pred_measure"
-    ),
-    "pred_measure",
-    attr(predperf_res, "class")
+  attr(predperf_res, "class") <- c(
+    paste0(source, "_pred_measure"),
+    "pred_measure"
   )
-  if (source == "loo" && !"loo" %in% classes) {
-    classes <- c(classes, "loo")
-  }
-  attr(predperf_res, "class") <- classes
   attr(predperf_res, "source") <- source
   measure_info <- list(
     elpd = .measure_info("elpd")
