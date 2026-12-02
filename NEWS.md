@@ -1,5 +1,7 @@
 # loo (development version)
 
+* Fix the standard error of `balanced_acc` in `loo_predictive_metric()` to use
+the size of each class for its rate by @chenyangsu in #435
 * Use `posterior::is_constant()` instead of a copy in loo and require
 posterior >= 1.8.0 by @soujasK in #433
 * Round the PSIS tail length down instead of up in the internal
