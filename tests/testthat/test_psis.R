@@ -198,3 +198,8 @@ test_that("do_psis_i selects the same tail as a full sort, also with ties", {
   }
 })
 
+
+test_that("psis() rounds the tail length down", {
+  psis_out <- psis(-example_loglik_matrix())
+  expect_equal(unique(attr(psis_out, "tail_len")), 94)
+})

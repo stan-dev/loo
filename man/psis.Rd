@@ -90,6 +90,8 @@ used internally by the \code{weights} method to normalize the log weights.
 }
 \item{\code{tail_len}}{
 Vector of tail lengths used for fitting the generalized Pareto distribution.
+The tail length is \code{floor(min(0.2 * S, 3 * sqrt(S / r_eff)))}. Earlier
+versions of loo rounded up, so results can differ slightly.
 }
 \item{\code{r_eff}}{
 If specified, the user's \code{r_eff} argument.

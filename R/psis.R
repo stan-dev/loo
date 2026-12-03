@@ -52,6 +52,8 @@
 #'   }
 #'   \item{`tail_len`}{
 #'     Vector of tail lengths used for fitting the generalized Pareto distribution.
+#'     The tail length is `floor(min(0.2 * S, 3 * sqrt(S / r_eff)))`. Earlier
+#'     versions of loo rounded up, so results can differ slightly.
 #'   }
 #'   \item{`r_eff`}{
 #'     If specified, the user's `r_eff` argument.
