@@ -4,6 +4,10 @@
 the size of each class for its rate by @chenyangsu in #435
 * Use `posterior::is_constant()` instead of a copy in loo and require
 posterior >= 1.8.0 by @soujasK in #433
+* Round the PSIS tail length down instead of up in the internal
+`n_pareto()`, as in the PSIS paper and `posterior::ps_tail_length()`, by
+@soujasK in #437. Results of `psis()`, `loo()`, `E_loo()` and other functions
+that use `psis()` can change slightly.
 * Handle errors of the user functions in `loo_moment_match()` by @avehtari in #410
 * Allow different numbers of draws in `loo_model_weights()` by @avehtari in #409
 * Improve numerical stability in `loo()`, `psis()`, model weighting, subsampling, 
