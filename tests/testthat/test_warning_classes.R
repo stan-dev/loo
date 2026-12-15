@@ -21,6 +21,27 @@ test_that("warning helpers signal their classes", {
   expect_warning(throw_large_kf_warning(1, 0.7), class = "loo_warning_large_kf")
 })
 
+test_that("cv_elpd trust rules signal their class", {
+  fit <- suppressWarnings(cv_psis(example_loglik_matrix()))
+  fit$estimates["rmse", "Estimate"] <- 2
+  w <- capture_warning(.throw_cv_elpd_warnings(fit))
+  expect_equal(
+    class(w)[1:3],
+    c("loo_warning_cv_elpd_untrusted", "loo_warning_diagnostic", "loo_warning")
+  )
+})
+
+test_that("cv_mixis() reliability check signals the Pareto k class", {
+  fit <- suppressWarnings(cv_mixis(example_loglik_matrix()))
+  fit$diagnostics$pareto_k_u <- 0.9
+  fit$estimates["rmse", "Estimate"] <- 0.5
+  w <- capture_warning(.throw_cv_elpd_warnings(fit))
+  expect_equal(
+    class(w)[1:3],
+    c("loo_warning_pareto_k_high", "loo_warning_diagnostic", "loo_warning")
+  )
+})
+
 test_that("user-facing functions signal loo warning classes", {
   LLarr <- example_loglik_array()
   w1 <- suppressWarnings(waic(LLarr))

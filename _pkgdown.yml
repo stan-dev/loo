@@ -74,6 +74,16 @@ reference:
       - kfold_split_grouped
       - kfold
       - elpd
+  - title: Monte Carlo diagnostics of CV
+    desc: |
+      Monte Carlo error, bias and tail diagnostics of the elpd estimate of each CV method.
+    contents:
+      - cv_psis
+      - cv_mixis
+      - cv_brute_force
+      - cv_bridge
+      - mixis_alpha
+      - mixis_n_eff
   - title: Other functions
     contents:
       - loo_predictive_metric
