@@ -1,5 +1,7 @@
 # loo (development version)
 
+* Change the output of `loo_compare()` for subsampled loo objects from a matrix
+to a data.frame by @florence-bockting in #393
 * Fix the standard error of `balanced_acc` in `loo_predictive_metric()` to use
 the size of each class for its rate by @chenyangsu in #435
 * Use `posterior::is_constant()` instead of a copy in loo and require
