@@ -147,6 +147,11 @@ test_that("E_loo.matrix equal to snapshots", {
   expect_snapshot_value(E_test_sd, style = "serialize")
   expect_snapshot_value(E_test_quant, style = "serialize")
   expect_snapshot_value(E_test_quant2, style = "serialize")
+  expect_equal(
+    E_test_mean$pareto_k[1:3],
+    c(0.1409299810663230, 0.0425316772687217, 0.1247972184852460),
+    tolerance = 1e-6
+  )
 })
 
 test_that("E_loo throws correct errors and warnings", {
