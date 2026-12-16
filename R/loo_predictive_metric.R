@@ -193,7 +193,6 @@ loo_predictive_metric.matrix <-
   stopifnot(length(y) == length(yhat),
             all(y <= 1 & y >= 0),
             all(yhat <= 1 & yhat >= 0))
-  n <- length(y)
   yhat <- as.integer(yhat > 0.5)
   mask <- y == 0
 
@@ -201,8 +200,10 @@ loo_predictive_metric.matrix <-
   tp <- mean(yhat[!mask] == y[!mask]) # True positives
 
   bls_acc <- (tp + tn) / 2
-  # This approximation has quite large bias for small samples
-  bls_acc_var <- (tp * (1 - tp) + tn * (1 - tn)) / 4
-  list(estimate = bls_acc, se = sqrt(bls_acc_var / n))
+  # Each rate is a proportion within its own class, so its binomial variance
+  # uses that class size. This approximation has quite large bias for small
+  # samples
+  bls_acc_var <- (tp * (1 - tp) / sum(!mask) + tn * (1 - tn) / sum(mask)) / 4
+  list(estimate = bls_acc, se = sqrt(bls_acc_var))
 }
 

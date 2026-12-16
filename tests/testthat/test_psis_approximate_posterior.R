@@ -308,6 +308,29 @@ test_that("ADVI meanfield approximation, normal model", {
 })
 
 
+test_that("approximate posterior methods reject undefined log density ratios", {
+  log_p <- c(-Inf, rep(0, 9))
+  log_g <- c(-Inf, rep(0, 9))
+  error <- "The log density ratio is undefined for one or more draws."
+
+  expect_error(
+    psis_approximate_posterior(
+      log_p = log_p,
+      log_g = log_g,
+      cores = 1,
+      save_psis = FALSE
+    ),
+    error,
+    fixed = TRUE
+  )
+  expect_error(
+    ap_psis(matrix(seq(-9, 0, length.out = 10), ncol = 1), log_p, log_g),
+    error,
+    fixed = TRUE
+  )
+})
+
+
 test_that("Deprecation of log_q argument", {
   log_p <- test_data_psis_approximate_posterior$laplace_independent$log_p
   log_g <- test_data_psis_approximate_posterior$laplace_independent$log_q
@@ -324,4 +347,19 @@ test_that("Deprecation of log_q argument", {
   )
   expect_s3_class(psis_lap, "psis")
   expect_lt(pareto_k_values(psis_lap), 0.7)
+})
+
+test_that("ap_psis.array works as ap_psis.matrix", {
+  log_p <- test_data_psis_approximate_posterior$laplace_independent$log_p
+  log_g <- test_data_psis_approximate_posterior$laplace_independent$log_q
+  ll <- test_data_psis_approximate_posterior$laplace_independent$log_liks
+  ll_array <- array(ll, dim = c(nrow(ll) / 2, 2, ncol(ll)))
+  ll_matrix <- loo:::llarray_to_matrix(ll_array)
+
+  expect_silent(
+    psis_array <- ap_psis(log_ratios = -ll_array, log_p = log_p, log_g = log_g)
+  )
+  psis_matrix <- ap_psis(log_ratios = -ll_matrix, log_p = log_p, log_g = log_g)
+
+  expect_equal(psis_array, psis_matrix)
 })
