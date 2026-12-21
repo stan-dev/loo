@@ -115,6 +115,9 @@ NULL
 #' @return `pareto_k_table()` returns an object of class
 #'   `"pareto_k_table"`, which is a matrix with columns `"Count"`,
 #'   `"Proportion"`, and `"Min. n_eff"`, and has its own print method.
+#'   Observations without a Pareto \eqn{k} estimate (`NA`), such as those
+#'   whose elpd was computed exactly by refitting, are left out of the counts
+#'   and proportions; the print method reports how many were left out.
 #'
 pareto_k_table <- function(x) {
   k <- pareto_k_values(x)
@@ -135,6 +138,7 @@ pareto_k_table <- function(x) {
     "Min. n_eff" = min_n_eff
   )
   attr(out, "k_threshold") <- k_threshold
+  attr(out, "n_k_missing") <- sum(is.na(k))
   structure(out, class = c("pareto_k_table", class(out)))
 }
 
@@ -143,7 +147,9 @@ print.pareto_k_table <- function(x, digits = 1, ...) {
   count <- x[, "Count"]
   k_threshold <- attr(x, "k_threshold")
 
-  if (sum(count[2:3]) == 0) {
+  if (sum(count) == 0) {
+    cat("\nNo Pareto k estimates are available.\n")
+  } else if (sum(count[2:3]) == 0) {
     cat(paste0("\nAll Pareto k estimates are good (k < ",
                round(k_threshold,2), ").\n"))
   } else {
@@ -159,8 +165,23 @@ print.pareto_k_table <- function(x, digits = 1, ...) {
     cat("Pareto k diagnostic values:\n")
     rownames(tab2) <- format(rownames(tab2), justify = "right")
     print(tab2, quote = FALSE)
+  }
+  print_k_missing(attr(x, "n_k_missing"))
+  invisible(x)
+}
 
-    invisible(x)
+#' Report observations left out of the Pareto k table
+#'
+#' @noRd
+#' @param n_missing Number of observations without a Pareto k estimate, or
+#'   `NULL` for a table created before this count was stored.
+print_k_missing <- function(n_missing) {
+  if (!is.null(n_missing) && n_missing > 0) {
+    cat(paste0(
+      "Left out of the table: ", n_missing, " observation",
+      if (n_missing > 1) "s", " without a Pareto k estimate\n",
+      "(for example, with elpd computed exactly by refitting).\n"
+    ))
   }
 }
 
