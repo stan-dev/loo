@@ -224,3 +224,26 @@ test_that("compare throws appropriate errors", {
     "same number of data points"
   )
 })
+
+test_that("diag_elpd counts high Pareto k values when some k are missing", {
+  set.seed(2026)
+  ll <- matrix(rnorm(2000 * 6, -1, 0.3), 2000)
+  ll[, 5:6] <- ll[, 5:6] - exp(rnorm(4000, 0, 2))
+  a <- suppressWarnings(loo(ll, r_eff = rep(1, 6)))
+  b <- a
+  b$diagnostics$pareto_k[1] <- NA
+  K <- sum(pareto_k_values(a) > ps_khat_threshold(dim(a)[1]))
+  expect_gt(K, 0)
+
+  comp <- suppressWarnings(loo_compare(list(a = a, b = b)))
+  expect_false(anyNA(comp$diag_elpd))
+  expect_equal(comp$diag_elpd[1], comp$diag_elpd[2])
+  expect_equal(unname(diag_elpd(list(b))), unname(diag_elpd(list(a))))
+  expect_match(unname(diag_elpd(list(b))), paste0("^", K, " k_psis > "))
+
+  # a model whose only missing k would otherwise be flagged
+  c2 <- a
+  c2$diagnostics$pareto_k[] <- 0.1
+  c2$diagnostics$pareto_k[2] <- NA
+  expect_equal(unname(diag_elpd(list(c2))), "")
+})

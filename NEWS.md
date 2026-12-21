@@ -1,5 +1,8 @@
 # loo (development version)
 
+* Count high Pareto k values in `loo_compare()` without the observations
+whose k is `NA`, and report in `pareto_k_table()` how many were left out,
+by @choxos (#441)
 * Fix the standard error of `balanced_acc` in `loo_predictive_metric()` to use
 the size of each class for its rate by @chenyangsu in #435
 * Use `posterior::is_constant()` instead of a copy in loo and require

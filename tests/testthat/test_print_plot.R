@@ -137,6 +137,47 @@ test_that("pareto_k_table gives correct output", {
 })
 
 
+test_that("pareto_k_table leaves out and reports observations without k", {
+  threshold <- ps_khat_threshold(dim(psis1)[1])
+  psis1$diagnostics$pareto_k[1:10] <- runif(10, 0, threshold)
+  psis1$diagnostics$pareto_k[11:20] <- runif(10, threshold + 0.01, 0.99)
+  psis1$diagnostics$pareto_k[21:32] <- runif(12, 1, 10)
+  psis1$diagnostics$pareto_k[c(1, 11)] <- NA
+  k <- pareto_k_values(psis1)
+  tab <- pareto_k_table(psis1)
+
+  expect_equal(attr(tab, "n_k_missing"), 2)
+  expect_equal(sum(tab[, "Count"]), sum(!is.na(k)))
+  expect_equal(unname(tab[, "Count"]), c(9, 9, 12))
+  expect_equal(sum(tab[, "Proportion"]), 1)
+  expect_output(
+    print(tab),
+    "Left out of the table: 2 observations without a Pareto k estimate",
+    fixed = TRUE
+  )
+
+  # one missing k among good values
+  psis1$diagnostics$pareto_k[1:32] <- 0.4
+  psis1$diagnostics$pareto_k[5] <- NA
+  out <- capture.output(print(pareto_k_table(psis1)))
+  expect_true(any(grepl("All Pareto k estimates are good", out, fixed = TRUE)))
+  expect_true(any(grepl(
+    "Left out of the table: 1 observation without a Pareto k estimate",
+    out, fixed = TRUE
+  )))
+
+  # no k at all
+  psis1$diagnostics$pareto_k[1:32] <- NA
+  out <- capture.output(print(pareto_k_table(psis1)))
+  expect_true(any(grepl("No Pareto k estimates are available", out, fixed = TRUE)))
+  expect_false(any(grepl("All Pareto k estimates are good", out, fixed = TRUE)))
+
+  # no missing k: no extra line
+  psis1$diagnostics$pareto_k[1:32] <- 0.4
+  out <- capture.output(print(pareto_k_table(psis1)))
+  expect_false(any(grepl("Left out of the table", out, fixed = TRUE)))
+})
+
 # psis_neff and mcse_loo --------------------------------------------------
 test_that("psis_n_eff_values extractor works", {
   n_eff_psis <- psis1$diagnostics$n_eff
