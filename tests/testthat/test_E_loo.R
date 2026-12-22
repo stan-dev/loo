@@ -220,7 +220,7 @@ test_that("weighted quantiles work", {
 
   expect_equal(
     .wquant(x1, rep(1, length(x1)), pr),
-    quantile(x1, probs = pr, names = FALSE)
+    quantile(x1, probs = pr, names = FALSE, type = 4)
   )
 })
 
