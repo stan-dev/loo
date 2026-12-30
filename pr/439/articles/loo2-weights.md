@@ -219,7 +219,7 @@ print(loo4)
 
     Pareto k diagnostic values:
                              Count Pct.    Min. ESS
-    (-Inf, 0.7]   (good)     16    94.1%   705     
+    (-Inf, 0.7]   (good)     16    94.1%   707     
        (0.7, 1]   (bad)       1     5.9%   <NA>    
        (1, Inf)   (very bad)  0     0.0%   <NA>    
     See help('pareto-k-diagnostic') for details.
@@ -393,7 +393,7 @@ print(loo10)
 
     Pareto k diagnostic values:
                              Count Pct.    Min. ESS
-    (-Inf, 0.7]   (good)     9     90.0%   165     
+    (-Inf, 0.7]   (good)     9     90.0%   168     
        (0.7, 1]   (bad)      1     10.0%   <NA>    
        (1, Inf)   (very bad) 0      0.0%   <NA>    
     See help('pareto-k-diagnostic') for details.
@@ -518,7 +518,7 @@ fit12 <- update(fit10, formula = total_tools ~ log_pop)
 
     Pareto k diagnostic values:
                              Count Pct.    Min. ESS
-    (-Inf, 0.7]   (good)     9     90.0%   1205    
+    (-Inf, 0.7]   (good)     9     90.0%   1206    
        (0.7, 1]   (bad)      0      0.0%   <NA>    
        (1, Inf)   (very bad) 1     10.0%   <NA>    
     See help('pareto-k-diagnostic') for details.
@@ -662,8 +662,8 @@ loo_model_weights(loo_list, method = "pseudobma", BB = FALSE)
     Method: pseudo-BMA
     ------
           weight
-    fit10 0.237 
-    fit11 0.740 
+    fit10 0.238 
+    fit11 0.739 
     fit12 0.023 
 
 ## References

@@ -437,7 +437,7 @@ in the upcoming section.
 
     Pareto k diagnostic values:
                              Count Pct.    Min. ESS
-    (-Inf, 0.7]   (good)     48    98.0%   651     
+    (-Inf, 0.7]   (good)     48    98.0%   637     
        (0.7, 1]   (bad)       1     2.0%   <NA>    
        (1, Inf)   (very bad)  0     0.0%   <NA>    
     See help('pareto-k-diagnostic') for details.

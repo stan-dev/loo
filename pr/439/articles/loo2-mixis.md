@@ -157,8 +157,8 @@ print(loo_post)
 
     Pareto k diagnostic values:
                              Count Pct.    Min. ESS
-    (-Inf, 0.7]   (good)     91    72.2%   145     
-       (0.7, 1]   (bad)      29    23.0%   <NA>    
+    (-Inf, 0.7]   (good)     92    73.0%   145     
+       (0.7, 1]   (bad)      28    22.2%   <NA>    
        (1, Inf)   (very bad)  6     4.8%   <NA>    
     See help('pareto-k-diagnostic') for details.
 
@@ -254,7 +254,7 @@ elpd_psis <- loo_post$pointwise[,1]
 print(paste("ELPD (PSIS)=",round(sum(elpd_psis),2)))
 ```
 
-    [1] "ELPD (PSIS)= -42.19"
+    [1] "ELPD (PSIS)= -42.2"
 
 ``` r
 

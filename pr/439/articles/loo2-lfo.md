@@ -743,10 +743,10 @@ sessionInfo()
 
     other attached packages:
     [1] ggplot2_4.0.5    bayesplot_1.17.0 loo_2.10.1.9000  brms_2.24.1     
-    [5] Rcpp_1.1.2       knitr_1.52      
+    [5] Rcpp_1.1.2       knitr_1.53      
 
     loaded via a namespace (and not attached):
-     [1] gtable_0.3.6         tensorA_0.36.2.1     xfun_0.63           
+     [1] gtable_0.3.6         tensorA_0.36.2.1     xfun_0.64           
      [4] bslib_0.12.0         QuickJSR_1.11.0      htmlwidgets_1.6.4   
      [7] processx_3.10.0      inline_0.3.21        lattice_0.23-1      
     [10] callr_3.8.0          ps_1.9.3             vctrs_0.7.4         
@@ -754,7 +754,7 @@ sessionInfo()
     [16] parallel_4.6.2       tibble_3.3.1         pkgconfig_2.0.3     
     [19] Matrix_1.7-6         checkmate_2.3.4      RColorBrewer_1.1-3  
     [22] S7_1.0.1             desc_1.4.3           distributional_0.9.0
-    [25] RcppParallel_6.2.1   lifecycle_1.0.5      compiler_4.6.2      
+    [25] RcppParallel_6.2.2   lifecycle_1.0.5      compiler_4.6.2      
     [28] farver_2.1.2         stringr_1.6.0        textshaping_1.1.0   
     [31] Brobdingnag_1.3-1    codetools_0.2-20     htmltools_0.5.9     
     [34] sass_0.5.0           yaml_2.3.12          pillar_1.11.1       
@@ -765,11 +765,11 @@ sessionInfo()
     [49] stringi_1.8.9        dplyr_1.2.1          labeling_0.4.3      
     [52] fastmap_1.2.0        grid_4.6.2           cli_3.6.6           
     [55] magrittr_2.0.5       pkgbuild_1.4.8       withr_3.0.3         
-    [58] scales_1.4.0         backports_1.5.1      rmarkdown_2.32      
-    [61] matrixStats_1.5.0    otel_0.3.0           gridExtra_2.3.1     
+    [58] scales_1.4.0         backports_1.5.1      rmarkdown_2.33      
+    [61] matrixStats_1.6.0    otel_0.3.0           gridExtra_2.3.1     
     [64] ragg_1.6.0           coda_0.19-4.1        evaluate_1.0.5      
     [67] rstantools_2.7.1     rlang_1.3.0          glue_1.8.1          
-    [70] jsonlite_2.0.0       R6_2.6.1             systemfonts_1.3.6   
+    [70] jsonlite_2.1.0       R6_2.6.1             systemfonts_1.3.6   
     [73] fs_2.1.0            
 
 ### Appendix: Licenses

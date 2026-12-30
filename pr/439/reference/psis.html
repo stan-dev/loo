@@ -170,7 +170,9 @@ page for details.</p></li>
 used internally by the <code>weights</code> method to normalize the log weights.</p></dd>
 
 <dt><code>tail_len</code></dt>
-<dd><p>Vector of tail lengths used for fitting the generalized Pareto distribution.</p></dd>
+<dd><p>Vector of tail lengths used for fitting the generalized Pareto distribution.
+The tail length is <code>floor(min(0.2 * S, 3 * sqrt(S / r_eff)))</code>. Earlier
+versions of loo rounded up, so results can differ slightly.</p></dd>
 
 <dt><code>r_eff</code></dt>
 <dd><p>If specified, the user's <code>r_eff</code> argument.</p></dd>
@@ -228,11 +230,11 @@ the <strong>loo</strong> website for answers to frequently asked questions.</p><
 <span class="r-out co"><span class="r-pr">#&gt;</span> List of 2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  $ log_weights: num [1:1000, 1:32] 2.37 2.12 2.24 2.41 2.25 ...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  $ diagnostics:List of 3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ pareto_k: num [1:32] 0.0489 -0.0593 0.0686 -0.0513 -0.1161 ...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ pareto_k: num [1:32] 0.0498 -0.0278 0.0695 -0.0453 -0.1168 ...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ n_eff   : num [1:32] 909 937 938 901 907 ...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   ..$ r_eff   : num [1:32] 0.942 0.954 0.977 0.919 0.923 ...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  - attr(*, "norm_const_log")= num [1:32] 9.28 9.04 9.25 9.09 9 ...</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  - attr(*, "tail_len")= num [1:32] 98 98 96 99 99 101 99 100 102 98 ...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  - attr(*, "tail_len")= num [1:32] 97 97 95 98 98 100 98 99 101 97 ...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  - attr(*, "r_eff")= num [1:32] 0.942 0.954 0.977 0.919 0.923 ...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  - attr(*, "dims")= int [1:2] 1000 32</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  - attr(*, "method")= chr "psis"</span>

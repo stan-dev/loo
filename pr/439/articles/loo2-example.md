@@ -162,8 +162,8 @@ print(loo1)
     Pareto k diagnostic values:
                              Count Pct.    Min. ESS
     (-Inf, 0.7]   (good)     248   94.7%   156     
-       (0.7, 1]   (bad)        6    2.3%   <NA>    
-       (1, Inf)   (very bad)   8    3.1%   <NA>    
+       (0.7, 1]   (bad)        5    1.9%   <NA>    
+       (1, Inf)   (very bad)   9    3.4%   <NA>    
     See help('pareto-k-diagnostic') for details.
 
 The table shows us a summary of Pareto \\k\\ diagnostic, which is used
@@ -276,7 +276,7 @@ print(loo2)
 
     Pareto k diagnostic values:
                              Count Pct.    Min. ESS
-    (-Inf, 0.7]   (good)     261   99.6%   804     
+    (-Inf, 0.7]   (good)     261   99.6%   796     
        (0.7, 1]   (bad)        1    0.4%   <NA>    
        (1, Inf)   (very bad)   0    0.0%   <NA>    
     See help('pareto-k-diagnostic') for details.
