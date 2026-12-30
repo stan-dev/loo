@@ -1,6 +1,6 @@
 # loo_model_weights (stacking and pseudo-BMA) gives expected result
 
-    WAoAAAACAAQFAgACAwAAAAAOAAAAAz/KEXnf1DM9P+l7oXTYyi4+YzIpAwAAAA==
+    WAoAAAACAAQEAwACAwAAAAAOAAAAAz/KEGDF8ZgwP+l75taszyU+nvrZWeAAAA==
 
 ---
 
@@ -16,7 +16,7 @@
 
 ---
 
-    WAoAAAACAAQFAgACAwAAAAAOAAAAAz+xA6UGtqDDP+3eFS5zKzY/J2MLYAsc4A==
+    WAoAAAACAAQEAwACAwAAAAAOAAAAAz+xBAqvaqeSP+3eCG++wks/J2OlPowpdA==
 
 ---
 
