@@ -9,5 +9,10 @@ test_that("gpdfit returns correct result", {
 
   gpdfit_val_wip_default_grid <- unlist(gpdfit(x, wip = TRUE))
   expect_snapshot_value(gpdfit_val_wip_default_grid, style = "serialize")
+  expect_equal(
+    gpdfit_val_wip_default_grid,
+    c(k = 0.0703668791287372, sigma = 1.0182977009286172),
+    tolerance = 1e-6
+  )
 })
 
