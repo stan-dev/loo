@@ -220,8 +220,22 @@ test_that("weighted quantiles work", {
 
   expect_equal(
     .wquant(x1, rep(1, length(x1)), pr),
-    quantile(x1, probs = pr, names = FALSE)
+    quantile(x1, probs = pr, names = FALSE, type = 4)
   )
+})
+
+test_that("E_loo quantiles agree for equal and nearly equal weights", {
+  x <- matrix(as.numeric(1:10))
+  quantiles <- function(log_ratios) {
+    psis_object <- suppressWarnings(psis(log_ratios, r_eff = 1))
+    E_loo(x, psis_object, type = "quantile", probs = c(0.1, 0.5, 0.9))$value
+  }
+  equal <- matrix(0, 10, 1)
+  nearly_equal <- equal
+  nearly_equal[1] <- -1e-9
+
+  expect_equal(quantiles(equal), matrix(c(1, 5, 9)))
+  expect_equal(quantiles(nearly_equal), matrix(c(1, 5, 9)))
 })
 
 test_that("E_loo handles negative infinite log ratios", {

@@ -239,10 +239,6 @@ E_loo.matrix <-
   sqrt(.wvar(x, w))
 }
 .wquant <- function(x, w, probs, ...) {
-  if (all(w == w[1])) {
-    return(quantile(x, probs = probs, names = FALSE))
-  }
-
   ord <- order(x)
   x <- x[ord]
   w <- w[ord]
