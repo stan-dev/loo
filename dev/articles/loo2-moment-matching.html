@@ -97,7 +97,7 @@
                         <h4 data-toc-skip class="author">Topi Paananen,
 Paul Bürkner, Aki Vehtari and Jonah Gabry</h4>
             
-            <h4 data-toc-skip class="date">2026-12-02</h4>
+            <h4 data-toc-skip class="date">2026-12-30</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/stan-dev/loo/blob/master/vignettes/loo2-moment-matching.Rmd" class="external-link"><code>vignettes/loo2-moment-matching.Rmd</code></a></small>
       <div class="d-none name"><code>loo2-moment-matching.Rmd</code></div>
@@ -233,7 +233,7 @@ package:</p>
 <span><span class="va">stanmodel</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://mc-stan.org/rstan/reference/stan_model.html" class="external-link">stan_model</a></span><span class="op">(</span>model_code <span class="op">=</span> <span class="va">stancode</span><span class="op">)</span></span></code></pre></div>
 <pre><code>Running /opt/R/4.6.2/lib/R/bin/R CMD SHLIB foo.c
 using C compiler: ‘gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
-gcc -I"/opt/R/4.6.2/lib/R/include" -DNDEBUG   -I"/home/runner/work/_temp/Library/Rcpp/include/"  -I"/home/runner/work/_temp/Library/RcppEigen/include/"  -I"/home/runner/work/_temp/Library/RcppEigen/include/unsupported"  -I"/home/runner/work/_temp/Library/BH/include" -I"/home/runner/work/_temp/Library/StanHeaders/include/src/"  -I"/home/runner/work/_temp/Library/StanHeaders/include/"  -I"/home/runner/work/_temp/Library/RcppParallel/include/" -DRCPP_PARALLEL_USE_TBB=1 -DTBB_INTERFACE_NEW -I/home/runner/work/_temp/Library/RcppParallel/include -I"/home/runner/work/_temp/Library/rstan/include" -DEIGEN_NO_DEBUG  -DBOOST_DISABLE_ASSERTS  -DBOOST_PENDING_INTEGER_LOG2_HPP  -DSTAN_THREADS  -DUSE_STANC3 -DSTRICT_R_HEADERS  -DBOOST_PHOENIX_NO_VARIADIC_EXPRESSION  -D_HAS_AUTO_PTR_ETC=0  -include '/home/runner/work/_temp/Library/StanHeaders/include/stan/math/prim/fun/Eigen.hpp'  -D_REENTRANT -DRCPP_PARALLEL_USE_TBB=1   -I/usr/local/include    -fpic  -g -O2  -c foo.c -o foo.o
+gcc -I"/opt/R/4.6.2/lib/R/include" -DNDEBUG   -I"/home/runner/work/_temp/Library/Rcpp/include/"  -I"/home/runner/work/_temp/Library/RcppEigen/include/"  -I"/home/runner/work/_temp/Library/RcppEigen/include/unsupported"  -I"/home/runner/work/_temp/Library/BH/include" -I"/home/runner/work/_temp/Library/StanHeaders/include/src/"  -I"/home/runner/work/_temp/Library/StanHeaders/include/"  -I"/home/runner/work/_temp/Library/RcppParallel/include/" -DRCPP_PARALLEL_USE_TBB=1 -DTBB_INTERFACE_NEW -I/home/runner/work/_temp/Library/RcppParallel/include -I"/home/runner/work/_temp/Library/rstan/include" -DEIGEN_NO_DEBUG  -DBOOST_DISABLE_ASSERTS  -DBOOST_PENDING_INTEGER_LOG2_HPP  -DSTAN_THREADS  -DUSE_STANC3 -DNEW_RSTAN -DSTRICT_R_HEADERS  -DBOOST_PHOENIX_NO_VARIADIC_EXPRESSION  -D_HAS_AUTO_PTR_ETC=0  -include '/home/runner/work/_temp/Library/StanHeaders/include/stan/math/prim/fun/Eigen.hpp'  -D_REENTRANT -DRCPP_PARALLEL_USE_TBB=1  -I/usr/local/include    -fpic  -g -O2  -c foo.c -o foo.o
 In file included from &lt;command-line&gt;:
 /home/runner/work/_temp/Library/StanHeaders/include/stan/math/prim/fun/Eigen.hpp:3:10: fatal error: stdexcept: No such file or directory
     3 | #include &lt;stdexcept&gt;
@@ -249,11 +249,11 @@ make: *** [/opt/R/4.6.2/lib/R/etc/Makeconf:190: foo.o] Error 1</code></pre>
 post-warmup draws per chain=1000, total post-warmup draws=4000.
 
          mean se_mean   sd  2.5%   25%   50%   75% 97.5% n_eff Rhat
-beta[1]  0.16       0 0.00  0.16  0.16  0.16  0.16  0.16  2849    1
-beta[2] -0.57       0 0.02 -0.62 -0.59 -0.57 -0.55 -0.52  2460    1
-beta[3] -0.31       0 0.03 -0.38 -0.34 -0.31 -0.29 -0.25  2483    1
+beta[1]  0.16       0 0.00  0.16  0.16  0.16  0.16  0.16  2559    1
+beta[2] -0.57       0 0.03 -0.62 -0.59 -0.57 -0.55 -0.52  2498    1
+beta[3] -0.32       0 0.03 -0.38 -0.34 -0.32 -0.29 -0.25  2520    1
 
-Samples were drawn using NUTS(diag_e) at Wed Dec  2 07:16:06 2026.
+Samples were drawn using NUTS(diag_e) at Wed Dec 30 19:55:15 2026.
 For each parameter, n_eff is a crude measure of effective sample size,
 and Rhat is the potential scale reduction factor on split chains (at 
 convergence, Rhat=1).</code></pre>
@@ -268,17 +268,17 @@ convergence, Rhat=1).</code></pre>
 Computed from 4000 posterior draws and 262 log-likelihood terms.
 
          Estimate     SE
-elpd_loo  -5453.5  692.3
-p_loo       248.6   53.0
-looic     10906.9 1384.6
+elpd_loo  -5453.5  693.4
+p_loo       250.8   54.2
+looic     10907.0 1386.7
 ------
 MCSE of elpd_loo is NA.
-MCSE and ESS estimates assume MCMC draws (r_eff in [0.3, 1.0]).
+MCSE and ESS estimates assume independent draws (r_eff=1).
 
 Pareto k diagnostic values:
                          Count Pct.    Min. ESS
-(-Inf, 0.7]   (good)     246   93.9%   55      
-   (0.7, 1]   (bad)        9    3.4%   &lt;NA&gt;    
+(-Inf, 0.7]   (good)     251   95.8%   97      
+   (0.7, 1]   (bad)        4    1.5%   &lt;NA&gt;    
    (1, Inf)   (very bad)   7    2.7%   &lt;NA&gt;    
 See help('pareto-k-diagnostic') for details.</code></pre>
 <p>The <code><a href="../reference/loo.html">loo()</a></code> function output warnings that there are some
@@ -324,12 +324,12 @@ is used. By default, it operates on all observations whose Pareto <span class="m
 Computed from 4000 posterior draws and 262 log-likelihood terms.
 
          Estimate     SE
-elpd_loo  -5477.3  699.9
-p_loo       272.5   62.1
-looic     10954.6 1399.9
+elpd_loo  -5477.1  700.0
+p_loo       274.3   63.4
+looic     10954.1 1400.1
 ------
 MCSE of elpd_loo is 0.4.
-MCSE and ESS estimates assume MCMC draws (r_eff in [0.3, 1.0]).
+MCSE and ESS estimates assume independent draws (r_eff=1).
 
 All Pareto k estimates are good (k &lt; 0.7).
 See help('pareto-k-diagnostic') for details.</code></pre>
@@ -502,12 +502,12 @@ update the existing <code>loo</code> object.</p>
 Computed from 4000 posterior draws and 262 log-likelihood terms.
 
          Estimate     SE
-elpd_loo  -5477.3  699.9
-p_loo       272.5   62.1
-looic     10954.6 1399.9
+elpd_loo  -5477.1  700.0
+p_loo       274.3   63.4
+looic     10954.1 1400.1
 ------
 MCSE of elpd_loo is 0.4.
-MCSE and ESS estimates assume MCMC draws (r_eff in [0.3, 1.0]).
+MCSE and ESS estimates assume independent draws (r_eff=1).
 
 All Pareto k estimates are good (k &lt; 0.7).
 See help('pareto-k-diagnostic') for details.</code></pre>

@@ -164,6 +164,12 @@ loo1 <- loo(fit1)
 loo2 <- loo(fit2)
 loo3 <- loo(fit3)
 loo4 <- loo(fit4)
+```
+
+    Warning: Found 1 observation(s) with a pareto_k > 0.7. We recommend calling 'loo' again with argument 'k_threshold = 0.7' in order to calculate the ELPD without the assumption that these observations are negligible. This will refit the model 1 times to compute the ELPDs for the problematic observations directly.
+
+``` r
+
 lpd_point <- cbind(
   loo1$pointwise[,"elpd_loo"], 
   loo2$pointwise[,"elpd_loo"],
@@ -185,9 +191,9 @@ print(loo3)
     Computed from 4000 posterior draws and 17 log-likelihood terms.
 
              Estimate  SE
-    elpd_loo      4.5 2.3
-    p_loo         2.1 0.5
-    looic        -9.1 4.6
+    elpd_loo      4.4 2.3
+    p_loo         2.2 0.5
+    looic        -8.8 4.6
     ------
     MCSE of elpd_loo is 0.0.
     MCSE and ESS estimates assume independent draws (r_eff=1).
@@ -205,13 +211,17 @@ print(loo4)
 
              Estimate  SE
     elpd_loo      8.4 2.8
-    p_loo         3.3 0.9
-    looic       -16.8 5.5
+    p_loo         3.4 1.0
+    looic       -16.7 5.5
     ------
-    MCSE of elpd_loo is 0.1.
+    MCSE of elpd_loo is NA.
     MCSE and ESS estimates assume independent draws (r_eff=1).
 
-    All Pareto k estimates are good (k < 0.7).
+    Pareto k diagnostic values:
+                             Count Pct.    Min. ESS
+    (-Inf, 0.7]   (good)     16    94.1%   707     
+       (0.7, 1]   (bad)       1     5.9%   <NA>    
+       (1, Inf)   (very bad)  0     0.0%   <NA>    
     See help('pareto-k-diagnostic') for details.
 
 One benefit of PSIS-LOO over WAIC is better diagnostics. Here for both
@@ -232,10 +242,10 @@ round(cbind(waic_wts, pbma_wts, pbma_BB_wts, stacking_wts), 2)
 ```
 
            waic_wts pbma_wts pbma_BB_wts stacking_wts
-    model1     0.01     0.02        0.07         0.01
+    model1     0.02     0.02        0.07         0.02
     model2     0.01     0.01        0.04         0.00
     model3     0.02     0.02        0.04         0.00
-    model4     0.96     0.96        0.86         0.99
+    model4     0.96     0.95        0.85         0.98
 
 With all approaches Model 4 with `neocortex` and `log(mass)` gets most
 of the weight. Based on theory, Pseudo-BMA weights without Bayesian
@@ -263,8 +273,8 @@ waic_wts_demo <-
 round(waic_wts_demo, 3)
 ```
 
-     [1] 0.013 0.013 0.013 0.013 0.013 0.013 0.013 0.013 0.013 0.013 0.006 0.016
-    [13] 0.847
+     [1] 0.014 0.014 0.014 0.014 0.014 0.014 0.014 0.014 0.014 0.014 0.007 0.014
+    [13] 0.837
 
 Notice how much the weight for model 4 is lowered now that more models
 similar to model 1 (or in this case identical) have been added. Both
@@ -287,19 +297,19 @@ stacking_weights(lpd_point[,c(1,1,1,1,1,1,1,1,1,1,2,3,4)])
     Method: stacking
     ------
             weight
-    model1  0.001 
-    model2  0.001 
-    model3  0.001 
-    model4  0.001 
-    model5  0.001 
-    model6  0.001 
-    model7  0.001 
-    model8  0.001 
-    model9  0.001 
-    model10 0.001 
+    model1  0.002 
+    model2  0.002 
+    model3  0.002 
+    model4  0.002 
+    model5  0.002 
+    model6  0.002 
+    model7  0.002 
+    model8  0.002 
+    model9  0.002 
+    model10 0.002 
     model11 0.000 
     model12 0.000 
-    model13 0.987 
+    model13 0.981 
 
 Using stacking, the weight for the best model stays essentially
 unchanged.
@@ -363,7 +373,7 @@ the conditional observation model.
 loo10 <- loo(fit10)
 ```
 
-    Warning: Found 2 observation(s) with a pareto_k > 0.7. We recommend calling 'loo' again with argument 'k_threshold = 0.7' in order to calculate the ELPD without the assumption that these observations are negligible. This will refit the model 2 times to compute the ELPDs for the problematic observations directly.
+    Warning: Found 1 observation(s) with a pareto_k > 0.7. We recommend calling 'loo' again with argument 'k_threshold = 0.7' in order to calculate the ELPD without the assumption that these observations are negligible. This will refit the model 1 times to compute the ELPDs for the problematic observations directly.
 
 ``` r
 
@@ -374,17 +384,17 @@ print(loo10)
     Computed from 4000 posterior draws and 10 log-likelihood terms.
 
              Estimate   SE
-    elpd_loo    -40.9  6.1
-    p_loo         5.7  2.0
-    looic        81.8 12.2
+    elpd_loo    -40.8  5.9
+    p_loo         5.6  1.8
+    looic        81.5 11.9
     ------
     MCSE of elpd_loo is NA.
     MCSE and ESS estimates assume independent draws (r_eff=1).
 
     Pareto k diagnostic values:
                              Count Pct.    Min. ESS
-    (-Inf, 0.7]   (good)     8     80.0%   288     
-       (0.7, 1]   (bad)      2     20.0%   <NA>    
+    (-Inf, 0.7]   (good)     9     90.0%   168     
+       (0.7, 1]   (bad)      1     10.0%   <NA>    
        (1, Inf)   (very bad) 0      0.0%   <NA>    
     See help('pareto-k-diagnostic') for details.
 
@@ -403,14 +413,11 @@ this can be done by specifying the `k_threshold` argument:
 loo10 <- loo(fit10, k_threshold=0.7)
 ```
 
-    2 problematic observation(s) found.
-    Model will be refit 2 times.
+    1 problematic observation(s) found.
+    Model will be refit 1 times.
 
 
-    Fitting model 1 out of 2 (leaving out observation 6)
-
-
-    Fitting model 2 out of 2 (leaving out observation 10)
+    Fitting model 1 out of 1 (leaving out observation 10)
 
 ``` r
 
@@ -421,9 +428,9 @@ print(loo10)
     Computed from 4000 posterior draws and 10 log-likelihood terms.
 
              Estimate   SE
-    elpd_loo    -41.1  6.0
-    p_loo         5.9  2.0
-    looic        82.2 12.1
+    elpd_loo    -41.1  5.9
+    p_loo         5.9  1.9
+    looic        82.2 11.9
     ------
     MCSE of elpd_loo is 0.2.
     MCSE and ESS estimates assume independent draws (r_eff=1).
@@ -453,9 +460,9 @@ print(waic10)
     Computed from 4000 posterior draws and 10 log-likelihood terms.
 
               Estimate   SE
-    elpd_waic    -40.2  6.0
-    p_waic         5.0  1.8
-    waic          80.4 12.0
+    elpd_waic    -40.1  5.9
+    p_waic         4.9  1.7
+    waic          80.2 11.8
 
     4 (40.0%) p_waic estimates greater than 0.4. We recommend trying loo instead. 
 
@@ -481,9 +488,9 @@ fit12 <- update(fit10, formula = total_tools ~ log_pop)
     Computed from 4000 posterior draws and 10 log-likelihood terms.
 
              Estimate   SE
-    elpd_loo    -39.7  5.8
-    p_loo         4.4  1.6
-    looic        79.4 11.6
+    elpd_loo    -39.9  5.9
+    p_loo         4.7  1.7
+    looic        79.9 11.8
     ------
     MCSE of elpd_loo is 0.1.
     MCSE and ESS estimates assume independent draws (r_eff=1).
@@ -502,18 +509,18 @@ fit12 <- update(fit10, formula = total_tools ~ log_pop)
     Computed from 4000 posterior draws and 10 log-likelihood terms.
 
              Estimate  SE
-    elpd_loo    -42.5 4.7
-    p_loo         4.0 1.1
-    looic        85.0 9.4
+    elpd_loo    -42.9 4.7
+    p_loo         4.5 1.3
+    looic        85.8 9.5
     ------
     MCSE of elpd_loo is NA.
     MCSE and ESS estimates assume independent draws (r_eff=1).
 
     Pareto k diagnostic values:
                              Count Pct.    Min. ESS
-    (-Inf, 0.7]   (good)     9     90.0%   1251    
-       (0.7, 1]   (bad)      1     10.0%   <NA>    
-       (1, Inf)   (very bad) 0      0.0%   <NA>    
+    (-Inf, 0.7]   (good)     9     90.0%   1206    
+       (0.7, 1]   (bad)      0      0.0%   <NA>    
+       (1, Inf)   (very bad) 1     10.0%   <NA>    
     See help('pareto-k-diagnostic') for details.
 
 ``` r
@@ -589,9 +596,9 @@ round(cbind(waic_wts, pbma_wts, pbma_BB_wts, stacking_wts), 2)
 ```
 
            waic_wts pbma_wts pbma_BB_wts stacking_wts
-    model1     0.32     0.19        0.18          0.0
-    model2     0.64     0.79        0.69          0.8
-    model3     0.04     0.02        0.14          0.2
+    model1     0.37     0.24        0.21         0.00
+    model2     0.59     0.74        0.61         0.79
+    model3     0.04     0.02        0.18         0.21
 
 All weights favor the second model with the log population and the
 contact rate. WAIC weights and Pseudo-BMA weights (without Bayesian
@@ -632,8 +639,8 @@ loo_model_weights(loo_list)
     ------
           weight
     fit10 0.000 
-    fit11 0.803 
-    fit12 0.197 
+    fit11 0.787 
+    fit12 0.213 
 
 ``` r
 
@@ -643,9 +650,9 @@ loo_model_weights(loo_list, method = "pseudobma")
     Method: pseudo-BMA+ with Bayesian bootstrap
     ------
           weight
-    fit10 0.169 
-    fit11 0.644 
-    fit12 0.187 
+    fit10 0.200 
+    fit11 0.634 
+    fit12 0.166 
 
 ``` r
 
@@ -655,9 +662,9 @@ loo_model_weights(loo_list, method = "pseudobma", BB = FALSE)
     Method: pseudo-BMA
     ------
           weight
-    fit10 0.189 
-    fit11 0.792 
-    fit12 0.019 
+    fit10 0.238 
+    fit11 0.739 
+    fit12 0.023 
 
 ## References
 

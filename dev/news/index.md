@@ -2,6 +2,10 @@
 
 ## loo (development version)
 
+- Fix `E_loo(type = "quantile")` giving a different result for equal
+  weights than for nearly equal weights by
+  [@soujasK](https://github.com/soujasK) in
+  [\#443](https://github.com/stan-dev/loo/issues/443)
 - Fix the standard error of `balanced_acc` in
   [`loo_predictive_metric()`](https://mc-stan.org/loo/dev/reference/loo_predictive_metric.md)
   to use the size of each class for its rate by
@@ -12,6 +16,17 @@
   instead of a copy in loo and require posterior \>= 1.8.0 by
   [@soujasK](https://github.com/soujasK) in
   [\#433](https://github.com/stan-dev/loo/issues/433)
+- Round the PSIS tail length down instead of up in the internal
+  `n_pareto()`, as in the PSIS paper and
+  [`posterior::ps_tail_length()`](https://mc-stan.org/posterior/reference/ps_tail_length.html),
+  by [@soujasK](https://github.com/soujasK) in
+  [\#437](https://github.com/stan-dev/loo/issues/437). Results of
+  [`psis()`](https://mc-stan.org/loo/dev/reference/psis.md),
+  [`loo()`](https://mc-stan.org/loo/dev/reference/loo.md),
+  [`E_loo()`](https://mc-stan.org/loo/dev/reference/E_loo.md) and other
+  functions that use
+  [`psis()`](https://mc-stan.org/loo/dev/reference/psis.md) can change
+  slightly.
 - Handle errors of the user functions in
   [`loo_moment_match()`](https://mc-stan.org/loo/dev/reference/loo_moment_match.md)
   by [@avehtari](https://github.com/avehtari) in

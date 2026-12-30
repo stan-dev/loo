@@ -298,9 +298,9 @@ print(loo_cv)
     Computed from 4000 posterior draws and 78 log-likelihood terms.
 
              Estimate   SE
-    elpd_loo    -88.5  6.4
-    p_loo         4.7  1.0
-    looic       177.0 12.7
+    elpd_loo    -88.4  6.3
+    p_loo         4.6  0.9
+    looic       176.8 12.7
     ------
     MCSE of elpd_loo is 0.0.
     MCSE and ESS estimates assume independent draws (r_eff=1).
@@ -377,8 +377,8 @@ rbind_print(
 ```
 
           ELPD
-    LOO -88.49
-    LFO -92.56
+    LOO -88.41
+    LFO -92.42
 
 We see that the ELPD from LFO-CV for 1-step-ahead predictions is lower
 than the ELPD estimate from LOO-CV, which should be expected since
@@ -467,7 +467,7 @@ cat("Using threshold ", k_thres,
     " times, at observations", refits)
 ```
 
-    Using threshold  0.7 , model was refit  3  times, at observations 20 54 90
+    Using threshold  0.7 , model was refit  3  times, at observations 20 45 86
 
 ``` r
 
@@ -490,8 +490,8 @@ rbind_print(
 ```
 
                  ELPD
-    approx LFO -92.13
-    exact LFO  -92.56
+    approx LFO -92.55
+    exact LFO  -92.42
 
 Plotting exact against approximate predictions, we see that no
 approximation value deviates far from its exact counterpart, providing
@@ -528,8 +528,8 @@ rbind_print(
 ```
 
               [,1]
-    Max diff  0.16
-    Mean diff 0.01
+    Max diff  0.12
+    Mean diff 0.02
 
 ## \\M\\-step-ahead predictions leaving out all future values
 
@@ -567,7 +567,7 @@ exact_elpds_4sap <- apply(loglikm, 2, log_mean_exp)
 ```
 
          ELPD 
-    -405.6227 
+    -405.3549 
 
 ### Approximate \\M\\-step-ahead predictions
 
@@ -658,8 +658,8 @@ rbind_print(
 ```
 
                   ELPD
-    Approx LFO -409.55
-    Exact LFO  -405.62
+    Approx LFO -407.52
+    Exact LFO  -405.35
 
 Plotting exact against approximate pointwise predictions confirms that,
 for a few specific data points, the approximate predictions
@@ -742,34 +742,34 @@ sessionInfo()
     [1] stats     graphics  grDevices utils     datasets  methods   base     
 
     other attached packages:
-    [1] ggplot2_4.0.4    bayesplot_1.17.0 loo_2.10.1.9000  brms_2.24.0     
-    [5] Rcpp_1.1.2       knitr_1.52      
+    [1] ggplot2_4.0.5    bayesplot_1.17.0 loo_2.10.1.9000  brms_2.24.1     
+    [5] Rcpp_1.1.2       knitr_1.53      
 
     loaded via a namespace (and not attached):
-     [1] gtable_0.3.6         tensorA_0.36.2.1     xfun_0.63           
+     [1] gtable_0.3.6         tensorA_0.36.2.1     xfun_0.64           
      [4] bslib_0.12.0         QuickJSR_1.11.0      htmlwidgets_1.6.4   
      [7] processx_3.10.0      inline_0.3.21        lattice_0.23-1      
-    [10] callr_3.8.0          ps_1.9.3             vctrs_0.7.3         
+    [10] callr_3.8.0          ps_1.9.3             vctrs_0.7.4         
     [13] tools_4.6.2          generics_0.1.4       stats4_4.6.2        
     [16] parallel_4.6.2       tibble_3.3.1         pkgconfig_2.0.3     
     [19] Matrix_1.7-6         checkmate_2.3.4      RColorBrewer_1.1-3  
-    [22] S7_1.0.0             desc_1.4.3           distributional_0.9.0
-    [25] RcppParallel_6.2.1   lifecycle_1.0.5      compiler_4.6.2      
+    [22] S7_1.0.1             desc_1.4.3           distributional_0.9.0
+    [25] RcppParallel_6.2.2   lifecycle_1.0.5      compiler_4.6.2      
     [28] farver_2.1.2         stringr_1.6.0        textshaping_1.1.0   
     [31] Brobdingnag_1.3-1    codetools_0.2-20     htmltools_0.5.9     
     [34] sass_0.5.0           yaml_2.3.12          pillar_1.11.1       
     [37] pkgdown_2.2.1        jquerylib_0.1.4      cachem_1.1.0        
-    [40] StanHeaders_2.39.1.1 bridgesampling_1.2-1 abind_1.4-8         
-    [43] nlme_3.1-171         posterior_1.8.1      rstan_2.32.7        
+    [40] StanHeaders_2.39.2   bridgesampling_1.2-1 abind_1.4-8         
+    [43] nlme_3.1-171         posterior_1.8.1      rstan_2.39.1        
     [46] tidyselect_1.2.1     digest_0.6.39        mvtnorm_1.5-0       
     [49] stringi_1.8.9        dplyr_1.2.1          labeling_0.4.3      
     [52] fastmap_1.2.0        grid_4.6.2           cli_3.6.6           
     [55] magrittr_2.0.5       pkgbuild_1.4.8       withr_3.0.3         
-    [58] scales_1.4.0         backports_1.5.1      rmarkdown_2.32      
-    [61] matrixStats_1.5.0    otel_0.3.0           gridExtra_2.3.1     
-    [64] ragg_1.5.2           coda_0.19-4.1        evaluate_1.0.5      
+    [58] scales_1.4.0         backports_1.5.1      rmarkdown_2.33      
+    [61] matrixStats_1.6.0    otel_0.3.0           gridExtra_2.3.1     
+    [64] ragg_1.6.0           coda_0.19-4.1        evaluate_1.0.5      
     [67] rstantools_2.7.1     rlang_1.3.0          glue_1.8.1          
-    [70] jsonlite_2.0.0       R6_2.6.1             systemfonts_1.3.4   
+    [70] jsonlite_2.1.0       R6_2.6.1             systemfonts_1.3.6   
     [73] fs_2.1.0            
 
 ### Appendix: Licenses

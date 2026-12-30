@@ -97,7 +97,7 @@
                         <h4 data-toc-skip class="author">Paul Bürkner,
 Jonah Gabry, Aki Vehtari</h4>
             
-            <h4 data-toc-skip class="date">2026-12-02</h4>
+            <h4 data-toc-skip class="date">2026-12-30</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/stan-dev/loo/blob/master/vignettes/loo2-lfo.Rmd" class="external-link"><code>vignettes/loo2-lfo.Rmd</code></a></small>
       <div class="d-none name"><code>loo2-lfo.Rmd</code></div>
@@ -385,9 +385,9 @@ for the 1-SAP case.</p>
 Computed from 4000 posterior draws and 78 log-likelihood terms.
 
          Estimate   SE
-elpd_loo    -88.5  6.4
-p_loo         4.7  1.0
-looic       177.0 12.7
+elpd_loo    -88.4  6.3
+p_loo         4.6  0.9
+looic       176.8 12.7
 ------
 MCSE of elpd_loo is 0.0.
 MCSE and ESS estimates assume independent draws (r_eff=1).
@@ -453,8 +453,8 @@ log-predictive densities by refitting the model many times:</p>
 <span>  <span class="st">"LFO"</span> <span class="op">=</span> <span class="va">exact_elpd_1sap</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <pre><code><span>      <span class="va">ELPD</span></span>
-<span><span class="va">LOO</span> <span class="op">-</span><span class="fl">88.49</span></span>
-<span><span class="va">LFO</span> <span class="op">-</span><span class="fl">92.56</span></span></code></pre>
+<span><span class="va">LOO</span> <span class="op">-</span><span class="fl">88.41</span></span>
+<span><span class="va">LFO</span> <span class="op">-</span><span class="fl">92.42</span></span></code></pre>
 <p>We see that the ELPD from LFO-CV for 1-step-ahead predictions is
 lower than the ELPD estimate from LOO-CV, which should be expected since
 LOO-CV is making use of more of the time series. That is, since the
@@ -529,7 +529,7 @@ threshold and that we only needed to refit the model a few times:</p>
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"Using threshold "</span>, <span class="va">k_thres</span>, </span>
 <span>    <span class="st">", model was refit "</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">refits</span><span class="op">)</span>, </span>
 <span>    <span class="st">" times, at observations"</span>, <span class="va">refits</span><span class="op">)</span></span></code></pre></div>
-<pre><code>Using threshold  0.7 , model was refit  3  times, at observations 20 54 90</code></pre>
+<pre><code>Using threshold  0.7 , model was refit  3  times, at observations 20 45 86</code></pre>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">plot_ks</span><span class="op">(</span><span class="va">ks</span>, <span class="op">(</span><span class="va">L</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span><span class="op">:</span><span class="op">(</span><span class="va">N</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="loo2-lfo_files/figure-html/refitsummary1sap-1.png" class="r-plt" alt="" width="60%" style="display: block; margin: auto;"></p>
@@ -543,8 +543,8 @@ approximate 1-SAP worked well for the present data and model.</p>
 <span>  <span class="st">"exact LFO"</span> <span class="op">=</span> <span class="va">exact_elpd_1sap</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <pre><code>             ELPD
-approx LFO -92.13
-exact LFO  -92.56</code></pre>
+approx LFO -92.55
+exact LFO  -92.42</code></pre>
 <p>Plotting exact against approximate predictions, we see that no
 approximation value deviates far from its exact counterpart, providing
 further evidence for the good quality of our approximation.</p>
@@ -571,8 +571,8 @@ a ver close approximation:</p>
 <span>  <span class="st">"Mean diff"</span> <span class="op">=</span>  <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">mean_diff</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <pre><code>          [,1]
-Max diff  0.16
-Mean diff 0.01</code></pre>
+Max diff  0.12
+Mean diff 0.02</code></pre>
 </div>
 </div>
 <div class="section level2">
@@ -610,7 +610,7 @@ predict.</p>
 <code class="sourceCode R"><span><span class="va">exact_elpds_4sap</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">loglikm</span>, <span class="fl">2</span>, <span class="va">log_mean_exp</span><span class="op">)</span></span>
 <span><span class="op">(</span><span class="va">exact_elpd_4sap</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>ELPD <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">exact_elpds_4sap</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span>     <span class="va">ELPD</span> </span>
-<span><span class="op">-</span><span class="fl">405.6227</span> </span></code></pre>
+<span><span class="op">-</span><span class="fl">405.3549</span> </span></code></pre>
 </div>
 <div class="section level3">
 <h3 id="approximate-m-step-ahead-predictions">Approximate <span class="math inline">\(M\)</span>-step-ahead
@@ -685,8 +685,8 @@ explanation and simulations for these cases.</p>
 <span>  <span class="st">"Exact LFO"</span> <span class="op">=</span> <span class="va">exact_elpd_4sap</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <pre><code>              ELPD
-Approx LFO -409.55
-Exact LFO  -405.62</code></pre>
+Approx LFO -407.52
+Exact LFO  -405.35</code></pre>
 <p>Plotting exact against approximate pointwise predictions confirms
 that, for a few specific data points, the approximate predictions
 underestimate the exact predictions.</p>
@@ -762,34 +762,34 @@ attached base packages:
 [1] stats     graphics  grDevices utils     datasets  methods   base     
 
 other attached packages:
-[1] ggplot2_4.0.4    bayesplot_1.17.0 loo_2.10.1.9000  brms_2.24.0     
-[5] Rcpp_1.1.2       knitr_1.52      
+[1] ggplot2_4.0.5    bayesplot_1.17.0 loo_2.10.1.9000  brms_2.24.1     
+[5] Rcpp_1.1.2       knitr_1.53      
 
 loaded via a namespace (and not attached):
- [1] gtable_0.3.6         tensorA_0.36.2.1     xfun_0.63           
+ [1] gtable_0.3.6         tensorA_0.36.2.1     xfun_0.64           
  [4] bslib_0.12.0         QuickJSR_1.11.0      htmlwidgets_1.6.4   
  [7] processx_3.10.0      inline_0.3.21        lattice_0.23-1      
-[10] callr_3.8.0          ps_1.9.3             vctrs_0.7.3         
+[10] callr_3.8.0          ps_1.9.3             vctrs_0.7.4         
 [13] tools_4.6.2          generics_0.1.4       stats4_4.6.2        
 [16] parallel_4.6.2       tibble_3.3.1         pkgconfig_2.0.3     
 [19] Matrix_1.7-6         checkmate_2.3.4      RColorBrewer_1.1-3  
-[22] S7_1.0.0             desc_1.4.3           distributional_0.9.0
-[25] RcppParallel_6.2.1   lifecycle_1.0.5      compiler_4.6.2      
+[22] S7_1.0.1             desc_1.4.3           distributional_0.9.0
+[25] RcppParallel_6.2.2   lifecycle_1.0.5      compiler_4.6.2      
 [28] farver_2.1.2         stringr_1.6.0        textshaping_1.1.0   
 [31] Brobdingnag_1.3-1    codetools_0.2-20     htmltools_0.5.9     
 [34] sass_0.5.0           yaml_2.3.12          pillar_1.11.1       
 [37] pkgdown_2.2.1        jquerylib_0.1.4      cachem_1.1.0        
-[40] StanHeaders_2.39.1.1 bridgesampling_1.2-1 abind_1.4-8         
-[43] nlme_3.1-171         posterior_1.8.1      rstan_2.32.7        
+[40] StanHeaders_2.39.2   bridgesampling_1.2-1 abind_1.4-8         
+[43] nlme_3.1-171         posterior_1.8.1      rstan_2.39.1        
 [46] tidyselect_1.2.1     digest_0.6.39        mvtnorm_1.5-0       
 [49] stringi_1.8.9        dplyr_1.2.1          labeling_0.4.3      
 [52] fastmap_1.2.0        grid_4.6.2           cli_3.6.6           
 [55] magrittr_2.0.5       pkgbuild_1.4.8       withr_3.0.3         
-[58] scales_1.4.0         backports_1.5.1      rmarkdown_2.32      
-[61] matrixStats_1.5.0    otel_0.3.0           gridExtra_2.3.1     
-[64] ragg_1.5.2           coda_0.19-4.1        evaluate_1.0.5      
+[58] scales_1.4.0         backports_1.5.1      rmarkdown_2.33      
+[61] matrixStats_1.6.0    otel_0.3.0           gridExtra_2.3.1     
+[64] ragg_1.6.0           coda_0.19-4.1        evaluate_1.0.5      
 [67] rstantools_2.7.1     rlang_1.3.0          glue_1.8.1          
-[70] jsonlite_2.0.0       R6_2.6.1             systemfonts_1.3.4   
+[70] jsonlite_2.1.0       R6_2.6.1             systemfonts_1.3.6   
 [73] fs_2.1.0            </code></pre>
 </div>
 <div class="section level3">

@@ -135,7 +135,7 @@ results to be re-used later.
 loo1 <- loo(fit1, save_psis = TRUE)
 ```
 
-    Warning: Found 17 observations with a pareto_k > 0.7. With this many problematic observations we recommend calling 'kfold' with argument 'K=10' to perform 10-fold cross-validation rather than LOO.
+    Warning: Found 14 observations with a pareto_k > 0.7. With this many problematic observations we recommend calling 'kfold' with argument 'K=10' to perform 10-fold cross-validation rather than LOO.
 
 `loo` gives us warnings about the Pareto diagnostics, which indicate
 that for some observations the leave-one-out posteriors are different
@@ -152,17 +152,17 @@ print(loo1)
     Computed from 4000 posterior draws and 262 log-likelihood terms.
 
              Estimate     SE
-    elpd_loo  -6247.5  727.9
-    p_loo       292.1   73.3
-    looic     12495.0 1455.7
+    elpd_loo  -6246.1  727.5
+    p_loo       291.9   72.5
+    looic     12492.2 1455.0
     ------
     MCSE of elpd_loo is NA.
     MCSE and ESS estimates assume independent draws (r_eff=1).
 
     Pareto k diagnostic values:
                              Count Pct.    Min. ESS
-    (-Inf, 0.7]   (good)     245   93.5%   84      
-       (0.7, 1]   (bad)        8    3.1%   <NA>    
+    (-Inf, 0.7]   (good)     248   94.7%   156     
+       (0.7, 1]   (bad)        5    1.9%   <NA>    
        (1, Inf)   (very bad)   9    3.4%   <NA>    
     See help('pareto-k-diagnostic') for details.
 
@@ -267,16 +267,16 @@ print(loo2)
     Computed from 4000 posterior draws and 262 log-likelihood terms.
 
              Estimate   SE
-    elpd_loo   -895.6 37.7
-    p_loo         6.7  2.7
-    looic      1791.2 75.5
+    elpd_loo   -895.5 37.7
+    p_loo         6.5  2.6
+    looic      1791.0 75.4
     ------
     MCSE of elpd_loo is NA.
     MCSE and ESS estimates assume independent draws (r_eff=1).
 
     Pareto k diagnostic values:
                              Count Pct.    Min. ESS
-    (-Inf, 0.7]   (good)     261   99.6%   398     
+    (-Inf, 0.7]   (good)     261   99.6%   796     
        (0.7, 1]   (bad)        1    0.4%   <NA>    
        (1, Inf)   (very bad)   0    0.0%   <NA>    
     See help('pareto-k-diagnostic') for details.
@@ -329,7 +329,7 @@ print(loo2)
              Estimate   SE
     elpd_loo   -895.5 37.7
     p_loo         6.6  2.6
-    looic      1791.1 75.4
+    looic      1791.0 75.4
     ------
     MCSE of elpd_loo is 0.1.
     MCSE and ESS estimates assume independent draws (r_eff=1).
@@ -371,7 +371,7 @@ loo_compare(loo1, loo2)
 
      model elpd_diff se_diff p_worse diag_diff       diag_elpd
       fit2       0.0     0.0      NA                      <NA>
-      fit1   -5352.0   709.2    1.00           17 k_psis > 0.7
+      fit1   -5350.6   708.8    1.00           14 k_psis > 0.7
 
 
     Diagnostic flags present.

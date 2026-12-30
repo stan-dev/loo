@@ -97,7 +97,7 @@
                         <h4 data-toc-skip class="author">Aki Vehtari and
 Jonah Gabry</h4>
             
-            <h4 data-toc-skip class="date">2026-12-02</h4>
+            <h4 data-toc-skip class="date">2026-12-30</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/stan-dev/loo/blob/master/vignettes/loo2-example.Rmd" class="external-link"><code>vignettes/loo2-example.Rmd</code></a></small>
       <div class="d-none name"><code>loo2-example.Rmd</code></div>
@@ -236,7 +236,7 @@ We’ll also use the argument <code>save_psis = TRUE</code> to save some
 intermediate results to be re-used later.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">loo1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/loo.html">loo</a></span><span class="op">(</span><span class="va">fit1</span>, save_psis <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<pre><code>Warning: Found 17 observations with a pareto_k &gt; 0.7. With this many problematic observations we recommend calling 'kfold' with argument 'K=10' to perform 10-fold cross-validation rather than LOO.</code></pre>
+<pre><code>Warning: Found 14 observations with a pareto_k &gt; 0.7. With this many problematic observations we recommend calling 'kfold' with argument 'K=10' to perform 10-fold cross-validation rather than LOO.</code></pre>
 <p><code>loo</code> gives us warnings about the Pareto diagnostics,
 which indicate that for some observations the leave-one-out posteriors
 are different enough from the full posterior that importance-sampling is
@@ -248,17 +248,17 @@ the <code>loo</code> object.</p>
 Computed from 4000 posterior draws and 262 log-likelihood terms.
 
          Estimate     SE
-elpd_loo  -6247.5  727.9
-p_loo       292.1   73.3
-looic     12495.0 1455.7
+elpd_loo  -6246.1  727.5
+p_loo       291.9   72.5
+looic     12492.2 1455.0
 ------
 MCSE of elpd_loo is NA.
 MCSE and ESS estimates assume independent draws (r_eff=1).
 
 Pareto k diagnostic values:
                          Count Pct.    Min. ESS
-(-Inf, 0.7]   (good)     245   93.5%   84      
-   (0.7, 1]   (bad)        8    3.1%   &lt;NA&gt;    
+(-Inf, 0.7]   (good)     248   94.7%   156     
+   (0.7, 1]   (bad)        5    1.9%   &lt;NA&gt;    
    (1, Inf)   (very bad)   9    3.4%   &lt;NA&gt;    
 See help('pareto-k-diagnostic') for details.</code></pre>
 <p>The table shows us a summary of Pareto <span class="math inline">\(k\)</span> diagnostic, which is used to assess the
@@ -345,16 +345,16 @@ allows the conditional mean and variance of <span class="math inline">\(y\)</spa
 Computed from 4000 posterior draws and 262 log-likelihood terms.
 
          Estimate   SE
-elpd_loo   -895.6 37.7
-p_loo         6.7  2.7
-looic      1791.2 75.5
+elpd_loo   -895.5 37.7
+p_loo         6.5  2.6
+looic      1791.0 75.4
 ------
 MCSE of elpd_loo is NA.
 MCSE and ESS estimates assume independent draws (r_eff=1).
 
 Pareto k diagnostic values:
                          Count Pct.    Min. ESS
-(-Inf, 0.7]   (good)     261   99.6%   398     
+(-Inf, 0.7]   (good)     261   99.6%   796     
    (0.7, 1]   (bad)        1    0.4%   &lt;NA&gt;    
    (1, Inf)   (very bad)   0    0.0%   &lt;NA&gt;    
 See help('pareto-k-diagnostic') for details.</code></pre>
@@ -393,7 +393,7 @@ Computed from 4000 posterior draws and 262 log-likelihood terms.
          Estimate   SE
 elpd_loo   -895.5 37.7
 p_loo         6.6  2.6
-looic      1791.1 75.4
+looic      1791.0 75.4
 ------
 MCSE of elpd_loo is 0.1.
 MCSE and ESS estimates assume independent draws (r_eff=1).
@@ -425,7 +425,7 @@ models on expected log predictive density (ELPD) for new data:</p>
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/loo_compare.html">loo_compare</a></span><span class="op">(</span><span class="va">loo1</span>, <span class="va">loo2</span><span class="op">)</span></span></code></pre></div>
 <pre><code> model elpd_diff se_diff p_worse diag_diff       diag_elpd
   fit2       0.0     0.0      NA                      &lt;NA&gt;
-  fit1   -5352.0   709.2    1.00           17 k_psis &gt; 0.7</code></pre>
+  fit1   -5350.6   708.8    1.00           14 k_psis &gt; 0.7</code></pre>
 <pre><code>
 Diagnostic flags present.
 See ?`loo-glossary` (sections `diag_diff` and `diag_elpd`)
