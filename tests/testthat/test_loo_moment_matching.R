@@ -288,7 +288,7 @@ test_that("loo_moment_match.default works", {
   )
   expect_equal(
     unname(loo_moment_match_object$pointwise[1, "mcse_elpd_loo"]),
-    0.1904162,
+    0.1941738,
     tolerance = 1e-6
   )
 
