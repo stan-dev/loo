@@ -64,7 +64,7 @@
 
 # mcse_loo extractor gives correct value
 
-    WAoAAAACAAQFAAACAwAAAAAOAAAAAT+2J8YDcP5s
+    WAoAAAACAAQEAwACAwAAAAAOAAAAAT+2KqDnKXAX
 
 # print.loo supports kfold with pareto-k diagnostics - calibrated
 
