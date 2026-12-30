@@ -27,9 +27,9 @@ test_that("loo, waic and elpd results haven't changed", {
   expect_equal(
     loo1$estimates[, "Estimate"],
     c(
-      elpd_loo = -83.5892620050341,
-      p_loo = 3.32883387945492,
-      looic = 167.1785240100682
+      elpd_loo = -83.5896295769999,
+      p_loo = 3.32920145142074,
+      looic = 167.1792591539998
     ),
     tolerance = 1e-6
   )

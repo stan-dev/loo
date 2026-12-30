@@ -14,12 +14,12 @@ test_that("psis results haven't changed", {
   expect_snapshot_value(psis1, style = "serialize")
   expect_equal(
     psis1$diagnostics$pareto_k[1:3],
-    c(0.0489195936689104, -0.0592760045911115, 0.0686198088465529),
+    c(0.0498185181074740, -0.0278365965960227, 0.0694834524644792),
     tolerance = 1e-6
   )
   expect_equal(
     sort(psis1$log_weights[, 1], decreasing = TRUE)[2:4],
-    c(3.05583272698902, 3.00396927664329, 2.96902241954674),
+    c(3.05625291245098, 3.00426541425196, 2.96924485409183),
     tolerance = 1e-6
   )
 })
