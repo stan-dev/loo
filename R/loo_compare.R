@@ -439,7 +439,9 @@ diag_elpd <- function(loos) {
     } else {
       S <- dim(loo)[1]
       khat_threshold <- ps_khat_threshold(S)
-      K <- sum(k > khat_threshold)
+      # an observation whose elpd is not computed by importance sampling
+      # (for example, an exact refit in reloo()) has no k and is stored as NA
+      K <- sum(k > khat_threshold, na.rm = TRUE)
       out <- ifelse(K == 0, "", paste0(K, " k_psis > ", round(khat_threshold, 2)))
     }
     out

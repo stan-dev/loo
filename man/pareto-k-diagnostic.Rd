@@ -66,6 +66,9 @@ and can be used to control the appearance of the labels.}
 \code{pareto_k_table()} returns an object of class
 \code{"pareto_k_table"}, which is a matrix with columns \code{"Count"},
 \code{"Proportion"}, and \code{"Min. n_eff"}, and has its own print method.
+Observations without a Pareto \eqn{k} estimate (\code{NA}), such as those
+whose elpd was computed exactly by refitting, are left out of the counts
+and proportions; the print method reports how many were left out.
 
 \code{pareto_k_ids()} returns an integer vector indicating which
 observations have Pareto \eqn{k} estimates above \code{threshold}.
