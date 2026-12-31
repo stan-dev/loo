@@ -238,7 +238,9 @@
 #' `diag_diff`, which concerns the *comparison* between models, `diag_elpd`
 #' concerns the quality of the `elpd_loo` estimate for each model individually.
 #' It contains a short text label when a problem is detected, and is empty
-#' otherwise.
+#' otherwise. Observations without a Pareto-k estimate (`NA`), such as those
+#' whose elpd was computed exactly by refitting, are not counted, so the column
+#' is also empty for a model in which no observation has a Pareto-k estimate.
 #'
 #' ### `K k_psis > t` (K observations with Pareto-k values > t)
 #'

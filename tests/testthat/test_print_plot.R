@@ -150,32 +150,20 @@ test_that("pareto_k_table leaves out and reports observations without k", {
   expect_equal(sum(tab[, "Count"]), sum(!is.na(k)))
   expect_equal(unname(tab[, "Count"]), c(9, 9, 12))
   expect_equal(sum(tab[, "Proportion"]), 1)
-  expect_output(
-    print(tab),
-    "Left out of the table: 2 observations without a Pareto k estimate",
-    fixed = TRUE
-  )
+  expect_snapshot(print(tab))
 
   # one missing k among good values
   psis1$diagnostics$pareto_k[1:32] <- 0.4
   psis1$diagnostics$pareto_k[5] <- NA
-  out <- capture.output(print(pareto_k_table(psis1)))
-  expect_true(any(grepl("All Pareto k estimates are good", out, fixed = TRUE)))
-  expect_true(any(grepl(
-    "Left out of the table: 1 observation without a Pareto k estimate",
-    out, fixed = TRUE
-  )))
+  expect_snapshot(print(pareto_k_table(psis1)))
 
   # no k at all
   psis1$diagnostics$pareto_k[1:32] <- NA
-  out <- capture.output(print(pareto_k_table(psis1)))
-  expect_true(any(grepl("No Pareto k estimates are available", out, fixed = TRUE)))
-  expect_false(any(grepl("All Pareto k estimates are good", out, fixed = TRUE)))
+  expect_snapshot(print(pareto_k_table(psis1)))
 
   # no missing k: no extra line
   psis1$diagnostics$pareto_k[1:32] <- 0.4
-  out <- capture.output(print(pareto_k_table(psis1)))
-  expect_false(any(grepl("Left out of the table", out, fixed = TRUE)))
+  expect_snapshot(print(pareto_k_table(psis1)))
 })
 
 # psis_neff and mcse_loo --------------------------------------------------

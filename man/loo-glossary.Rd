@@ -252,7 +252,9 @@ when the PSIS-LOO approximation for an individual model is unreliable. Unlike
 \code{diag_diff}, which concerns the \emph{comparison} between models, \code{diag_elpd}
 concerns the quality of the \code{elpd_loo} estimate for each model individually.
 It contains a short text label when a problem is detected, and is empty
-otherwise.
+otherwise. Observations without a Pareto-k estimate (\code{NA}), such as those
+whose elpd was computed exactly by refitting, are not counted, so the column
+is also empty for a model in which no observation has a Pareto-k estimate.
 \subsection{\verb{K k_psis > t} (K observations with Pareto-k values > t)}{
 
 This label indicates that K observations for this model have Pareto-k values

@@ -170,7 +170,7 @@ print.pareto_k_table <- function(x, digits = 1, ...) {
   invisible(x)
 }
 
-#' Report observations left out of the Pareto k table
+#' Report the number of observations without a Pareto k estimate
 #'
 #' @noRd
 #' @param n_missing Number of observations without a Pareto k estimate, or
@@ -178,8 +178,8 @@ print.pareto_k_table <- function(x, digits = 1, ...) {
 print_k_missing <- function(n_missing) {
   if (!is.null(n_missing) && n_missing > 0) {
     cat(paste0(
-      "Left out of the table: ", n_missing, " observation",
-      if (n_missing > 1) "s", " without a Pareto k estimate\n",
+      n_missing, if (n_missing > 1) " observations have" else " observation has",
+      " no Pareto k estimate\n",
       "(for example, with elpd computed exactly by refitting).\n"
     ))
   }

@@ -235,7 +235,7 @@ test_that("diag_elpd counts high Pareto k values when some k are missing", {
   K <- sum(pareto_k_values(a) > ps_khat_threshold(dim(a)[1]))
   expect_gt(K, 0)
 
-  comp <- suppressWarnings(loo_compare(list(a = a, b = b)))
+  comp <- loo_compare(list(a = a, b = b))
   expect_false(anyNA(comp$diag_elpd))
   expect_equal(comp$diag_elpd[1], comp$diag_elpd[2])
   expect_equal(unname(diag_elpd(list(b))), unname(diag_elpd(list(a))))

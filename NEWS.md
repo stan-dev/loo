@@ -2,7 +2,7 @@
 
 * Count high Pareto k values in `loo_compare()` without the observations
 whose k is `NA`, and report in `pareto_k_table()` how many were left out,
-by @choxos (#441)
+by @choxos in #442
 * Fix `E_loo(type = "quantile")` giving a different result for equal weights
 than for nearly equal weights by @soujasK in #443
 * Fix the standard error of `balanced_acc` in `loo_predictive_metric()` to use

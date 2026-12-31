@@ -62,6 +62,47 @@
       All Pareto k estimates are good (k < 0.67).
       See help('pareto-k-diagnostic') for details.
 
+# pareto_k_table leaves out and reports observations without k
+
+    Code
+      print(tab)
+    Output
+      Pareto k diagnostic values:
+                                Count Pct.    Min. ESS
+      (-Inf, 0.67]   (good)      9    30.0%   904     
+         (0.67, 1]   (bad)       9    30.0%   <NA>    
+          (1, Inf)   (very bad) 12    40.0%   <NA>    
+      2 observations have no Pareto k estimate
+      (for example, with elpd computed exactly by refitting).
+
+---
+
+    Code
+      print(pareto_k_table(psis1))
+    Output
+      
+      All Pareto k estimates are good (k < 0.67).
+      1 observation has no Pareto k estimate
+      (for example, with elpd computed exactly by refitting).
+
+---
+
+    Code
+      print(pareto_k_table(psis1))
+    Output
+      
+      No Pareto k estimates are available.
+      32 observations have no Pareto k estimate
+      (for example, with elpd computed exactly by refitting).
+
+---
+
+    Code
+      print(pareto_k_table(psis1))
+    Output
+      
+      All Pareto k estimates are good (k < 0.67).
+
 # mcse_loo extractor gives correct value
 
     WAoAAAACAAQFAAACAwAAAAAOAAAAAT+2J8YDcP5s
