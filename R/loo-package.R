@@ -49,7 +49,8 @@
 #'
 #' Diagnostic warnings:
 #'
-#' * `loo_warning_pareto_k_high`: Some Pareto k values are too high.
+#' * `loo_warning_pareto_k_high`: Some Pareto k values are too high. This
+#' includes the Pareto k of the common weights of [cv_mixis()].
 #' * `loo_warning_pareto_tail_not_fitted`: There are not enough tail samples to
 #' fit the generalized Pareto distribution.
 #' * `loo_warning_pareto_tail_constant`: All tail values are the same.
@@ -60,6 +61,8 @@
 #' `max_iters`.
 #' * `loo_warning_large_kf`: The accuracy of self-normalized importance
 #' sampling may be bad.
+#' * `loo_warning_cv_elpd_untrusted`: A [cv_psis()], [cv_mixis()],
+#' [cv_brute_force()] or [cv_bridge()] estimate fails its trust rule.
 #' * `loo_warning_y_mismatch`: The models do not have the same `y` variable.
 #' * `loo_warning_cv_mismatch`: The models use different types of
 #' cross-validation or different numbers of folds.
